@@ -31,6 +31,11 @@ typedef struct {
 OPERATE_RET tuya_os_display_init(const tuya_os_ui_cb_t *cb);
 
 /**
+ * @brief Decode a binary display frame (0x01 JPEG, 0x02 Dirty JPEG, 0x04 RLE RGB565).
+ */
+OPERATE_RET tuya_os_display_push_frame(const uint8_t *frame_data, uint32_t frame_len);
+
+/**
  * @brief Decode a baseline JPEG frame into RGB565 and display it full-screen.
  */
 OPERATE_RET tuya_os_display_push_jpeg(const uint8_t *jpeg_data, uint32_t jpeg_len);
@@ -60,6 +65,20 @@ void tuya_os_display_set_bridge_input(const char *url);
  * @brief Adjust LCD backlight brightness (0-100).
  */
 OPERATE_RET tuya_os_display_set_brightness(uint8_t percent);
+
+typedef struct {
+    uint16_t rx_fps;
+    uint16_t dec_fps;
+    uint32_t drop_frames;
+    uint16_t last_dec_ms;
+    uint32_t last_frame_bytes;
+    bool     hw_dec;
+} tuya_os_disp_stats_t;
+
+/**
+ * @brief Read current streaming & hardware decode performance telemetry.
+ */
+void tuya_os_display_get_stats(tuya_os_disp_stats_t *out);
 
 #ifdef __cplusplus
 }

@@ -234,6 +234,12 @@ static void __on_bridge_cmd(const char *json_text)
     } else if (strcmp(cmd, "ai_wake") == 0) {
         ai_audio_player_alert(AI_AUDIO_ALERT_WAKEUP);
         tuya_ai_input_start(false);
+    } else if (strcmp(cmd, "ping") == 0) {
+        cJSON *ts = cJSON_GetObjectItem(root, "ts");
+        char   pong[96];
+        snprintf(pong, sizeof(pong), "{\"type\":\"pong\",\"ts\":%.0f}",
+                 cJSON_IsNumber(ts) ? ts->valuedouble : 0.0);
+        tuya_os_ws_send_text(pong);
     } else if (strcmp(cmd, "ai_text") == 0) {
         cJSON *txt = cJSON_GetObjectItem(root, "text");
         if (cJSON_IsString(txt)) {

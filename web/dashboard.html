@@ -1,0 +1,624 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tuya OS — Stream, Health &amp; Control Dashboard</title>
+  <style>
+    :root {
+      --bg: #080b12;
+      --surface: #111623;
+      --surface-2: #171e2f;
+      --border: #252f47;
+      --text: #eef2ff;
+      --muted: #8b9bb8;
+      --accent: #3b82f6;
+      --accent-soft: rgba(59, 130, 246, 0.16);
+      --ok: #22c55e;
+      --warn: #f59e0b;
+      --err: #ef4444;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: radial-gradient(circle at top right, #131c33 0%, var(--bg) 52%);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      min-height: 100vh;
+    }
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 14px 20px;
+      border-bottom: 1px solid var(--border);
+      background: rgba(11, 15, 25, 0.88);
+      backdrop-filter: blur(12px);
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 15px; letter-spacing: 0.02em; }
+    .dot { width: 9px; height: 9px; border-radius: 99px; background: var(--err); box-shadow: 0 0 10px currentColor; }
+    .dot.on { background: var(--ok); color: var(--ok); }
+    .pills { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .pill {
+      font-family: var(--mono);
+      font-size: 11px;
+      padding: 5px 10px;
+      border-radius: 999px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      text-decoration: none;
+    }
+    .pill strong { color: var(--text); }
+    a.pill:hover { border-color: var(--accent); color: var(--text); }
+    main {
+      max-width: 1420px;
+      margin: 0 auto;
+      padding: 18px;
+      display: grid;
+      grid-template-columns: 356px minmax(320px, 1fr) minmax(320px, 1fr);
+      gap: 16px;
+      align-items: start;
+    }
+    @media (max-width: 1160px) {
+      main { grid-template-columns: 356px 1fr; }
+    }
+    @media (max-width: 820px) {
+      main { grid-template-columns: 1fr; }
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 15px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .card-title {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+    }
+    .bezel {
+      background: #05070c;
+      border: 2px solid #263149;
+      border-radius: 20px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
+    #scr {
+      width: 320px;
+      height: 480px;
+      max-width: 100%;
+      border-radius: 10px;
+      background: #000;
+      display: block;
+      cursor: crosshair;
+      touch-action: none;
+      object-fit: contain;
+    }
+    .btn-row { display: flex; flex-wrap: wrap; gap: 8px; }
+    button {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 12px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: border-color .15s, background .15s;
+    }
+    button:hover { border-color: var(--accent); }
+    button.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+    button.active { background: var(--accent-soft); border-color: var(--accent); color: #93c5fd; }
+    .preset-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .preset-btn { text-align: left; padding: 9px 10px; }
+    .preset-btn small { display: block; color: var(--muted); font-family: var(--mono); font-size: 10px; margin-top: 2px; font-weight: 400; }
+    .slider-row { display: flex; flex-direction: column; gap: 4px; }
+    .slider-head { display: flex; justify-content: space-between; font-size: 12px; }
+    .slider-val { font-family: var(--mono); color: #93c5fd; font-weight: 600; }
+    input[type="range"] { width: 100%; accent-color: var(--accent); cursor: pointer; }
+    input[type="text"], input[type="password"], select {
+      width: 100%;
+      background: #090d16;
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 8px 10px;
+      font-size: 12px;
+      font-family: var(--mono);
+      outline: none;
+    }
+    input:focus, select:focus { border-color: var(--accent); }
+    .stats-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+    .stat-box {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 9px 10px;
+    }
+    .stat-box .k { font-size: 10px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); }
+    .stat-box .v { font-family: var(--mono); font-size: 16px; font-weight: 700; margin-top: 3px; }
+    .stat-box .s { font-family: var(--mono); font-size: 10px; color: var(--muted); margin-top: 2px; }
+    .toggle-row { display: flex; align-items: center; justify-content: space-between; font-size: 12px; }
+    .chip-list { display: flex; flex-wrap: wrap; gap: 6px; }
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 4px 10px;
+      font-size: 11px;
+      cursor: pointer;
+    }
+    .chip:hover { border-color: var(--accent); }
+    .chip .del { color: var(--err); font-weight: 700; padding-left: 4px; }
+    .log-box {
+      background: #090d16;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 9px 10px;
+      font-family: var(--mono);
+      font-size: 11px;
+      color: #cbd5e1;
+      min-height: 44px;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <span id="conn-dot" class="dot"></span>
+      <span>TUYA OS • LIVE STREAM &amp; HEALTH DASHBOARD</span>
+    </div>
+    <div class="pills">
+      <span class="pill">T5: <strong id="hdr-t5">Offline</strong></span>
+      <span class="pill">DEC: <strong id="hdr-dec">--</strong></span>
+      <span class="pill">RTT: <strong id="hdr-rtt">-- ms</strong></span>
+      <span class="pill">VPS: <strong id="hdr-vps">--</strong></span>
+      <a class="pill" href="/sim" target="_blank">/sim</a>
+      <a class="pill" href="/mirror" target="_blank">/mirror</a>
+      <a class="pill" href="/tuya_os.html" target="_blank">UI</a>
+    </div>
+  </header>
+
+  <main>
+    <!-- COLUMN 1: LIVE DISPLAY & QUICK ACTIONS -->
+    <section class="card">
+      <div class="card-title">
+        <span>Live 320×480 Mirror</span>
+        <span id="stream-badge" style="color: var(--ok); font-family: var(--mono);">WS LIVE</span>
+      </div>
+      <div class="bezel">
+        <img id="scr" width="320" height="480" draggable="false" alt="T5 Stream" />
+        <div class="btn-row" style="width:100%; justify-content: center;">
+          <button class="primary" onclick="loadUrl(homeUrl, 320, 480)">⌂ OS Home</button>
+          <button onclick="sendT5Cmd({cmd:'ai_wake'})">🎤 Wake Tuya AI</button>
+          <button onclick="reloadActive()">↻ Reload</button>
+        </div>
+      </div>
+
+      <div class="slider-row">
+        <div class="slider-head">
+          <span>LCD Backlight Brightness</span>
+          <span class="slider-val" id="val-bright">100%</span>
+        </div>
+        <input id="rng-bright" type="range" min="5" max="100" value="100"
+          oninput="document.getElementById('val-bright').textContent=this.value+'%'"
+          onchange="sendT5Cmd({cmd:'backlight', value:Number(this.value)})" />
+      </div>
+
+      <div class="card-title"><span>Groq AI Quick Test</span><span id="groq-badge" style="font-family:var(--mono)">--</span></div>
+      <div style="display:flex; gap:8px;">
+        <select id="groq-model">
+          <option value="qwen/qwen3.8-27b">qwen/qwen3.8-27b</option>
+          <option value="openai/gpt-oss-120b">openai/gpt-oss-120b</option>
+          <option value="openai/gpt-oss-20b">openai/gpt-oss-20b</option>
+          <option value="allam-2-7b">allam-2-7b</option>
+        </select>
+        <button class="primary" onclick="testGroq()">Ask</button>
+      </div>
+      <input id="groq-prompt" type="text" placeholder="Ask Groq (e.g. T5 stream status check)..." />
+      <div id="groq-out" class="log-box">Ready.</div>
+    </section>
+
+    <!-- COLUMN 2: STREAM QUALITY & NETWORK TUNING -->
+    <section class="card">
+      <div class="card-title">
+        <span>Stream Quality &amp; Network Engine</span>
+        <span id="save-state" style="font-family:var(--mono); color:var(--ok);">SYNCED</span>
+      </div>
+
+      <div class="preset-grid">
+        <button class="preset-btn" data-preset="smooth" onclick="applyPreset('smooth')">
+          ⚡ Ultra Smooth<small>50 FPS • Hybrid RLE+Q72</small>
+        </button>
+        <button class="preset-btn" data-preset="balanced" onclick="applyPreset('balanced')">
+          ✨ Balanced HD<small>35 FPS • Hybrid RLE+Q84</small>
+        </button>
+        <button class="preset-btn" data-preset="crisp" onclick="applyPreset('crisp')">
+          💎 Lossless Crisp<small>25 FPS • RLE RGB565</small>
+        </button>
+        <button class="preset-btn" data-preset="lowdata" onclick="applyPreset('lowdata')">
+          📶 Low Bandwidth<small>15 FPS • Q58 • 16KB cap</small>
+        </button>
+      </div>
+
+      <div class="slider-row">
+        <div class="slider-head"><span>T5 Stream Codec</span><span class="slider-val" id="val-codec">Auto Hybrid</span></div>
+        <select id="sel-codec" onchange="pushStreamConfig()">
+          <option value="hybrid">Auto Hybrid (Lossless RLE Tiles + JPEG)</option>
+          <option value="rle">Lossless RGB565 RLE Only (Sharpest UI)</option>
+          <option value="jpeg">JPEG Only (Classic)</option>
+        </select>
+      </div>
+
+      <div class="slider-row">
+        <div class="slider-head"><span>JPEG Quality (Sharpness vs Size)</span><span class="slider-val" id="val-q">84</span></div>
+        <input id="rng-q" type="range" min="35" max="92" value="84" oninput="onCfgInput()" onchange="pushStreamConfig()" />
+      </div>
+
+      <div class="slider-row">
+        <div class="slider-head"><span>Target Max FPS (Bridge Pacing)</span><span class="slider-val" id="val-fps">35 fps</span></div>
+        <input id="rng-fps" type="range" min="5" max="60" value="35" oninput="onCfgInput()" onchange="pushStreamConfig()" />
+      </div>
+
+      <div class="slider-row">
+        <div class="slider-head"><span>Anti-Lag Queue Cap (Smaller = Lower Latency)</span><span class="slider-val" id="val-qcap">24 KB</span></div>
+        <input id="rng-qcap" type="range" min="8" max="64" step="4" value="24" oninput="onCfgInput()" onchange="pushStreamConfig()" />
+      </div>
+
+      <div class="slider-row">
+        <div class="slider-head"><span>CDP Capture Interval (everyNthFrame)</span><span class="slider-val" id="val-nth">1</span></div>
+        <input id="rng-nth" type="range" min="1" max="4" value="1" oninput="onCfgInput()" onchange="pushStreamConfig()" />
+      </div>
+
+      <div class="slider-row">
+        <div class="slider-head"><span>Screen Mirror (/mirror) Quality &amp; FPS</span><span class="slider-val" id="val-mir">Q82 • 24fps</span></div>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+          <input id="rng-mq" type="range" min="35" max="92" value="82" oninput="onCfgInput()" onchange="pushStreamConfig()" />
+          <input id="rng-mfps" type="range" min="5" max="30" value="24" oninput="onCfgInput()" onchange="pushStreamConfig()" />
+        </div>
+      </div>
+
+      <div class="toggle-row">
+        <span>Skip Byte-Identical Static Frames (Dedupe)</span>
+        <input id="chk-dedupe" type="checkbox" checked onchange="pushStreamConfig()" style="width:18px; height:18px; accent-color:var(--accent);" />
+      </div>
+
+      <div class="card-title" style="margin-top:6px;"><span>App URL &amp; Viewport Loader</span></div>
+      <div style="display:flex; gap:8px;">
+        <input id="url-in" type="text" placeholder="https://..." />
+        <select id="vp-in" style="max-width:140px;">
+          <option value="320x480">320×480 Mobile</option>
+          <option value="480x720">480×720 Compact</option>
+          <option value="640x960">640×960 HiDPI</option>
+          <option value="960x1440">960×1440 Crisp</option>
+        </select>
+      </div>
+      <div class="btn-row">
+        <button class="primary" onclick="pushUrl()">Push URL to T5</button>
+        <button onclick="saveShortcutPrompt()">+ Save Shortcut</button>
+      </div>
+      <div id="shortcuts-box" class="chip-list"></div>
+    </section>
+
+    <!-- COLUMN 3: LIVE HEALTH, TELEMETRY & HARDWARE -->
+    <section class="card">
+      <div class="card-title">
+        <span>Live Pipeline &amp; Hardware Health</span>
+        <span id="hw-mode" style="font-family:var(--mono); color:var(--ok);">--</span>
+      </div>
+
+      <div class="stats-grid">
+        <div class="stat-box">
+          <div class="k">Bridge TX / CDP FPS</div>
+          <div class="v" id="st-txfps">--</div>
+          <div class="s" id="st-drop">Drop: --/s</div>
+        </div>
+        <div class="stat-box">
+          <div class="k">T5 RX / Decode FPS</div>
+          <div class="v" id="st-t5fps">--</div>
+          <div class="s" id="st-decms">Decode: -- ms</div>
+        </div>
+        <div class="stat-box">
+          <div class="k">WAN RTT / Frame Size</div>
+          <div class="v" id="st-rtt">--</div>
+          <div class="s" id="st-kbps">Bandwidth: -- KB/s</div>
+        </div>
+        <div class="stat-box">
+          <div class="k">T5 Memory (Heap / PSRAM)</div>
+          <div class="v" id="st-heap">--</div>
+          <div class="s" id="st-psram">PSRAM: -- MB</div>
+        </div>
+        <div class="stat-box">
+          <div class="k">VPS RAM / Load</div>
+          <div class="v" id="st-vpsram">--</div>
+          <div class="s" id="st-vpscpu">Load: -- • Up: --</div>
+        </div>
+        <div class="stat-box">
+          <div class="k">T5 IP &amp; AI Engine</div>
+          <div class="v" id="st-ip" style="font-size:13px;">Offline</div>
+          <div class="s" id="st-ai">AI: STANDBY</div>
+        </div>
+      </div>
+
+      <div class="card-title" style="margin-top:4px;"><span>T5 Wi-Fi &amp; Bridge Controls</span></div>
+      <div class="btn-row">
+        <button onclick="sendT5Cmd({cmd:'wifi_scan'})">Scan T5 Wi-Fi APs</button>
+        <button onclick="sendT5Cmd({cmd:'ai_text', text:'Hello from Tuya OS Dashboard!'})">Test Tuya AI TTS</button>
+      </div>
+      <div id="ap-list" class="chip-list"></div>
+      <div style="display:grid; grid-template-columns:1fr 1fr auto; gap:6px;">
+        <input id="wifi-ssid" type="text" placeholder="Wi-Fi SSID" />
+        <input id="wifi-pass" type="password" placeholder="Password" />
+        <button onclick="joinWifi()">Join</button>
+      </div>
+      <div style="display:flex; gap:6px;">
+        <input id="bridge-ws-in" type="text" placeholder="wss://napped-selection-elf.ngrok-free.dev/ws" />
+        <button onclick="setBridgeWs()">Set WS</button>
+      </div>
+      <div id="sys-log" class="log-box">Active URL: --</div>
+    </section>
+  </main>
+
+  <script>
+    let homeUrl = 'http://127.0.0.1:8765/tuya_os.html?kiosk=1';
+    let currentUrl = '';
+    let cfgLoaded = false;
+
+    const scr = document.getElementById('scr');
+    const ws = new WebSocket((location.protocol === 'https:' ? 'wss://' : 'ws://') + location.host + '/sim-ws');
+    ws.binaryType = 'blob';
+    let prevBlobUrl = null;
+    ws.onmessage = (e) => {
+      const jpegBlob = e.data.slice(1);
+      const url = URL.createObjectURL(jpegBlob);
+      scr.onload = () => { if (prevBlobUrl) URL.revokeObjectURL(prevBlobUrl); prevBlobUrl = url; };
+      scr.src = url;
+    };
+    ws.onclose = () => {
+      const b = document.getElementById('stream-badge');
+      b.textContent = 'WS CLOSED';
+      b.style.color = 'var(--err)';
+    };
+
+    let ptrDown = false;
+    function sendPtr(act, e) {
+      const r = scr.getBoundingClientRect();
+      const x = Math.max(0, Math.min(319, Math.round(((e.clientX - r.left) / r.width) * 320)));
+      const y = Math.max(0, Math.min(479, Math.round(((e.clientY - r.top) / r.height) * 480)));
+      if (ws.readyState === WebSocket.OPEN) ws.send(JSON.stringify({ type: act, x, y }));
+    }
+    scr.addEventListener('pointerdown', (e) => { ptrDown = true; sendPtr('touch_start', e); });
+    scr.addEventListener('pointermove', (e) => { if (ptrDown) sendPtr('touch_move', e); });
+    window.addEventListener('pointerup', (e) => { if (ptrDown) { ptrDown = false; sendPtr('touch_end', e); } });
+
+    function onCfgInput() {
+      document.getElementById('val-q').textContent = document.getElementById('rng-q').value;
+      document.getElementById('val-fps').textContent = document.getElementById('rng-fps').value + ' fps';
+      document.getElementById('val-qcap').textContent = document.getElementById('rng-qcap').value + ' KB';
+      document.getElementById('val-nth').textContent = document.getElementById('rng-nth').value;
+      document.getElementById('val-mir').textContent =
+        'Q' + document.getElementById('rng-mq').value + ' • ' + document.getElementById('rng-mfps').value + 'fps';
+      document.getElementById('save-state').textContent = 'PENDING...';
+      document.getElementById('save-state').style.color = 'var(--warn)';
+    }
+
+    function applyConfigToUi(c) {
+      if (!c) return;
+      if (c.codecMode) {
+        document.getElementById('sel-codec').value = c.codecMode;
+        document.getElementById('val-codec').textContent = c.codecMode.toUpperCase();
+      }
+      document.getElementById('rng-q').value = c.jpegQuality;
+      document.getElementById('rng-fps').value = c.targetFps;
+      document.getElementById('rng-qcap').value = Math.round((c.maxQueueBytes || 24576) / 1024);
+      document.getElementById('rng-nth').value = c.everyNthFrame;
+      document.getElementById('rng-mq').value = c.mirrorQuality;
+      document.getElementById('rng-mfps').value = c.mirrorFps;
+      document.getElementById('chk-dedupe').checked = Boolean(c.dedupeFrames);
+      document.querySelectorAll('.preset-btn').forEach((b) => {
+        b.classList.toggle('active', b.dataset.preset === c.preset);
+      });
+      onCfgInput();
+      document.getElementById('save-state').textContent = 'SYNCED';
+      document.getElementById('save-state').style.color = 'var(--ok)';
+    }
+
+    async function pushStreamConfig(extra = {}) {
+      const payload = {
+        preset: extra.preset || 'custom',
+        codecMode: document.getElementById('sel-codec').value,
+        jpegQuality: Number(document.getElementById('rng-q').value),
+        targetFps: Number(document.getElementById('rng-fps').value),
+        maxQueueBytes: Number(document.getElementById('rng-qcap').value) * 1024,
+        everyNthFrame: Number(document.getElementById('rng-nth').value),
+        mirrorQuality: Number(document.getElementById('rng-mq').value),
+        mirrorFps: Number(document.getElementById('rng-mfps').value),
+        dedupeFrames: document.getElementById('chk-dedupe').checked,
+        ...extra
+      };
+      const r = await fetch('/api/stream/config', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+      const d = await r.json();
+      if (d.ok) applyConfigToUi(d.config);
+    }
+
+    async function applyPreset(name) {
+      const r = await fetch('/api/stream/config', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ preset: name })
+      });
+      const d = await r.json();
+      if (d.ok) applyConfigToUi(d.config);
+    }
+
+    async function sendT5Cmd(payload) {
+      await fetch('/api/t5/cmd', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+    }
+
+    async function loadUrl(url, width, height) {
+      await fetch('/api/load-url', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ url, width, height })
+      });
+    }
+
+    function pushUrl() {
+      const u = document.getElementById('url-in').value.trim();
+      if (!u) return;
+      const [w, h] = document.getElementById('vp-in').value.split('x').map(Number);
+      loadUrl(u, w || 320, h || 480);
+    }
+
+    function reloadActive() {
+      if (currentUrl) loadUrl(currentUrl, 320, 480);
+    }
+
+    async function refreshShortcuts() {
+      const d = await (await fetch('/api/shortcuts')).json();
+      const box = document.getElementById('shortcuts-box');
+      box.innerHTML = '';
+      for (const s of (d.shortcuts || [])) {
+        const el = document.createElement('span');
+        el.className = 'chip';
+        el.innerHTML = `<span>${s.name}</span><span class="del" title="Delete">×</span>`;
+        el.firstChild.onclick = () => loadUrl(s.url, s.width || 320, s.height || 480);
+        el.lastChild.onclick = async (ev) => {
+          ev.stopPropagation();
+          await fetch('/api/shortcuts/' + s.id, { method: 'DELETE' });
+          refreshShortcuts();
+        };
+        box.appendChild(el);
+      }
+    }
+
+    async function saveShortcutPrompt() {
+      const url = document.getElementById('url-in').value.trim() || currentUrl;
+      if (!url) return;
+      const name = prompt('Shortcut name:', url.replace(/^https?:\/\//, '').slice(0, 24));
+      if (!name) return;
+      const [w, h] = document.getElementById('vp-in').value.split('x').map(Number);
+      await fetch('/api/shortcuts', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ name, url, width: w || 320, height: h || 480 })
+      });
+      refreshShortcuts();
+    }
+
+    async function testGroq() {
+      const promptTxt = document.getElementById('groq-prompt').value.trim() || 'Say Tuya OS online in 5 words.';
+      const model = document.getElementById('groq-model').value;
+      const out = document.getElementById('groq-out');
+      out.textContent = 'Calling ' + model + '...';
+      const r = await fetch('/api/groq/chat', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ prompt: promptTxt, model })
+      });
+      const d = await r.json();
+      out.textContent = r.ok ? `[${d.model}] ${d.text}` : `Error: ${d.error}`;
+    }
+
+    function joinWifi() {
+      const ssid = document.getElementById('wifi-ssid').value.trim();
+      const pass = document.getElementById('wifi-pass').value;
+      if (ssid) sendT5Cmd({ cmd: 'wifi_connect', ssid, pass });
+    }
+
+    function setBridgeWs() {
+      const url = document.getElementById('bridge-ws-in').value.trim();
+      if (url) sendT5Cmd({ cmd: 'bridge_set', url });
+    }
+
+    function fmtUptime(sec) {
+      const m = Math.floor(sec / 60), s = sec % 60;
+      const h = Math.floor(m / 60);
+      return h > 0 ? `${h}h ${m % 60}m` : `${m}m ${s}s`;
+    }
+
+    async function pollStatus() {
+      try {
+        const d = await (await fetch('/api/status')).json();
+        if (d.homeUrl) homeUrl = d.homeUrl;
+        currentUrl = d.activeUrl || '';
+        if (!document.getElementById('url-in').value) document.getElementById('url-in').value = currentUrl;
+        if (!cfgLoaded && d.config) { applyConfigToUi(d.config); cfgLoaded = true; }
+
+        const online = d.connectedBoards > 0;
+        document.getElementById('conn-dot').classList.toggle('on', online);
+        document.getElementById('hdr-t5').textContent = online ? `${d.t5.ip} (${d.connectedBoards})` : 'Offline';
+        document.getElementById('hdr-dec').textContent = online ? (d.t5.hwDec ? 'RLE+DMA2D' : 'JPEG') : '--';
+        document.getElementById('hdr-rtt').textContent = online ? `${d.t5.rttMs || 0} ms` : '-- ms';
+        document.getElementById('hdr-vps').textContent = `${d.vps.ramUsedMb}/${d.vps.ramTotalMb} MB • L${d.vps.load1m}`;
+
+        document.getElementById('groq-badge').textContent = d.groqConfigured ? 'READY' : 'NO KEY';
+        document.getElementById('groq-badge').style.color = d.groqConfigured ? 'var(--ok)' : 'var(--warn)';
+        document.getElementById('hw-mode').textContent = online ? `${d.stream.lastCodec || ''} • ${d.t5.hwDec ? 'RLE+DMA2D' : 'JPEG'}` : 'WAITING FOR T5';
+        document.getElementById('hw-mode').style.color = online && d.t5.hwDec ? 'var(--ok)' : 'var(--warn)';
+
+        document.getElementById('st-txfps').textContent = `${d.stream.txFps} / ${d.stream.cdpFps}`;
+        document.getElementById('st-drop').textContent = `Coalesced: ${d.stream.dropFps}/s`;
+        document.getElementById('st-t5fps').textContent = online ? `${d.t5.rxFps || 0} / ${d.t5.decFps || 0}` : '--';
+        document.getElementById('st-decms').textContent = `Decode: ${d.t5.decMs || 0} ms • Drops: ${d.t5.dropFrames || 0}`;
+        document.getElementById('st-rtt').textContent = `${d.t5.rttMs || 0} ms • ${d.stream.avgFrameKb || (d.t5.frameBytes ? (d.t5.frameBytes/1024).toFixed(1) : 0)} KB`;
+        document.getElementById('st-kbps').textContent = `TX Rate: ${d.stream.kbps} KB/s`;
+        document.getElementById('st-heap').textContent = online ? `${Math.round((d.t5.heap || 0)/1024)} KB` : '--';
+        document.getElementById('st-psram').textContent = `PSRAM Free: ${((d.t5.psram || 0)/1048576).toFixed(2)} MB`;
+        document.getElementById('st-vpsram').textContent = `${d.vps.ramUsedMb} / ${d.vps.ramTotalMb} MB`;
+        document.getElementById('st-vpscpu').textContent = `Load: ${d.vps.load1m} (${d.vps.cpus}c) • Up: ${fmtUptime(d.vps.uptimeSec)}`;
+        document.getElementById('st-ip').textContent = online ? d.t5.ip : 'Offline';
+        document.getElementById('st-ai').textContent = `AI: ${d.t5.aiState || 'STANDBY'} • ${d.mirrorModeActive ? 'MIRROR' : 'BROWSER'}`;
+        document.getElementById('sys-log').textContent = `Active URL (${d.viewport.width}x${d.viewport.height}): ${currentUrl}`;
+
+        const apBox = document.getElementById('ap-list');
+        if (Array.isArray(d.aps) && d.aps.length > 0) {
+          apBox.innerHTML = '';
+          for (const ap of d.aps.slice(0, 8)) {
+            const c = document.createElement('span');
+            c.className = 'chip';
+            c.textContent = `${ap.ssid} (${ap.rssi})`;
+            c.onclick = () => { document.getElementById('wifi-ssid').value = ap.ssid; };
+            apBox.appendChild(c);
+          }
+        }
+      } catch {}
+    }
+
+    refreshShortcuts();
+    pollStatus();
+    setInterval(pollStatus, 1000);
+  </script>
+</body>
+</html>

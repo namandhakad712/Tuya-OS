@@ -13,6 +13,7 @@
 #include "mbedtls/ssl.h"
 #include "netmgr.h"
 #include "tal_api.h"
+#include "tal_network.h"
 #include "tuya_tls.h"
 #include "tuya_transporter.h"
 
@@ -25,7 +26,7 @@
 #define KV_KEY_BRIDGE_PATH   "tuyaos_path"
 #define KV_KEY_BRIDGE_MIG_V2 "tuyaos_mig_v2"
 
-#define WS_MAX_FRAME_BYTES (256 * 1024)
+#define WS_MAX_FRAME_BYTES (340 * 1024)
 #define WS_TEXT_MAX_BYTES  (8 * 1024)
 
 typedef struct {
@@ -387,6 +388,9 @@ static void __send_hello(void)
     NW_IP_S ip = {0};
     netmgr_conn_get(NETCONN_AUTO, NETCONN_CMD_IP, &ip);
 
+    tuya_os_disp_stats_t ds = {0};
+    tuya_os_display_get_stats(&ds);
+
     cJSON *root = cJSON_CreateObject();
     if (!root) {
         return;
@@ -397,6 +401,12 @@ static void __send_hello(void)
     cJSON_AddStringToObject(root, "aiState", "READY");
     cJSON_AddNumberToObject(root, "heap", (double)tal_system_get_free_heap_size());
     cJSON_AddNumberToObject(root, "psram", (double)tal_psram_get_free_heap_size());
+    cJSON_AddNumberToObject(root, "rxFps", (double)ds.rx_fps);
+    cJSON_AddNumberToObject(root, "decFps", (double)ds.dec_fps);
+    cJSON_AddNumberToObject(root, "dropFrames", (double)ds.drop_frames);
+    cJSON_AddNumberToObject(root, "decMs", (double)ds.last_dec_ms);
+    cJSON_AddNumberToObject(root, "frameBytes", (double)ds.last_frame_bytes);
+    cJSON_AddBoolToObject(root, "hwDec", ds.hw_dec);
     char *s = cJSON_PrintUnformatted(root);
     cJSON_Delete(root);
     if (s) {
@@ -451,6 +461,12 @@ static void __ws_task(void *arg)
             tuya_os_display_set_stream_active(false);
             tal_system_sleep(2500);
             continue;
+        }
+
+        int sock_fd = -1;
+        if (tuya_transporter_ctrl(t, TUYA_TRANSPORTER_GET_TCP_SOCKET, &sock_fd) == OPRT_OK && sock_fd >= 0) {
+            tal_net_disable_nagle(sock_fd);
+            tal_net_set_keepalive(sock_fd, TRUE, 15, 5, 3);
         }
 
         ws_tls_ctx_t *tls = NULL;
@@ -533,10 +549,8 @@ static void __ws_task(void *arg)
             }
 
             if (opcode == 0x02u) {
-                if (plen > 1 && sg_rx_buf[0] == 0x01u) {
-                    tuya_os_display_push_jpeg(sg_rx_buf + 1, (uint32_t)(plen - 1));
-                } else if (plen > 2 && sg_rx_buf[0] == 0xFFu && sg_rx_buf[1] == 0xD8u) {
-                    tuya_os_display_push_jpeg(sg_rx_buf, (uint32_t)plen);
+                if (plen >= 4) {
+                    tuya_os_display_push_frame(sg_rx_buf, (uint32_t)plen);
                 }
             } else if (opcode == 0x01u) {
                 uint32_t tlen   = (plen < WS_TEXT_MAX_BYTES - 1) ? (uint32_t)plen : (WS_TEXT_MAX_BYTES - 1);
@@ -551,7 +565,7 @@ static void __ws_task(void *arg)
             }
 
             SYS_TICK_T now = tal_system_get_millisecond();
-            if (now - last_hb >= 5000) {
+            if (now - last_hb >= 2000) {
                 last_hb = now;
                 __send_hello();
             }

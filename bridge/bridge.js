@@ -3,19 +3,76 @@ const fs = require('fs');
 const path = require('path');
 const http = require('http');
 const os = require('os');
+const crypto = require('crypto');
 const express = require('express');
 const { WebSocketServer, WebSocket } = require('ws');
 const { chromium } = require('playwright-core');
+let sharp = null;
+try { sharp = require('sharp'); } catch {}
 
 const PORT = Number(process.env.PORT || 8765);
 const LCD_WIDTH = 320;
 const LCD_HEIGHT = 480;
-const JPEG_QUALITY = Math.max(30, Math.min(92, Number(process.env.JPEG_QUALITY || 72)));
 const WEB_DIR = path.resolve(__dirname, '../web');
 const SHORTCUTS_FILE = path.resolve(__dirname, 'shortcuts.json');
+const STREAM_CFG_FILE = path.resolve(__dirname, 'stream-config.json');
 const HOME_URL = `http://127.0.0.1:${PORT}/tuya_os.html?kiosk=1`;
 
 let runtimeGroqKey = process.env.GROQ_API_KEY || '';
+
+const STREAM_PRESETS = {
+  smooth: { codecMode: 'hybrid', jpegQuality: 72, targetFps: 50, everyNthFrame: 1, maxQueueBytes: 24576, dedupeFrames: true, mirrorQuality: 72, mirrorFps: 24 },
+  balanced: { codecMode: 'hybrid', jpegQuality: 84, targetFps: 35, everyNthFrame: 1, maxQueueBytes: 24576, dedupeFrames: true, mirrorQuality: 82, mirrorFps: 24 },
+  crisp: { codecMode: 'rle', jpegQuality: 92, targetFps: 25, everyNthFrame: 1, maxQueueBytes: 32768, dedupeFrames: true, mirrorQuality: 90, mirrorFps: 20 },
+  lowdata: { codecMode: 'hybrid', jpegQuality: 58, targetFps: 15, everyNthFrame: 2, maxQueueBytes: 16384, dedupeFrames: true, mirrorQuality: 55, mirrorFps: 15 }
+};
+
+function clamp(n, lo, hi, fallback) {
+  const v = Number(n);
+  if (!Number.isFinite(v)) return fallback;
+  return Math.max(lo, Math.min(hi, Math.round(v)));
+}
+
+function loadStreamConfig() {
+  const base = {
+    preset: 'balanced',
+    codecMode: 'hybrid',
+    jpegQuality: clamp(process.env.JPEG_QUALITY, 35, 92, 84),
+    targetFps: 35,
+    everyNthFrame: 1,
+    maxQueueBytes: 24576,
+    dedupeFrames: true,
+    mirrorQuality: 82,
+    mirrorFps: 24
+  };
+  try {
+    if (fs.existsSync(STREAM_CFG_FILE)) {
+      const saved = JSON.parse(fs.readFileSync(STREAM_CFG_FILE, 'utf8'));
+      const codecMode = ['hybrid', 'rle', 'jpeg'].includes(saved.codecMode) ? saved.codecMode : base.codecMode;
+      return {
+        ...base,
+        preset: String(saved.preset || base.preset),
+        codecMode,
+        jpegQuality: clamp(saved.jpegQuality, 35, 92, base.jpegQuality),
+        targetFps: clamp(saved.targetFps, 5, 60, base.targetFps),
+        everyNthFrame: clamp(saved.everyNthFrame, 1, 4, base.everyNthFrame),
+        maxQueueBytes: clamp(saved.maxQueueBytes, 8192, 65536, base.maxQueueBytes),
+        dedupeFrames: saved.dedupeFrames !== undefined ? Boolean(saved.dedupeFrames) : base.dedupeFrames,
+        mirrorQuality: clamp(saved.mirrorQuality, 35, 92, base.mirrorQuality),
+        mirrorFps: clamp(saved.mirrorFps, 5, 30, base.mirrorFps)
+      };
+    }
+  } catch {}
+  return base;
+}
+
+function saveStreamConfig(cfg) {
+  try {
+    fs.writeFileSync(STREAM_CFG_FILE, JSON.stringify(cfg, null, 2), 'utf8');
+  } catch {}
+}
+
+let streamConfig = loadStreamConfig();
 
 const app = express();
 app.use(express.json({ limit: '2mb' }));
@@ -36,18 +93,89 @@ function writeShortcuts(list) {
   fs.writeFileSync(SHORTCUTS_FILE, JSON.stringify(list, null, 2), 'utf8');
 }
 
-/* ---------------- State & Sockets ---------------- */
+/* ---------------- State, Sockets & Metrics ---------------- */
 const t5Clients = new Set();
 const simClients = new Set();
-let t5State = { ip: null, board: null, aiState: 'STANDBY', heap: 0, psram: 0, lastSeen: 0 };
+const clientMeta = new WeakMap();
+
+let t5State = {
+  ip: null,
+  board: null,
+  aiState: 'STANDBY',
+  heap: 0,
+  psram: 0,
+  rxFps: 0,
+  decFps: 0,
+  dropFrames: 0,
+  decMs: 0,
+  hwDec: false,
+  frameBytes: 0,
+  rttMs: 0,
+  lastSeen: 0
+};
 let scannedAps = [];
 let latestPacket = null;
-let frameCount = 0;
-let currentFps = 0;
+let latestT5Packet = null;
+let latestRawJpeg = null;
+
+let cdpFrames = 0;
+let txFrames = 0;
+let dropFrames = 0;
+let bytesSent = 0;
+let frameSizeSum = 0;
+let frameSizeCount = 0;
+let lastCodecUsed = '0x01 JPEG';
+
+let stats = {
+  cdpFps: 0,
+  txFps: 0,
+  dropFps: 0,
+  kbps: 0,
+  avgFrameKb: 0,
+  lastCodec: lastCodecUsed
+};
+
+let lastFrameHash = '';
+let lastUniqueSendAt = 0;
+let lastPacedAt = 0;
+let pendingStagedBuf = null;
+let trailingTimer = null;
+
+const prevRgb565 = new Uint16Array(LCD_WIDTH * LCD_HEIGHT);
+const currRgb565 = new Uint16Array(LCD_WIDTH * LCD_HEIGHT);
+let hasPrevRgb565 = false;
+let encodeBusy = false;
+let encodeNextBuf = null;
+let encodeNextForce = false;
+
 setInterval(() => {
-  currentFps = frameCount;
-  frameCount = 0;
+  stats = {
+    cdpFps: cdpFrames,
+    txFps: txFrames,
+    dropFps: dropFrames,
+    kbps: Number((bytesSent / 1024).toFixed(1)),
+    avgFrameKb: frameSizeCount > 0 ? Number((frameSizeSum / frameSizeCount / 1024).toFixed(1)) : 0,
+    lastCodec: lastCodecUsed
+  };
+  cdpFrames = 0;
+  txFrames = 0;
+  dropFrames = 0;
+  bytesSent = 0;
+  frameSizeSum = 0;
+  frameSizeCount = 0;
 }, 1000);
+
+// Ping connected T5 boards every 2s (only when socket is drained) for real WAN RTT
+setInterval(() => {
+  if (t5Clients.size === 0) return;
+  const msg = JSON.stringify({ cmd: 'ping', ts: Date.now() });
+  for (const ws of t5Clients) {
+    const meta = clientMeta.get(ws);
+    if (ws.readyState === WebSocket.OPEN && ws.bufferedAmount === 0 && (!meta || !meta.sending)) {
+      try { ws.send(msg); } catch {}
+    }
+  }
+}, 2000);
 
 let browser = null;
 let context = null;
@@ -73,21 +201,254 @@ function findBrowserExecutable() {
   return candidates.find((p) => fs.existsSync(p)) || null;
 }
 
-function broadcastJpegToDisplays(jpegBuffer) {
-  if (!jpegBuffer || jpegBuffer.length === 0) return;
-  const packet = Buffer.concat([Buffer.from([0x01]), jpegBuffer]);
-  latestPacket = packet;
-  frameCount++;
+function pumpClient(ws) {
+  const meta = clientMeta.get(ws);
+  if (!meta || meta.sending || !meta.pending || ws.readyState !== WebSocket.OPEN) return;
+  if (ws.bufferedAmount > streamConfig.maxQueueBytes) {
+    setTimeout(() => pumpClient(ws), 8);
+    return;
+  }
+  const pkt = meta.pending;
+  meta.pending = null;
+  meta.sending = true;
+  ws.send(pkt, { binary: true, compress: false }, (err) => {
+    meta.sending = false;
+    if (!err) {
+      if (meta.isT5) {
+        txFrames++;
+        bytesSent += pkt.length;
+        frameSizeSum += pkt.length;
+        frameSizeCount++;
+      }
+      if (meta.pending) setImmediate(() => pumpClient(ws));
+    }
+  });
+}
 
-  for (const ws of t5Clients) {
-    if (ws.readyState === WebSocket.OPEN && ws.bufferedAmount < 98304) {
-      ws.send(packet, { binary: true });
+function enqueuePacket(ws, packet) {
+  if (ws.readyState !== WebSocket.OPEN) return;
+  const meta = clientMeta.get(ws);
+  if (!meta) return;
+  if (meta.sending || ws.bufferedAmount > streamConfig.maxQueueBytes) {
+    if (meta.pending && meta.isT5) dropFrames++;
+    meta.pending = packet;
+    return;
+  }
+  meta.pending = packet;
+  pumpClient(ws);
+}
+
+function quickFrameHash(buf) {
+  const h = crypto.createHash('md5');
+  h.update(buf);
+  return h.digest('hex');
+}
+
+function encodeRleRgb565Rect(rgb565, rx, ry, rw, rh) {
+  const maxOut = 9 + rw * rh * 2 + Math.ceil((rw * rh) / 128) + 8;
+  const out = Buffer.allocUnsafe(maxOut);
+  out[0] = 0x04;
+  out[1] = rx & 0xff; out[2] = (rx >> 8) & 0xff;
+  out[3] = ry & 0xff; out[4] = (ry >> 8) & 0xff;
+  out[5] = rw & 0xff; out[6] = (rw >> 8) & 0xff;
+  out[7] = rh & 0xff; out[8] = (rh >> 8) & 0xff;
+  let pos = 9;
+
+  const total = rw * rh;
+  let idx = 0;
+  const pixAt = (i) => {
+    const row = Math.floor(i / rw);
+    const col = i - row * rw;
+    return rgb565[(ry + row) * LCD_WIDTH + rx + col];
+  };
+
+  while (idx < total) {
+    const p0 = pixAt(idx);
+    let run = 1;
+    while (idx + run < total && run < 128 && pixAt(idx + run) === p0) {
+      run++;
+    }
+    if (run >= 3) {
+      out[pos++] = 0x80 | (run - 1);
+      out[pos++] = p0 & 0xff;
+      out[pos++] = (p0 >> 8) & 0xff;
+      idx += run;
+    } else {
+      const litStart = idx;
+      let litCount = 0;
+      while (idx < total && litCount < 128) {
+        const cur = pixAt(idx);
+        if (idx + 2 < total && pixAt(idx + 1) === cur && pixAt(idx + 2) === cur) {
+          break;
+        }
+        litCount++;
+        idx++;
+      }
+      if (litCount === 0) {
+        litCount = 1;
+        idx++;
+      }
+      out[pos++] = litCount - 1;
+      for (let k = 0; k < litCount; k++) {
+        const px = pixAt(litStart + k);
+        out[pos++] = px & 0xff;
+        out[pos++] = (px >> 8) & 0xff;
+      }
     }
   }
-  for (const ws of simClients) {
-    if (ws.readyState === WebSocket.OPEN && ws.bufferedAmount < 98304) {
-      ws.send(packet, { binary: true });
+  return out.subarray(0, pos);
+}
+
+async function encodePacketForT5(jpegBuffer, forceFull) {
+  const fullJpegPkt = Buffer.concat([Buffer.from([0x01]), jpegBuffer]);
+  if (!sharp || streamConfig.codecMode === 'jpeg') {
+    lastCodecUsed = '0x01 JPEG';
+    return fullJpegPkt;
+  }
+  try {
+    const { data, info } = await sharp(jpegBuffer)
+      .resize(LCD_WIDTH, LCD_HEIGHT, { fit: 'fill' })
+      .removeAlpha()
+      .raw()
+      .toBuffer({ resolveWithObject: true });
+
+    if (info.width !== LCD_WIDTH || info.height !== LCD_HEIGHT || info.channels !== 3) {
+      lastCodecUsed = '0x01 JPEG';
+      return fullJpegPkt;
     }
+
+    let minX = LCD_WIDTH, minY = LCD_HEIGHT, maxX = -1, maxY = -1, changed = 0;
+    const force = forceFull || !hasPrevRgb565;
+
+    for (let y = 0, p = 0, si = 0; y < LCD_HEIGHT; y++) {
+      for (let x = 0; x < LCD_WIDTH; x++, p++, si += 3) {
+        const r = data[si], g = data[si + 1], b = data[si + 2];
+        const c = ((r & 0xf8) << 8) | ((g & 0xfc) << 3) | (b >> 3);
+        currRgb565[p] = c;
+        if (force || c !== prevRgb565[p]) {
+          changed++;
+          if (x < minX) minX = x;
+          if (x > maxX) maxX = x;
+          if (y < minY) minY = y;
+          if (y > maxY) maxY = y;
+        }
+      }
+    }
+
+    if (changed === 0 && !force) {
+      return null;
+    }
+
+    prevRgb565.set(currRgb565);
+    hasPrevRgb565 = true;
+
+    const rx = force ? 0 : (minX & ~1);
+    const ry = force ? 0 : minY;
+    const rw = force ? LCD_WIDTH : Math.min(LCD_WIDTH - rx, Math.max(2, (maxX - rx + 2) & ~1));
+    const rh = force ? LCD_HEIGHT : (maxY - ry + 1);
+
+    const rlePkt = encodeRleRgb565Rect(currRgb565, rx, ry, rw, rh);
+    if (streamConfig.codecMode === 'rle' || rlePkt.length <= 28000) {
+      lastCodecUsed = `0x04 RLE (${rw}x${rh})`;
+      return rlePkt;
+    }
+
+    if (rw * rh <= LCD_WIDTH * LCD_HEIGHT * 0.65 && rw >= 16 && rh >= 16) {
+      const tileJpg = await sharp(data, { raw: { width: LCD_WIDTH, height: LCD_HEIGHT, channels: 3 } })
+        .extract({ left: rx, top: ry, width: rw, height: rh })
+        .jpeg({ quality: streamConfig.jpegQuality })
+        .toBuffer();
+      const hdr = Buffer.from([0x02, rx & 0xff, (rx >> 8) & 0xff, ry & 0xff, (ry >> 8) & 0xff]);
+      lastCodecUsed = `0x02 TILE (${rw}x${rh})`;
+      return Buffer.concat([hdr, tileJpg]);
+    }
+
+    lastCodecUsed = '0x01 JPEG';
+    return fullJpegPkt;
+  } catch {
+    lastCodecUsed = '0x01 JPEG';
+    return fullJpegPkt;
+  }
+}
+
+async function runDispatchJob(jpegBuffer, force) {
+  if (!jpegBuffer || jpegBuffer.length === 0) return;
+  const now = Date.now();
+  if (streamConfig.dedupeFrames && !force) {
+    const hash = quickFrameHash(jpegBuffer);
+    if (hash === lastFrameHash && now - lastUniqueSendAt < 2000) {
+      return;
+    }
+    lastFrameHash = hash;
+  }
+  lastUniqueSendAt = now;
+  latestRawJpeg = jpegBuffer;
+
+  const simPacket = Buffer.concat([Buffer.from([0x01]), jpegBuffer]);
+  latestPacket = simPacket;
+  for (const ws of simClients) enqueuePacket(ws, simPacket);
+
+  if (t5Clients.size > 0) {
+    const t5Pkt = await encodePacketForT5(jpegBuffer, force);
+    if (t5Pkt) {
+      latestT5Packet = t5Pkt;
+      for (const ws of t5Clients) enqueuePacket(ws, t5Pkt);
+    }
+  }
+}
+
+function dispatchJpegBuffer(jpegBuffer, force = false) {
+  if (!jpegBuffer || jpegBuffer.length === 0) return;
+  if (encodeBusy) {
+    encodeNextBuf = jpegBuffer;
+    encodeNextForce = encodeNextForce || force;
+    dropFrames++;
+    return;
+  }
+  encodeBusy = true;
+  (async () => {
+    let curBuf = jpegBuffer;
+    let curForce = force;
+    while (curBuf) {
+      await runDispatchJob(curBuf, curForce);
+      curBuf = encodeNextBuf;
+      curForce = encodeNextForce;
+      encodeNextBuf = null;
+      encodeNextForce = false;
+    }
+    encodeBusy = false;
+  })();
+}
+
+function broadcastJpegToDisplays(jpegBuffer, force = false) {
+  if (!jpegBuffer || jpegBuffer.length === 0) return;
+  const minInterval = Math.max(16, Math.floor(1000 / Math.max(5, streamConfig.targetFps)));
+  const now = Date.now();
+  const elapsed = now - lastPacedAt;
+
+  if (force || elapsed >= minInterval) {
+    if (trailingTimer) {
+      clearTimeout(trailingTimer);
+      trailingTimer = null;
+    }
+    pendingStagedBuf = null;
+    lastPacedAt = now;
+    dispatchJpegBuffer(jpegBuffer, force);
+    return;
+  }
+
+  pendingStagedBuf = jpegBuffer;
+  dropFrames++;
+  if (!trailingTimer) {
+    trailingTimer = setTimeout(() => {
+      trailingTimer = null;
+      if (pendingStagedBuf) {
+        const buf = pendingStagedBuf;
+        pendingStagedBuf = null;
+        lastPacedAt = Date.now();
+        dispatchJpegBuffer(buf, false);
+      }
+    }, Math.max(4, minInterval - elapsed));
   }
 }
 
@@ -123,6 +484,18 @@ async function injectHomeOverlay() {
   } catch {}
 }
 
+async function startScreencastSession() {
+  if (!cdpSession) return;
+  try { await cdpSession.send('Page.stopScreencast'); } catch {}
+  await cdpSession.send('Page.startScreencast', {
+    format: 'jpeg',
+    quality: streamConfig.jpegQuality,
+    maxWidth: LCD_WIDTH,
+    maxHeight: LCD_HEIGHT,
+    everyNthFrame: streamConfig.everyNthFrame
+  });
+}
+
 async function initHeadlessDisplay() {
   const exe = findBrowserExecutable();
   const launchOpts = {
@@ -131,7 +504,11 @@ async function initHeadlessDisplay() {
       '--no-sandbox',
       '--disable-dev-shm-usage',
       '--disable-gpu-sandbox',
-      '--ignore-certificate-errors'
+      '--ignore-certificate-errors',
+      '--disable-background-timer-throttling',
+      '--disable-backgrounding-occluded-windows',
+      '--disable-renderer-backgrounding',
+      '--disable-features=CalculateNativeWinOcclusion'
     ]
   };
   if (exe) {
@@ -144,7 +521,7 @@ async function initHeadlessDisplay() {
   browser = await chromium.launch(launchOpts);
   context = await browser.newContext({
     viewport: { width: currentViewport.width, height: currentViewport.height },
-    deviceScaleFactor: 1,
+    deviceScaleFactor: 2,
     isMobile: true,
     hasTouch: true,
     ignoreHTTPSErrors: true
@@ -159,24 +536,18 @@ async function initHeadlessDisplay() {
 
   cdpSession = await context.newCDPSession(page);
   cdpSession.on('Page.screencastFrame', async ({ data, sessionId }) => {
+    cdpFrames++;
     try {
       await cdpSession.send('Page.screencastFrameAck', { sessionId });
       if (!mirrorModeActive) {
-        broadcastJpegToDisplays(Buffer.from(data, 'base64'));
+        broadcastJpegToDisplays(Buffer.from(data, 'base64'), false);
       }
     } catch {}
   });
 
-  await cdpSession.send('Page.startScreencast', {
-    format: 'jpeg',
-    quality: JPEG_QUALITY,
-    maxWidth: LCD_WIDTH,
-    maxHeight: LCD_HEIGHT,
-    everyNthFrame: 1
-  });
-
+  await startScreencastSession();
   await page.goto(HOME_URL, { waitUntil: 'domcontentloaded' });
-  console.log('[bridge] Screencast live at 320x480 ->', HOME_URL);
+  console.log(`[bridge] Screencast live (${LCD_WIDTH}x${LCD_HEIGHT}, Q=${streamConfig.jpegQuality}, maxFPS=${streamConfig.targetFps}) ->`, HOME_URL);
 }
 
 async function navigateActiveUrl(targetUrl, viewportWidth = null, viewportHeight = null) {
@@ -222,11 +593,61 @@ async function handlePointer(action, rawX, rawY) {
 
 /* ---------------- HTTP API Routes ---------------- */
 app.get('/health', (_req, res) => {
-  res.json({ ok: true, connectedBoards: t5Clients.size, fps: currentFps });
+  res.json({ ok: true, connectedBoards: t5Clients.size, fps: stats.txFps || stats.cdpFps });
+});
+
+app.get('/dashboard', (_req, res) => {
+  res.sendFile(path.join(WEB_DIR, 'dashboard.html'));
+});
+app.get('/dash', (_req, res) => {
+  res.redirect('/dashboard');
 });
 
 app.get('/preview-doc', (_req, res) => {
   res.type('html').send(previewHtml || '<html><body style="background:#000;color:#fff;">Empty Preview</body></html>');
+});
+
+app.get('/api/stream/config', (_req, res) => {
+  res.json({ ok: true, config: streamConfig, presets: STREAM_PRESETS });
+});
+
+app.post('/api/stream/config', async (req, res) => {
+  try {
+    const body = req.body || {};
+    let next = { ...streamConfig };
+
+    if (body.preset && STREAM_PRESETS[body.preset]) {
+      next = { ...next, ...STREAM_PRESETS[body.preset], preset: body.preset };
+    } else {
+      if (body.preset !== undefined) next.preset = String(body.preset);
+    }
+    if (['hybrid', 'rle', 'jpeg'].includes(body.codecMode)) next.codecMode = body.codecMode;
+    if (body.jpegQuality !== undefined) next.jpegQuality = clamp(body.jpegQuality, 35, 92, next.jpegQuality);
+    if (body.targetFps !== undefined) next.targetFps = clamp(body.targetFps, 5, 60, next.targetFps);
+    if (body.everyNthFrame !== undefined) next.everyNthFrame = clamp(body.everyNthFrame, 1, 4, next.everyNthFrame);
+    if (body.maxQueueBytes !== undefined) next.maxQueueBytes = clamp(body.maxQueueBytes, 8192, 65536, next.maxQueueBytes);
+    if (body.dedupeFrames !== undefined) next.dedupeFrames = Boolean(body.dedupeFrames);
+    if (body.mirrorQuality !== undefined) next.mirrorQuality = clamp(body.mirrorQuality, 35, 92, next.mirrorQuality);
+    if (body.mirrorFps !== undefined) next.mirrorFps = clamp(body.mirrorFps, 5, 30, next.mirrorFps);
+
+    const needCdpRestart =
+      next.jpegQuality !== streamConfig.jpegQuality ||
+      next.everyNthFrame !== streamConfig.everyNthFrame;
+
+    streamConfig = next;
+    saveStreamConfig(streamConfig);
+
+    if (needCdpRestart) {
+      await startScreencastSession();
+    }
+    if (latestPacket && body.forceRefresh !== false && page) {
+      const shot = await page.screenshot({ type: 'jpeg', quality: streamConfig.jpegQuality });
+      dispatchJpegBuffer(shot, true);
+    }
+    res.json({ ok: true, config: streamConfig });
+  } catch (err) {
+    res.status(500).json({ ok: false, error: err.message });
+  }
 });
 
 app.post('/api/load-url', async (req, res) => {
@@ -263,17 +684,47 @@ app.post('/preview', async (req, res) => {
   }
 });
 
+function getContainerMemMb() {
+  try {
+    const maxRaw = fs.readFileSync('/sys/fs/cgroup/memory.max', 'utf8').trim();
+    const curRaw = fs.readFileSync('/sys/fs/cgroup/memory.current', 'utf8').trim();
+    if (maxRaw !== 'max' && Number(maxRaw) > 0) {
+      return {
+        ramUsedMb: Math.round(Number(curRaw) / 1048576),
+        ramTotalMb: Math.round(Number(maxRaw) / 1048576)
+      };
+    }
+  } catch {}
+  const totalMem = os.totalmem();
+  const freeMem = os.freemem();
+  return {
+    ramUsedMb: Math.round((totalMem - freeMem) / 1048576),
+    ramTotalMb: Math.round(totalMem / 1048576)
+  };
+}
+
 app.get('/api/status', (_req, res) => {
-  if (t5Clients.size === 0 || Date.now() - t5State.lastSeen > 15000) {
-    if (t5Clients.size === 0) t5State.lastSeen = 0;
-  }
+  if (t5Clients.size === 0) t5State.lastSeen = 0;
+  const mem = getContainerMemMb();
   res.json({
     ok: true,
     activeUrl,
+    homeUrl: HOME_URL,
     viewport: currentViewport,
     mirrorModeActive,
     connectedBoards: t5Clients.size,
-    fps: currentFps,
+    simClients: simClients.size,
+    fps: stats.txFps || stats.cdpFps,
+    stream: stats,
+    config: streamConfig,
+    vps: {
+      uptimeSec: Math.round(process.uptime()),
+      nodeRssMb: Number((process.memoryUsage().rss / 1048576).toFixed(1)),
+      ramUsedMb: mem.ramUsedMb,
+      ramTotalMb: mem.ramTotalMb,
+      load1m: Number((os.loadavg()[0] || 0).toFixed(2)),
+      cpus: os.cpus().length
+    },
     t5: t5State,
     aps: scannedAps,
     groqConfigured: Boolean(runtimeGroqKey)
@@ -380,8 +831,8 @@ app.get('/mirror', (_req, res) => {
     .card { max-width: 420px; width: 100%; background: #141418; border: 1px solid #27272f; border-radius: 20px; padding: 24px; text-align: center; }
     h1 { font-size: 20px; margin: 0 0 8px; }
     p { font-size: 13px; color: #9898a4; margin: 0 0 18px; line-height: 1.5; }
-    .row { display: flex; gap: 10px; justify-content: center; margin-bottom: 16px; }
-    button { padding: 10px 18px; border-radius: 999px; border: none; font-weight: 600; font-size: 13px; cursor: pointer; }
+    .row { display: flex; gap: 10px; justify-content: center; margin-bottom: 16px; flex-wrap: wrap; }
+    button, a.btn { padding: 10px 18px; border-radius: 999px; border: none; font-weight: 600; font-size: 13px; cursor: pointer; text-decoration: none; display: inline-block; }
     .primary { background: #2563eb; color: #fff; }
     .danger { background: #27272f; color: #f4f4f6; }
     canvas { width: 160px; height: 240px; border-radius: 14px; border: 1px solid #2e2e38; background: #000; display: block; margin: 0 auto 12px; }
@@ -395,6 +846,7 @@ app.get('/mirror', (_req, res) => {
     <div class="row">
       <button class="primary" onclick="startMirror()">Start Screen Mirror</button>
       <button class="danger" onclick="stopMirror()">Stop</button>
+      <a class="btn danger" href="/dashboard">Open Dashboard</a>
     </div>
     <canvas id="preview" width="320" height="480"></canvas>
     <div class="status" id="status">READY • 320×480 STREAM</div>
@@ -406,22 +858,33 @@ app.get('/mirror', (_req, res) => {
     const canvas = document.getElementById('preview');
     const ctx = canvas.getContext('2d');
     const vid = document.getElementById('vid');
-    let timer = null, stream = null;
-    async function startMirror() {
+    let timer = null, stream = null, mQuality = 0.82, mFps = 24;
+    async function syncCfg() {
       try {
-        stream = await navigator.mediaDevices.getDisplayMedia({ video: { frameRate: 24 }, audio: false });
+        const d = await (await fetch('/api/stream/config')).json();
+        if (d.config) {
+          mQuality = Math.max(0.35, Math.min(0.92, d.config.mirrorQuality / 100));
+          mFps = Math.max(5, Math.min(30, d.config.mirrorFps));
+        }
+      } catch {}
+    }
+    syncCfg();
+    async function startMirror() {
+      await syncCfg();
+      try {
+        stream = await navigator.mediaDevices.getDisplayMedia({ video: { frameRate: mFps }, audio: false });
         vid.srcObject = stream;
-        document.getElementById('status').textContent = 'STREAMING LIVE TO TUYA T5...';
+        document.getElementById('status').textContent = 'STREAMING LIVE TO TUYA T5 (' + mFps + ' FPS / Q' + Math.round(mQuality*100) + ')';
         stream.getVideoTracks()[0].onended = stopMirror;
         timer = setInterval(() => {
-          if (ws.readyState !== WebSocket.OPEN || vid.readyState < 2) return;
+          if (ws.readyState !== WebSocket.OPEN || vid.readyState < 2 || ws.bufferedAmount > 65536) return;
           ctx.fillStyle = '#000'; ctx.fillRect(0, 0, 320, 480);
           const vw = vid.videoWidth || 320, vh = vid.videoHeight || 480;
           const scale = Math.min(320 / vw, 480 / vh);
           const dw = vw * scale, dh = vh * scale;
           ctx.drawImage(vid, (320 - dw) / 2, (480 - dh) / 2, dw, dh);
-          ws.send(JSON.stringify({ type: 'mirror_frame', dataUrl: canvas.toDataURL('image/jpeg', 0.72) }));
-        }, 45);
+          ws.send(JSON.stringify({ type: 'mirror_frame', dataUrl: canvas.toDataURL('image/jpeg', mQuality) }));
+        }, Math.max(30, Math.round(1000 / mFps)));
       } catch (e) { document.getElementById('status').textContent = 'CANCELLED: ' + e.message; }
     }
     function stopMirror() {
@@ -443,10 +906,12 @@ app.get('/sim', (_req, res) => {
   body{margin:0;background:#0b0e14;color:#e2e8f0;font-family:system-ui,sans-serif;display:flex;gap:28px;align-items:center;justify-content:center;min-height:100vh}
   .bezel{background:#181c26;padding:18px;border-radius:28px;border:1px solid #2d3548;box-shadow:0 24px 60px rgba(0,0,0,.6)}
   #scr{width:320px;height:480px;display:block;border-radius:10px;background:#000;cursor:pointer}
-  .panel{width:320px;display:flex;flex-direction:column;gap:10px}
+  .panel{width:340px;display:flex;flex-direction:column;gap:10px}
   .card{background:#141822;border:1px solid #262d3d;border-radius:14px;padding:12px;font-size:13px}
   input,button{padding:8px 10px;border-radius:8px;border:1px solid #334155;background:#0f172a;color:#fff}
   button{background:#2563eb;border-color:#2563eb;cursor:pointer;font-weight:600}
+  .links{display:flex;gap:12px;font-size:12px}
+  a{color:#60a5fa;text-decoration:none}
 </style></head>
 <body>
   <div class="bezel"><img id="scr" width="320" height="480" draggable="false"/></div>
@@ -456,7 +921,10 @@ app.get('/sim', (_req, res) => {
       <strong>Load URL</strong>
       <input id="u" value="${HOME_URL}"/>
       <button onclick="fetch('/api/load-url',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({url:document.getElementById('u').value,width:320,height:480})})">Push URL to Screen</button>
-      <a href="/mirror" target="_blank" style="color:#60a5fa;font-size:12px;">Open /mirror Screen Broadcaster →</a>
+      <div class="links">
+        <a href="/dashboard">Open Full Control Dashboard →</a>
+        <a href="/mirror" target="_blank">/mirror →</a>
+      </div>
     </div>
   </div>
 <script>
@@ -465,7 +933,7 @@ const ws=new WebSocket((location.protocol==='https:'?'wss://':'ws://')+location.
 ws.binaryType='blob';
 let prevUrl=null;
 ws.onmessage=(e)=>{
-  const jpegBlob = e.data.slice(1); // skip 0x01 frame header
+  const jpegBlob = e.data.slice(1);
   const url=URL.createObjectURL(jpegBlob);
   img.onload=()=>{if(prevUrl)URL.revokeObjectURL(prevUrl);prevUrl=url;};
   img.src=url;
@@ -480,26 +948,40 @@ img.addEventListener('pointermove',(e)=>{if(down)sendPtr('touch_move',e);});
 window.addEventListener('pointerup',(e)=>{if(down){down=false;sendPtr('touch_end',e);}});
 setInterval(async()=>{
   const d=await (await fetch('/api/status')).json();
-  document.getElementById('stat').textContent='T5: '+(d.connectedBoards?d.t5.ip:'Offline')+' | FPS: '+d.fps+' | AI: '+(d.t5.aiState||'STANDBY');
+  document.getElementById('stat').textContent='T5: '+(d.connectedBoards?d.t5.ip:'Offline')+' | TX:'+d.stream.txFps+' T5RX:'+(d.t5.rxFps||0)+' DEC:'+(d.t5.decFps||0)+'fps | RTT:'+(d.t5.rttMs||0)+'ms';
 },1000);
 </script></body></html>`);
 });
 
 /* ---------------- WebSocket Server ---------------- */
 const server = http.createServer(app);
-const wss = new WebSocketServer({ server, maxPayload: 4 * 1024 * 1024 });
+const wss = new WebSocketServer({ server, maxPayload: 4 * 1024 * 1024, perMessageDeflate: false });
 
 wss.on('connection', (ws, req) => {
+  if (req.socket && typeof req.socket.setNoDelay === 'function') {
+    req.socket.setNoDelay(true);
+  }
   const pathname = new URL(req.url, `http://${req.headers.host}`).pathname;
   const isSim = pathname === '/sim-ws';
   const isMirror = pathname === '/mirror-ws';
 
   if (isSim) {
     simClients.add(ws);
-    if (latestPacket && ws.readyState === WebSocket.OPEN) ws.send(latestPacket, { binary: true });
+    clientMeta.set(ws, { sending: false, pending: null, isT5: false });
+    if (latestPacket) enqueuePacket(ws, latestPacket);
   } else if (!isMirror) {
+    for (const old of t5Clients) {
+      try { old.terminate(); } catch {}
+      t5Clients.delete(old);
+    }
     t5Clients.add(ws);
-    if (latestPacket && ws.readyState === WebSocket.OPEN) ws.send(latestPacket, { binary: true });
+    clientMeta.set(ws, { sending: false, pending: null, isT5: true });
+    hasPrevRgb565 = false;
+    if (latestRawJpeg) {
+      dispatchJpegBuffer(latestRawJpeg, true);
+    } else if (latestT5Packet || latestPacket) {
+      enqueuePacket(ws, latestT5Packet || latestPacket);
+    }
     console.log('[bridge] T5 board connected:', req.socket.remoteAddress);
   }
 
@@ -513,7 +995,7 @@ wss.on('connection', (ws, req) => {
         clearTimeout(mirrorTimeout);
         mirrorTimeout = setTimeout(() => { mirrorModeActive = false; }, 2000);
         const base64 = msg.dataUrl.split(',')[1];
-        if (base64) broadcastJpegToDisplays(Buffer.from(base64, 'base64'));
+        if (base64) broadcastJpegToDisplays(Buffer.from(base64, 'base64'), true);
         return;
       }
       if (msg.type === 'mirror_stop') {
@@ -521,13 +1003,26 @@ wss.on('connection', (ws, req) => {
         return;
       }
 
+      if (msg.type === 'pong' && typeof msg.ts === 'number' && msg.ts > 0) {
+        t5State.rttMs = Math.max(1, Date.now() - msg.ts);
+        t5State.lastSeen = Date.now();
+        return;
+      }
+
       if (msg.type === 'hello') {
         t5State = {
+          ...t5State,
           ip: msg.ip || t5State.ip,
           board: msg.board || 'TUYA_T5AI_BOARD',
           aiState: msg.aiState || t5State.aiState,
           heap: msg.heap || 0,
           psram: msg.psram || 0,
+          rxFps: msg.rxFps ?? t5State.rxFps,
+          decFps: msg.decFps ?? t5State.decFps,
+          dropFrames: msg.dropFrames ?? t5State.dropFrames,
+          decMs: msg.decMs ?? t5State.decMs,
+          hwDec: Boolean(msg.hwDec),
+          frameBytes: msg.frameBytes ?? t5State.frameBytes,
           lastSeen: Date.now()
         };
       } else if (msg.type === 'ai_state') {
@@ -566,6 +1061,7 @@ function getLanIps() {
 
 server.listen(PORT, '0.0.0.0', async () => {
   console.log(`[bridge] HTTP + WS listening on port ${PORT}`);
+  console.log(`[bridge] Dashboard : http://127.0.0.1:${PORT}/dashboard`);
   console.log(`[bridge] Simulator : http://127.0.0.1:${PORT}/sim`);
   console.log(`[bridge] Mirror    : http://127.0.0.1:${PORT}/mirror`);
   getLanIps().forEach((ip) => console.log(`[bridge] T5 WS URL : ws://${ip}:${PORT}/ws`));

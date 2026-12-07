@@ -9,29 +9,53 @@
 #include "lvgl.h"
 #include "lv_vendor.h"
 #include "tal_api.h"
+#include "tal_dma2d.h"
 #include "tal_image.h"
 #include "tdl_display_manage.h"
 
 #include "tuya_os_display.h"
 #include "tuya_os_ws.h"
 
-#define STREAM_FB_BYTES (TUYA_OS_DISP_WIDTH * TUYA_OS_DISP_HEIGHT * 2)
-#define MAX_UI_APS      8
+#define STREAM_FB_BYTES     (TUYA_OS_DISP_WIDTH * TUYA_OS_DISP_HEIGHT * 2)
+#define MAX_STAGE_FRAME     (340 * 1024)
+#define MAX_UI_APS          8
 
-static uint8_t         *sg_fb[2]         = {NULL, NULL};
-static uint8_t          sg_front_idx     = 0;
-static lv_image_dsc_t   sg_img_dsc;
-static lv_obj_t        *sg_stream_img    = NULL;
-static lv_obj_t        *sg_lbl_wifi      = NULL;
-static lv_obj_t        *sg_lbl_ws        = NULL;
-static lv_obj_t        *sg_lbl_ai        = NULL;
-static lv_obj_t        *sg_ta_ssid       = NULL;
-static lv_obj_t        *sg_ta_pass       = NULL;
-static lv_obj_t        *sg_ta_bridge     = NULL;
-static lv_obj_t        *sg_ap_container  = NULL;
-static lv_obj_t        *sg_kb            = NULL;
-static bool             sg_stream_active = false;
-static tuya_os_ui_cb_t  sg_ui_cb         = {0};
+static TDL_DISP_HANDLE_T      sg_disp_hdl      = NULL;
+static TDL_DISP_FRAME_BUFF_T *sg_disp_fb[2]    = {NULL, NULL};
+static uint8_t                sg_front_idx     = 0;
+static uint8_t               *sg_tile_buf      = NULL;
+static uint8_t               *sg_rx_stage      = NULL;
+static uint32_t               sg_rx_stage_len  = 0;
+static bool                   sg_rx_pending    = false;
+static uint8_t               *sg_dec_work      = NULL;
+static TAL_DMA2D_HANDLE_T     sg_dma2d         = NULL;
+
+static MUTEX_HANDLE           sg_stage_mutex   = NULL;
+static SEM_HANDLE             sg_dec_sem       = NULL;
+static THREAD_HANDLE          sg_dec_thread    = NULL;
+
+static uint32_t               sg_stat_rx_cnt   = 0;
+static uint32_t               sg_stat_dec_cnt  = 0;
+static uint32_t               sg_stat_drops    = 0;
+static SYS_TICK_T             sg_stat_tick_ms  = 0;
+static uint16_t               sg_stat_rx_fps   = 0;
+static uint16_t               sg_stat_dec_fps  = 0;
+static uint16_t               sg_stat_dec_ms   = 0;
+static uint32_t               sg_stat_fbytes   = 0;
+static bool                   sg_stat_hw_used  = false;
+
+static lv_obj_t              *sg_panel         = NULL;
+static lv_obj_t              *sg_stream_img    = NULL;
+static lv_obj_t              *sg_lbl_wifi      = NULL;
+static lv_obj_t              *sg_lbl_ws        = NULL;
+static lv_obj_t              *sg_lbl_ai        = NULL;
+static lv_obj_t              *sg_ta_ssid       = NULL;
+static lv_obj_t              *sg_ta_pass       = NULL;
+static lv_obj_t              *sg_ta_bridge     = NULL;
+static lv_obj_t              *sg_ap_container  = NULL;
+static lv_obj_t              *sg_kb            = NULL;
+static volatile bool          sg_stream_active = false;
+static tuya_os_ui_cb_t        sg_ui_cb         = {0};
 
 static SYS_TICK_T       sg_last_move_ms  = 0;
 static int32_t          sg_last_x        = -1;
@@ -156,7 +180,8 @@ static void __create_status_ui(void)
     lv_obj_set_style_bg_opa(scr, LV_OPA_COVER, 0);
 
     /* Scrollable setup container */
-    lv_obj_t *panel = lv_obj_create(scr);
+    sg_panel = lv_obj_create(scr);
+    lv_obj_t *panel = sg_panel;
     lv_obj_set_size(panel, 304, 464);
     lv_obj_center(panel);
     lv_obj_set_style_bg_color(panel, lv_color_hex(0x111520), 0);
@@ -257,84 +282,389 @@ static void __create_status_ui(void)
     lv_obj_add_flag(sg_kb, LV_OBJ_FLAG_HIDDEN);
     lv_obj_add_event_cb(sg_kb, __kb_event_cb, LV_EVENT_ALL, NULL);
 
-    /* Full-screen stream image overlay */
-    sg_stream_img = lv_image_create(scr);
+    /* Transparent full-screen touch capture overlay during direct LCD streaming */
+    sg_stream_img = lv_obj_create(scr);
     lv_obj_set_size(sg_stream_img, TUYA_OS_DISP_WIDTH, TUYA_OS_DISP_HEIGHT);
     lv_obj_set_pos(sg_stream_img, 0, 0);
+    lv_obj_set_style_bg_opa(sg_stream_img, 0, 0);
+    lv_obj_set_style_border_width(sg_stream_img, 0, 0);
+    lv_obj_set_style_pad_all(sg_stream_img, 0, 0);
+    lv_obj_clear_flag(sg_stream_img, LV_OBJ_FLAG_SCROLLABLE);
     lv_obj_add_flag(sg_stream_img, LV_OBJ_FLAG_CLICKABLE);
     lv_obj_add_flag(sg_stream_img, LV_OBJ_FLAG_HIDDEN);
     lv_obj_add_event_cb(sg_stream_img, __stream_touch_cb, LV_EVENT_ALL, NULL);
 }
 
+static void __copy_fb_fast(uint8_t *dst_buf, uint8_t *src_buf)
+{
+    if (sg_dma2d != NULL) {
+        TKL_DMA2D_FRAME_INFO_T src = {
+            .type      = TUYA_FRAME_FMT_RGB565,
+            .pbuf      = src_buf,
+            .width     = TUYA_OS_DISP_WIDTH,
+            .height    = TUYA_OS_DISP_HEIGHT,
+            .axis      = {0, 0},
+            .width_cp  = 0,
+            .height_cp = 0,
+        };
+        TKL_DMA2D_FRAME_INFO_T dst = {
+            .type      = TUYA_FRAME_FMT_RGB565,
+            .pbuf      = dst_buf,
+            .width     = TUYA_OS_DISP_WIDTH,
+            .height    = TUYA_OS_DISP_HEIGHT,
+            .axis      = {0, 0},
+            .width_cp  = 0,
+            .height_cp = 0,
+        };
+        if (tal_dma2d_memcpy(sg_dma2d, &src, &dst) == OPRT_OK &&
+            tal_dma2d_wait_finish(sg_dma2d, 100) == OPRT_OK) {
+            return;
+        }
+    }
+    memcpy(dst_buf, src_buf, STREAM_FB_BYTES);
+}
+
+static bool __decode_rle_rect(const uint8_t *src, uint32_t src_len,
+                              uint16_t rx, uint16_t ry, uint16_t rw, uint16_t rh,
+                              uint8_t *dst_fb)
+{
+    if (rw == 0 || rh == 0 ||
+        (uint32_t)rx + rw > TUYA_OS_DISP_WIDTH ||
+        (uint32_t)ry + rh > TUYA_OS_DISP_HEIGHT) {
+        return false;
+    }
+
+    uint32_t pos     = 0;
+    uint32_t total   = (uint32_t)rw * (uint32_t)rh;
+    uint32_t written = 0;
+    uint16_t col     = 0;
+    uint16_t row     = ry;
+    uint16_t *fb16   = (uint16_t *)dst_fb;
+
+    while (written < total && pos < src_len) {
+        uint8_t  tag   = src[pos++];
+        uint32_t count = (uint32_t)(tag & 0x7Fu) + 1u;
+        if (written + count > total) {
+            count = total - written;
+        }
+
+        if (tag & 0x80u) {
+            if (pos + 2u > src_len) {
+                return false;
+            }
+            uint16_t px = (uint16_t)src[pos] | ((uint16_t)src[pos + 1] << 8);
+            pos += 2u;
+
+            if (rx == 0 && rw == TUYA_OS_DISP_WIDTH) {
+                uint16_t *p = fb16 + (uint32_t)ry * TUYA_OS_DISP_WIDTH + written;
+                for (uint32_t k = 0; k < count; k++) {
+                    p[k] = px;
+                }
+            } else {
+                uint32_t rem = count;
+                while (rem > 0) {
+                    uint32_t span = rw - col;
+                    if (span > rem) {
+                        span = rem;
+                    }
+                    uint16_t *p = fb16 + (uint32_t)row * TUYA_OS_DISP_WIDTH + rx + col;
+                    for (uint32_t k = 0; k < span; k++) {
+                        p[k] = px;
+                    }
+                    col += (uint16_t)span;
+                    rem -= span;
+                    if (col >= rw) {
+                        col = 0;
+                        row++;
+                    }
+                }
+            }
+        } else {
+            uint32_t bytes_need = count * 2u;
+            if (pos + bytes_need > src_len) {
+                return false;
+            }
+            const uint8_t *lit = src + pos;
+            pos += bytes_need;
+
+            if (rx == 0 && rw == TUYA_OS_DISP_WIDTH) {
+                memcpy((uint8_t *)(fb16 + (uint32_t)ry * TUYA_OS_DISP_WIDTH + written), lit, bytes_need);
+            } else {
+                uint32_t rem = count;
+                while (rem > 0) {
+                    uint32_t span = rw - col;
+                    if (span > rem) {
+                        span = rem;
+                    }
+                    memcpy((uint8_t *)(fb16 + (uint32_t)row * TUYA_OS_DISP_WIDTH + rx + col), lit, span * 2u);
+                    lit += span * 2u;
+                    col += (uint16_t)span;
+                    rem -= span;
+                    if (col >= rw) {
+                        col = 0;
+                        row++;
+                    }
+                }
+            }
+        }
+        written += count;
+    }
+
+    return (written == total);
+}
+
+static bool __decode_frame_to_fb(const uint8_t *pkt, uint32_t pkt_len,
+                                 TDL_DISP_FRAME_BUFF_T *fb, uint8_t *front_buf, bool *fast_path)
+{
+    if (fast_path) {
+        *fast_path = false;
+    }
+    if (!pkt || pkt_len < 4 || !fb || !fb->frame) {
+        return false;
+    }
+
+    uint8_t op = pkt[0];
+
+    /* 0x04: Lossless RLE RGB565 [0x04, xL, xH, yL, yH, wL, wH, hL, hH, ...rle] */
+    if (op == 0x04u && pkt_len > 9u) {
+        uint16_t rx = (uint16_t)pkt[1] | ((uint16_t)pkt[2] << 8);
+        uint16_t ry = (uint16_t)pkt[3] | ((uint16_t)pkt[4] << 8);
+        uint16_t rw = (uint16_t)pkt[5] | ((uint16_t)pkt[6] << 8);
+        uint16_t rh = (uint16_t)pkt[7] | ((uint16_t)pkt[8] << 8);
+        if (rx != 0 || ry != 0 || rw != TUYA_OS_DISP_WIDTH || rh != TUYA_OS_DISP_HEIGHT) {
+            if (front_buf) {
+                __copy_fb_fast(fb->frame, front_buf);
+            }
+        }
+        if (__decode_rle_rect(pkt + 9, pkt_len - 9u, rx, ry, rw, rh, fb->frame)) {
+            if (fast_path) {
+                *fast_path = true;
+            }
+            return true;
+        }
+        return false;
+    }
+
+    /* 0x02: Dirty-Rect JPEG [0x02, xL, xH, yL, yH, ...jpeg] */
+    if (op == 0x02u && pkt_len > 7u && sg_tile_buf != NULL) {
+        uint16_t       rx        = (uint16_t)pkt[1] | ((uint16_t)pkt[2] << 8);
+        uint16_t       ry        = (uint16_t)pkt[3] | ((uint16_t)pkt[4] << 8);
+        const uint8_t *jpeg_data = pkt + 5;
+        uint32_t       jpeg_len  = pkt_len - 5u;
+
+        TAL_IMAGE_JPEG_INFO_T info = {0};
+        if (tal_image_jpeg_get_info(jpeg_data, jpeg_len, &info) != OPRT_OK ||
+            info.width == 0 || info.height == 0 ||
+            (uint32_t)rx + info.width > TUYA_OS_DISP_WIDTH ||
+            (uint32_t)ry + info.height > TUYA_OS_DISP_HEIGHT) {
+            return false;
+        }
+
+        TAL_IMAGE_JPEG_OUTPUT_T out = {
+            .out_buf      = sg_tile_buf,
+            .out_buf_size = STREAM_FB_BYTES,
+            .out_width    = info.width,
+            .out_height   = info.height,
+        };
+        if (tal_image_jpeg_decode_rgb565(jpeg_data, jpeg_len, &out) != OPRT_OK) {
+            return false;
+        }
+
+        if (front_buf) {
+            __copy_fb_fast(fb->frame, front_buf);
+        }
+        uint32_t row_bytes = (uint32_t)info.width * 2u;
+        for (uint16_t r = 0; r < info.height; r++) {
+            uint8_t       *dst_row = fb->frame + (((uint32_t)(ry + r) * TUYA_OS_DISP_WIDTH) + rx) * 2u;
+            const uint8_t *src_row = sg_tile_buf + ((uint32_t)r * row_bytes);
+            memcpy(dst_row, src_row, row_bytes);
+        }
+        return true;
+    }
+
+    /* 0x01 or raw JPEG (FF D8) */
+    const uint8_t *jpeg_data = (op == 0x01u) ? (pkt + 1) : pkt;
+    uint32_t       jpeg_len  = (op == 0x01u) ? (pkt_len - 1u) : pkt_len;
+
+    TAL_IMAGE_JPEG_INFO_T info = {0};
+    if (tal_image_jpeg_get_info(jpeg_data, jpeg_len, &info) != OPRT_OK ||
+        info.width == 0 || info.height == 0 ||
+        info.width > TUYA_OS_DISP_WIDTH || info.height > TUYA_OS_DISP_HEIGHT) {
+        return false;
+    }
+
+    TAL_IMAGE_JPEG_OUTPUT_T out = {
+        .out_buf      = fb->frame,
+        .out_buf_size = STREAM_FB_BYTES,
+        .out_width    = info.width,
+        .out_height   = info.height,
+    };
+    return (tal_image_jpeg_decode_rgb565(jpeg_data, jpeg_len, &out) == OPRT_OK);
+}
+
+static void __decode_task(void *arg)
+{
+    (void)arg;
+    while (1) {
+        tal_semaphore_wait_forever(sg_dec_sem);
+
+        uint32_t flen = 0;
+        tal_mutex_lock(sg_stage_mutex);
+        if (sg_rx_pending && sg_rx_stage_len >= 4 && sg_rx_stage_len <= MAX_STAGE_FRAME) {
+            memcpy(sg_dec_work, sg_rx_stage, sg_rx_stage_len);
+            flen          = sg_rx_stage_len;
+            sg_rx_pending = false;
+        }
+        tal_mutex_unlock(sg_stage_mutex);
+
+        if (flen < 4) {
+            continue;
+        }
+
+        SYS_TICK_T             t0        = tal_system_get_millisecond();
+        uint8_t                back_idx  = (uint8_t)(sg_front_idx ^ 1u);
+        TDL_DISP_FRAME_BUFF_T *fb        = sg_disp_fb[back_idx];
+        uint8_t               *front_buf = sg_disp_fb[sg_front_idx] ? sg_disp_fb[sg_front_idx]->frame : NULL;
+        bool                   fast_used = false;
+
+        if (!__decode_frame_to_fb(sg_dec_work, flen, fb, front_buf, &fast_used)) {
+            continue;
+        }
+
+        if (!sg_stream_active) {
+            lv_vendor_disp_lock();
+            if (!sg_stream_active) {
+                sg_stream_active = true;
+                if (sg_kb) {
+                    lv_obj_add_flag(sg_kb, LV_OBJ_FLAG_HIDDEN);
+                }
+                if (sg_panel) {
+                    lv_obj_add_flag(sg_panel, LV_OBJ_FLAG_HIDDEN);
+                }
+                if (sg_stream_img) {
+                    lv_obj_clear_flag(sg_stream_img, LV_OBJ_FLAG_HIDDEN);
+                }
+            }
+            lv_vendor_disp_unlock();
+            tal_system_sleep(35);
+        }
+
+        if (sg_disp_hdl != NULL) {
+            tdl_disp_dev_flush(sg_disp_hdl, fb);
+        }
+        sg_front_idx = back_idx;
+
+        SYS_TICK_T t1 = tal_system_get_millisecond();
+        sg_stat_dec_cnt++;
+        sg_stat_dec_ms  = (uint16_t)((t1 >= t0) ? (t1 - t0) : 0);
+        sg_stat_fbytes  = flen;
+        sg_stat_hw_used = fast_used;
+
+        if (sg_stat_tick_ms == 0) {
+            sg_stat_tick_ms = t1;
+        } else if (t1 - sg_stat_tick_ms >= 1000) {
+            uint32_t dt     = (uint32_t)(t1 - sg_stat_tick_ms);
+            sg_stat_rx_fps  = (uint16_t)((sg_stat_rx_cnt * 1000u) / dt);
+            sg_stat_dec_fps = (uint16_t)((sg_stat_dec_cnt * 1000u) / dt);
+            sg_stat_rx_cnt  = 0;
+            sg_stat_dec_cnt = 0;
+            sg_stat_tick_ms = t1;
+        }
+    }
+}
+
 OPERATE_RET tuya_os_display_init(const tuya_os_ui_cb_t *cb)
 {
+    OPERATE_RET rt = OPRT_OK;
+
     if (cb) {
         sg_ui_cb = *cb;
     }
 
-    sg_fb[0] = (uint8_t *)tal_psram_malloc(STREAM_FB_BYTES);
-    sg_fb[1] = (uint8_t *)tal_psram_malloc(STREAM_FB_BYTES);
-    if (sg_fb[0] == NULL || sg_fb[1] == NULL) {
+    sg_disp_fb[0] = tdl_disp_create_frame_buff(DISP_FB_TP_PSRAM, STREAM_FB_BYTES);
+    sg_disp_fb[1] = tdl_disp_create_frame_buff(DISP_FB_TP_PSRAM, STREAM_FB_BYTES);
+    sg_tile_buf   = (uint8_t *)tal_psram_malloc(STREAM_FB_BYTES);
+    sg_rx_stage   = (uint8_t *)tal_psram_malloc(MAX_STAGE_FRAME);
+    sg_dec_work   = (uint8_t *)tal_psram_malloc(MAX_STAGE_FRAME);
+    if (!sg_disp_fb[0] || !sg_disp_fb[1] || !sg_tile_buf || !sg_rx_stage || !sg_dec_work) {
         PR_ERR("tuya_os_display: PSRAM alloc failed");
         return OPRT_MALLOC_FAILED;
     }
-    memset(sg_fb[0], 0, STREAM_FB_BYTES);
-    memset(sg_fb[1], 0, STREAM_FB_BYTES);
+    for (int i = 0; i < 2; i++) {
+        sg_disp_fb[i]->fmt     = TUYA_PIXEL_FMT_RGB565;
+        sg_disp_fb[i]->width   = TUYA_OS_DISP_WIDTH;
+        sg_disp_fb[i]->height  = TUYA_OS_DISP_HEIGHT;
+        sg_disp_fb[i]->x_start = 0;
+        sg_disp_fb[i]->y_start = 0;
+        sg_disp_fb[i]->free_cb = NULL;
+        sg_disp_fb[i]->len     = STREAM_FB_BYTES;
+        memset(sg_disp_fb[i]->frame, 0, STREAM_FB_BYTES);
+    }
+
+    if (tal_dma2d_init(&sg_dma2d) == OPRT_OK) {
+        PR_NOTICE("tuya_os_display: DMA2D fast-blit enabled");
+    }
+
+    TUYA_CALL_ERR_RETURN(tal_mutex_create_init(&sg_stage_mutex));
+    TUYA_CALL_ERR_RETURN(tal_semaphore_create_init(&sg_dec_sem, 0, 1));
 
     lv_vendor_init(DISPLAY_NAME);
+    sg_disp_hdl = tdl_disp_find_dev(DISPLAY_NAME);
+
     lv_vendor_disp_lock();
     __create_status_ui();
     lv_vendor_disp_unlock();
     lv_vendor_start(5, 1024 * 8);
 
+    THREAD_CFG_T dec_cfg = {
+        .thrdname   = "tuya_os_dec",
+        .priority   = THREAD_PRIO_2,
+        .stackDepth = 1024 * 6,
+    };
+    TUYA_CALL_ERR_RETURN(tal_thread_create_and_start(&sg_dec_thread, NULL, NULL, __decode_task, NULL, &dec_cfg));
+
     PR_NOTICE("tuya_os_display initialized (%dx%d)", TUYA_OS_DISP_WIDTH, TUYA_OS_DISP_HEIGHT);
+    return OPRT_OK;
+}
+
+OPERATE_RET tuya_os_display_push_frame(const uint8_t *frame_data, uint32_t frame_len)
+{
+    if (frame_data == NULL || frame_len < 4 || frame_len > MAX_STAGE_FRAME || sg_rx_stage == NULL) {
+        return OPRT_INVALID_PARM;
+    }
+
+    tal_mutex_lock(sg_stage_mutex);
+    if (sg_rx_pending) {
+        sg_stat_drops++;
+    }
+    memcpy(sg_rx_stage, frame_data, frame_len);
+    sg_rx_stage_len = frame_len;
+    sg_rx_pending   = true;
+    sg_stat_rx_cnt++;
+    tal_mutex_unlock(sg_stage_mutex);
+
+    tal_semaphore_post(sg_dec_sem);
     return OPRT_OK;
 }
 
 OPERATE_RET tuya_os_display_push_jpeg(const uint8_t *jpeg_data, uint32_t jpeg_len)
 {
-    if (jpeg_data == NULL || jpeg_len < 4 || sg_fb[0] == NULL || sg_fb[1] == NULL) {
+    if (jpeg_data == NULL || jpeg_len < 4 || jpeg_len + 1 > MAX_STAGE_FRAME || sg_rx_stage == NULL) {
         return OPRT_INVALID_PARM;
     }
 
-    TAL_IMAGE_JPEG_INFO_T info = {0};
-    OPERATE_RET           rt   = tal_image_jpeg_get_info(jpeg_data, jpeg_len, &info);
-    if (rt != OPRT_OK || info.width == 0 || info.height == 0 ||
-        info.width > TUYA_OS_DISP_WIDTH || info.height > TUYA_OS_DISP_HEIGHT) {
-        return OPRT_COM_ERROR;
+    tal_mutex_lock(sg_stage_mutex);
+    if (sg_rx_pending) {
+        sg_stat_drops++;
     }
+    sg_rx_stage[0] = 0x01u;
+    memcpy(sg_rx_stage + 1, jpeg_data, jpeg_len);
+    sg_rx_stage_len = jpeg_len + 1u;
+    sg_rx_pending   = true;
+    sg_stat_rx_cnt++;
+    tal_mutex_unlock(sg_stage_mutex);
 
-    uint8_t                 back_idx = (uint8_t)(sg_front_idx ^ 1u);
-    TAL_IMAGE_JPEG_OUTPUT_T out      = {
-        .out_buf      = sg_fb[back_idx],
-        .out_buf_size = STREAM_FB_BYTES,
-        .out_width    = info.width,
-        .out_height   = info.height,
-    };
-
-    rt = tal_image_jpeg_decode_rgb565(jpeg_data, jpeg_len, &out);
-    if (rt != OPRT_OK) {
-        return rt;
-    }
-
-    lv_vendor_disp_lock();
-    sg_front_idx = back_idx;
-    memset(&sg_img_dsc, 0, sizeof(sg_img_dsc));
-    sg_img_dsc.header.cf = LV_COLOR_FORMAT_RGB565;
-    sg_img_dsc.header.w  = info.width;
-    sg_img_dsc.header.h  = info.height;
-    sg_img_dsc.data      = sg_fb[sg_front_idx];
-    sg_img_dsc.data_size = (uint32_t)info.width * info.height * 2u;
-
-    lv_image_set_src(sg_stream_img, &sg_img_dsc);
-    if (!sg_stream_active) {
-        sg_stream_active = true;
-        lv_obj_add_flag(sg_kb, LV_OBJ_FLAG_HIDDEN);
-        lv_obj_clear_flag(sg_stream_img, LV_OBJ_FLAG_HIDDEN);
-    }
-    lv_obj_invalidate(sg_stream_img);
-    lv_vendor_disp_unlock();
-
+    tal_semaphore_post(sg_dec_sem);
     return OPRT_OK;
 }
 
@@ -344,9 +674,16 @@ void tuya_os_display_set_stream_active(bool active)
     sg_stream_active = active;
     if (sg_stream_img != NULL) {
         if (active) {
+            if (sg_panel) {
+                lv_obj_add_flag(sg_panel, LV_OBJ_FLAG_HIDDEN);
+            }
             lv_obj_clear_flag(sg_stream_img, LV_OBJ_FLAG_HIDDEN);
         } else {
             lv_obj_add_flag(sg_stream_img, LV_OBJ_FLAG_HIDDEN);
+            if (sg_panel) {
+                lv_obj_clear_flag(sg_panel, LV_OBJ_FLAG_HIDDEN);
+            }
+            lv_obj_invalidate(lv_screen_active());
         }
     }
     lv_vendor_disp_unlock();
@@ -427,7 +764,7 @@ void tuya_os_display_set_wifi_list(const char **ssids, const int8_t *rssis, uint
 
 OPERATE_RET tuya_os_display_set_brightness(uint8_t percent)
 {
-    TDL_DISP_HANDLE_T hdl = tdl_disp_find_dev(DISPLAY_NAME);
+    TDL_DISP_HANDLE_T hdl = (sg_disp_hdl != NULL) ? sg_disp_hdl : tdl_disp_find_dev(DISPLAY_NAME);
     if (hdl == NULL) {
         return OPRT_NOT_FOUND;
     }
@@ -435,4 +772,17 @@ OPERATE_RET tuya_os_display_set_brightness(uint8_t percent)
         percent = 100;
     }
     return tdl_disp_set_brightness(hdl, percent);
+}
+
+void tuya_os_display_get_stats(tuya_os_disp_stats_t *out)
+{
+    if (!out) {
+        return;
+    }
+    out->rx_fps           = sg_stat_rx_fps;
+    out->dec_fps          = sg_stat_dec_fps;
+    out->drop_frames      = sg_stat_drops;
+    out->last_dec_ms      = sg_stat_dec_ms;
+    out->last_frame_bytes = sg_stat_fbytes;
+    out->hw_dec           = sg_stat_hw_used;
 }
