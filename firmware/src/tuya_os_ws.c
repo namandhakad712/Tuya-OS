@@ -169,6 +169,20 @@ static ws_tls_ctx_t *__ws_tls_open(tuya_transporter_t tcp, const char *host)
         return NULL;
     }
 
+    /* Force RSA leaf chain + secp256r1 ECDHE because libtls on T5AI omits P-384 / Curve25519 */
+    static const int sg_ws_ciphersuites[] = {
+        MBEDTLS_TLS_ECDHE_RSA_WITH_AES_128_GCM_SHA256,
+        MBEDTLS_TLS_ECDHE_RSA_WITH_CHACHA20_POLY1305_SHA256,
+        MBEDTLS_TLS_RSA_WITH_AES_128_GCM_SHA256,
+        0,
+    };
+    static const uint16_t sg_ws_groups[] = {
+        MBEDTLS_SSL_IANA_TLS_GROUP_SECP256R1,
+        0,
+    };
+    mbedtls_ssl_conf_ciphersuites(&tls->conf, sg_ws_ciphersuites);
+    mbedtls_ssl_conf_groups(&tls->conf, sg_ws_groups);
+
     mbedtls_ssl_conf_rng(&tls->conf, __ws_tls_rng, NULL);
     mbedtls_ssl_conf_authmode(&tls->conf, MBEDTLS_SSL_VERIFY_NONE);
 
