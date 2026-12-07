@@ -8,6 +8,9 @@
 #include <string.h>
 
 #include "cJSON.h"
+#include "mbedtls/error.h"
+#include "mbedtls/net_sockets.h"
+#include "mbedtls/ssl.h"
 #include "netmgr.h"
 #include "tal_api.h"
 #include "tuya_tls.h"
@@ -16,13 +19,20 @@
 #include "tuya_os_display.h"
 #include "tuya_os_ws.h"
 
-#define KV_KEY_BRIDGE_HOST "tuyaos_host"
-#define KV_KEY_BRIDGE_PORT "tuyaos_port"
-#define KV_KEY_BRIDGE_TLS  "tuyaos_tls"
-#define KV_KEY_BRIDGE_PATH "tuyaos_path"
+#define KV_KEY_BRIDGE_HOST   "tuyaos_host"
+#define KV_KEY_BRIDGE_PORT   "tuyaos_port"
+#define KV_KEY_BRIDGE_TLS    "tuyaos_tls"
+#define KV_KEY_BRIDGE_PATH   "tuyaos_path"
+#define KV_KEY_BRIDGE_MIG_V2 "tuyaos_mig_v2"
 
 #define WS_MAX_FRAME_BYTES (256 * 1024)
 #define WS_TEXT_MAX_BYTES  (8 * 1024)
+
+typedef struct {
+    mbedtls_ssl_context ssl;
+    mbedtls_ssl_config  conf;
+    tuya_transporter_t  tcp;
+} ws_tls_ctx_t;
 
 static char                sg_host[128]     = TUYA_OS_DEFAULT_BRIDGE_HOST;
 static char                sg_path[64]      = TUYA_OS_DEFAULT_BRIDGE_PATH;
@@ -30,6 +40,7 @@ static uint16_t            sg_port          = TUYA_OS_DEFAULT_BRIDGE_PORT;
 static uint8_t             sg_use_tls       = TUYA_OS_DEFAULT_BRIDGE_TLS;
 
 static tuya_transporter_t  sg_trans         = NULL;
+static ws_tls_ctx_t       *sg_tls           = NULL;
 static bool                sg_connected     = false;
 static bool                sg_force_reconn  = false;
 static MUTEX_HANDLE        sg_send_mutex    = NULL;
@@ -42,6 +53,22 @@ static void __load_target_from_kv(void)
     uint8_t *buf = NULL;
     size_t   len = 0;
 
+    if (tal_kv_get(KV_KEY_BRIDGE_MIG_V2, &buf, &len) != OPRT_OK) {
+        /* First boot on v2 cloud-default firmware: migrate stale LAN/http target once */
+        uint8_t mig = 1;
+        tal_kv_set(KV_KEY_BRIDGE_HOST, (const uint8_t *)sg_host, strlen(sg_host));
+        tal_kv_set(KV_KEY_BRIDGE_PORT, (const uint8_t *)&sg_port, sizeof(sg_port));
+        tal_kv_set(KV_KEY_BRIDGE_TLS, &sg_use_tls, sizeof(sg_use_tls));
+        tal_kv_set(KV_KEY_BRIDGE_PATH, (const uint8_t *)sg_path, strlen(sg_path));
+        tal_kv_set(KV_KEY_BRIDGE_MIG_V2, &mig, sizeof(mig));
+        return;
+    }
+    if (buf) {
+        tal_kv_free(buf);
+    }
+
+    buf = NULL;
+    len = 0;
     if (tal_kv_get(KV_KEY_BRIDGE_HOST, &buf, &len) == OPRT_OK && buf && len > 0) {
         size_t cp = (len < sizeof(sg_host) - 1) ? len : (sizeof(sg_host) - 1);
         memcpy(sg_host, buf, cp);
@@ -70,18 +97,182 @@ static void __load_target_from_kv(void)
     }
 }
 
-static int __recv_exact(tuya_transporter_t t, uint8_t *buf, uint32_t need)
+static int __ws_tls_rng(void *p_rng, unsigned char *output, size_t output_len)
 {
-    uint32_t got = 0;
+    (void)p_rng;
+    return tuya_tls_random(output, output_len);
+}
+
+static int __ws_bio_send(void *ctx, const unsigned char *buf, size_t len)
+{
+    tuya_transporter_t tcp = (tuya_transporter_t)ctx;
+    int                n   = tuya_transporter_write(tcp, (uint8_t *)buf, (int)len, 5000);
+    if (n == OPRT_RESOURCE_NOT_READY) {
+        return MBEDTLS_ERR_SSL_WANT_WRITE;
+    }
+    if (n <= 0) {
+        return MBEDTLS_ERR_NET_SEND_FAILED;
+    }
+    return n;
+}
+
+static int __ws_bio_recv(void *ctx, unsigned char *buf, size_t len)
+{
+    tuya_transporter_t tcp = (tuya_transporter_t)ctx;
+    int                n   = tuya_transporter_read(tcp, (uint8_t *)buf, (int)len, 5000);
+    if (n == OPRT_RESOURCE_NOT_READY) {
+        return MBEDTLS_ERR_SSL_WANT_READ;
+    }
+    if (n == 0) {
+        return 0;
+    }
+    if (n < 0) {
+        return MBEDTLS_ERR_NET_RECV_FAILED;
+    }
+    return n;
+}
+
+static void __ws_tls_close(ws_tls_ctx_t *tls)
+{
+    if (!tls) {
+        return;
+    }
+    mbedtls_ssl_free(&tls->ssl);
+    mbedtls_ssl_config_free(&tls->conf);
+    tal_psram_free(tls);
+}
+
+/**
+ * @brief Open a direct mbedTLS client session over an already-connected TCP transporter.
+ *
+ * Uses MBEDTLS_SSL_VERIFY_NONE so user-supplied wss:// tunnels (ngrok, Cloudflare, HF)
+ * connect reliably without failing Tuya IoT DNS cert-manager lookups.
+ */
+static ws_tls_ctx_t *__ws_tls_open(tuya_transporter_t tcp, const char *host)
+{
+    ws_tls_ctx_t *tls = (ws_tls_ctx_t *)tal_psram_malloc(sizeof(ws_tls_ctx_t));
+    if (!tls) {
+        return NULL;
+    }
+    memset(tls, 0, sizeof(ws_tls_ctx_t));
+    tls->tcp = tcp;
+
+    mbedtls_ssl_init(&tls->ssl);
+    mbedtls_ssl_config_init(&tls->conf);
+
+    int ret = mbedtls_ssl_config_defaults(&tls->conf, MBEDTLS_SSL_IS_CLIENT,
+                                          MBEDTLS_SSL_TRANSPORT_STREAM,
+                                          MBEDTLS_SSL_PRESET_DEFAULT);
+    if (ret != 0) {
+        PR_ERR("tuya_os_ws: mbedtls config err -0x%x", -ret);
+        __ws_tls_close(tls);
+        return NULL;
+    }
+
+    mbedtls_ssl_conf_rng(&tls->conf, __ws_tls_rng, NULL);
+    mbedtls_ssl_conf_authmode(&tls->conf, MBEDTLS_SSL_VERIFY_NONE);
+
+    if (host && host[0]) {
+        ret = mbedtls_ssl_set_hostname(&tls->ssl, host);
+        if (ret != 0) {
+            PR_ERR("tuya_os_ws: set_hostname err -0x%x", -ret);
+            __ws_tls_close(tls);
+            return NULL;
+        }
+    }
+
+    ret = mbedtls_ssl_setup(&tls->ssl, &tls->conf);
+    if (ret != 0) {
+        PR_ERR("tuya_os_ws: ssl_setup err -0x%x", -ret);
+        __ws_tls_close(tls);
+        return NULL;
+    }
+
+    mbedtls_ssl_set_bio(&tls->ssl, tcp, __ws_bio_send, __ws_bio_recv, NULL);
+
+    SYS_TICK_T deadline = tal_system_get_millisecond() + 12000;
+    while ((ret = mbedtls_ssl_handshake(&tls->ssl)) != 0) {
+        if (ret != MBEDTLS_ERR_SSL_WANT_READ &&
+            ret != MBEDTLS_ERR_SSL_WANT_WRITE &&
+            ret != MBEDTLS_ERR_SSL_CRYPTO_IN_PROGRESS) {
+            PR_ERR("tuya_os_ws: tls handshake err -0x%x", -ret);
+            __ws_tls_close(tls);
+            return NULL;
+        }
+        if (sg_force_reconn || tal_system_get_millisecond() >= deadline) {
+            PR_ERR("tuya_os_ws: tls handshake timeout");
+            __ws_tls_close(tls);
+            return NULL;
+        }
+    }
+
+    PR_NOTICE("tuya_os_ws: TLS ready (%s)", mbedtls_ssl_get_ciphersuite(&tls->ssl));
+    return tls;
+}
+
+static int __io_write_all(tuya_transporter_t tcp, ws_tls_ctx_t *tls, const uint8_t *buf, uint32_t len)
+{
+    uint32_t   sent     = 0;
+    SYS_TICK_T deadline = tal_system_get_millisecond() + 5000;
+    while (sent < len) {
+        if (sg_force_reconn) {
+            return -1;
+        }
+        int n = 0;
+        if (tls) {
+            n = mbedtls_ssl_write(&tls->ssl, buf + sent, len - sent);
+            if (n == MBEDTLS_ERR_SSL_WANT_WRITE ||
+                n == MBEDTLS_ERR_SSL_WANT_READ ||
+                n == MBEDTLS_ERR_SSL_CRYPTO_IN_PROGRESS) {
+                if (tal_system_get_millisecond() >= deadline) {
+                    return -1;
+                }
+                continue;
+            }
+        } else {
+            n = tuya_transporter_write(tcp, (uint8_t *)(buf + sent), (int)(len - sent), 3000);
+            if (n == OPRT_RESOURCE_NOT_READY && tal_system_get_millisecond() < deadline) {
+                continue;
+            }
+        }
+        if (n <= 0) {
+            return -1;
+        }
+        sent += (uint32_t)n;
+    }
+    return (int)sent;
+}
+
+static int __recv_exact(tuya_transporter_t tcp, ws_tls_ctx_t *tls, uint8_t *buf, uint32_t need)
+{
+    uint32_t   got      = 0;
+    SYS_TICK_T deadline = tal_system_get_millisecond() + 18000;
     while (got < need) {
         if (sg_force_reconn) {
             return -1;
         }
-        int n = tuya_transporter_read(t, buf + got, (int)(need - got), 15000);
+        int n = 0;
+        if (tls) {
+            n = mbedtls_ssl_read(&tls->ssl, buf + got, need - got);
+            if (n == MBEDTLS_ERR_SSL_WANT_READ ||
+                n == MBEDTLS_ERR_SSL_WANT_WRITE ||
+                n == MBEDTLS_ERR_SSL_CRYPTO_IN_PROGRESS) {
+                if (tal_system_get_millisecond() >= deadline) {
+                    return -1;
+                }
+                continue;
+            }
+        } else {
+            n = tuya_transporter_read(tcp, buf + got, (int)(need - got), 5000);
+            if (n == OPRT_RESOURCE_NOT_READY && tal_system_get_millisecond() < deadline) {
+                continue;
+            }
+        }
         if (n <= 0) {
             return -1;
         }
-        got += (uint32_t)n;
+        got      += (uint32_t)n;
+        deadline  = tal_system_get_millisecond() + 18000;
     }
     return (int)got;
 }
@@ -127,39 +318,49 @@ static OPERATE_RET __ws_send_frame(uint8_t opcode, const uint8_t *payload, uint3
     }
 
     tal_mutex_lock(sg_send_mutex);
-    int sent = (sg_trans != NULL) ? tuya_transporter_write(sg_trans, pkt, (int)(hlen + len), 3000) : -1;
+    int sent = (sg_trans != NULL) ? __io_write_all(sg_trans, sg_tls, pkt, hlen + len) : -1;
     tal_mutex_unlock(sg_send_mutex);
 
     tal_free(pkt);
     return (sent == (int)(hlen + len)) ? OPRT_OK : OPRT_COM_ERROR;
 }
 
-static bool __ws_handshake(tuya_transporter_t t, const char *host, uint16_t port, const char *path)
+static bool __ws_handshake(tuya_transporter_t tcp, ws_tls_ctx_t *tls,
+                           const char *host, uint16_t port, const char *path)
 {
-    char req[512];
+    char host_hdr[160];
+    if ((tls && port == 443) || (!tls && port == 80)) {
+        snprintf(host_hdr, sizeof(host_hdr), "%s", host);
+    } else {
+        snprintf(host_hdr, sizeof(host_hdr), "%s:%u", host, (unsigned)port);
+    }
+
+    char req[640];
     int  req_len = snprintf(
         req, sizeof(req),
         "GET %s HTTP/1.1\r\n"
-        "Host: %s:%u\r\n"
+        "Host: %s\r\n"
+        "User-Agent: TuyaOS-T5/1.0\r\n"
+        "ngrok-skip-browser-warning: 1\r\n"
         "Upgrade: websocket\r\n"
         "Connection: Upgrade\r\n"
         "Sec-WebSocket-Key: dGhlIHNhbXBsZSBub25jZQ==\r\n"
         "Sec-WebSocket-Version: 13\r\n\r\n",
-        (path && path[0]) ? path : "/ws", host, (unsigned)port);
+        (path && path[0]) ? path : "/ws", host_hdr);
 
-    if (tuya_transporter_write(t, (uint8_t *)req, req_len, 5000) != req_len) {
+    if (__io_write_all(tcp, tls, (const uint8_t *)req, (uint32_t)req_len) != req_len) {
         return false;
     }
 
     char resp[768];
     int  pos = 0;
     while (pos < (int)sizeof(resp) - 1) {
-        int n = tuya_transporter_read(t, (uint8_t *)(resp + pos), 1, 5000);
-        if (n <= 0) {
+        uint8_t ch = 0;
+        if (__recv_exact(tcp, tls, &ch, 1) < 0) {
             return false;
         }
-        pos += n;
-        resp[pos] = '\0';
+        resp[pos++] = (char)ch;
+        resp[pos]   = '\0';
         if (pos >= 4 && strstr(resp, "\r\n\r\n") != NULL) {
             break;
         }
@@ -223,19 +424,10 @@ static void __ws_task(void *arg)
         netmgr_conn_get(NETCONN_AUTO, NETCONN_CMD_IP, &ip);
         tuya_os_display_set_status(ip.ip[0] ? ip.ip : "UP", target_str, "Connecting...", NULL);
 
-        tuya_transporter_t t = tuya_transporter_create(
-            use_tls ? TRANSPORT_TYPE_TLS : TRANSPORT_TYPE_TCP, NULL);
+        tuya_transporter_t t = tuya_transporter_create(TRANSPORT_TYPE_TCP, NULL);
         if (t == NULL) {
             tal_system_sleep(2000);
             continue;
-        }
-
-        if (use_tls) {
-            tuya_tls_config_t tls_cfg = {
-                .mode   = TUYA_TLS_SERVER_CERT_MODE,
-                .verify = false,
-            };
-            tuya_transporter_ctrl(t, TUYA_TRANSPORTER_SET_TLS_CONFIG, &tls_cfg);
         }
 
         if (tuya_transporter_connect(t, host, (int)port, 8000) != OPRT_OK) {
@@ -247,7 +439,21 @@ static void __ws_task(void *arg)
             continue;
         }
 
-        if (!__ws_handshake(t, host, port, path)) {
+        ws_tls_ctx_t *tls = NULL;
+        if (use_tls) {
+            tls = __ws_tls_open(t, host);
+            if (tls == NULL) {
+                tuya_transporter_close(t);
+                tuya_transporter_destroy(t);
+                tuya_os_display_set_status(ip.ip[0] ? ip.ip : "UP", target_str, "TLS fail", NULL);
+                tuya_os_display_set_stream_active(false);
+                tal_system_sleep(2500);
+                continue;
+            }
+        }
+
+        if (!__ws_handshake(t, tls, host, port, path)) {
+            __ws_tls_close(tls);
             tuya_transporter_close(t);
             tuya_transporter_destroy(t);
             tuya_os_display_set_status(ip.ip[0] ? ip.ip : "UP", target_str, "WS handshake fail", NULL);
@@ -256,6 +462,7 @@ static void __ws_task(void *arg)
         }
 
         sg_trans        = t;
+        sg_tls          = tls;
         sg_connected    = true;
         sg_force_reconn = false;
 
@@ -267,7 +474,7 @@ static void __ws_task(void *arg)
 
         while (!sg_force_reconn) {
             uint8_t hdr[2];
-            if (__recv_exact(t, hdr, 2) < 0) {
+            if (__recv_exact(t, tls, hdr, 2) < 0) {
                 break;
             }
 
@@ -277,13 +484,13 @@ static void __ws_task(void *arg)
 
             if (plen == 126u) {
                 uint8_t ext[2];
-                if (__recv_exact(t, ext, 2) < 0) {
+                if (__recv_exact(t, tls, ext, 2) < 0) {
                     break;
                 }
                 plen = ((uint64_t)ext[0] << 8) | (uint64_t)ext[1];
             } else if (plen == 127u) {
                 uint8_t ext[8];
-                if (__recv_exact(t, ext, 8) < 0) {
+                if (__recv_exact(t, tls, ext, 8) < 0) {
                     break;
                 }
                 plen = 0;
@@ -293,7 +500,7 @@ static void __ws_task(void *arg)
             }
 
             uint8_t mkey[4] = {0};
-            if (masked && __recv_exact(t, mkey, 4) < 0) {
+            if (masked && __recv_exact(t, tls, mkey, 4) < 0) {
                 break;
             }
 
@@ -302,7 +509,7 @@ static void __ws_task(void *arg)
                 break;
             }
 
-            if (plen > 0 && __recv_exact(t, sg_rx_buf, (uint32_t)plen) < 0) {
+            if (plen > 0 && __recv_exact(t, tls, sg_rx_buf, (uint32_t)plen) < 0) {
                 break;
             }
             if (masked) {
@@ -338,6 +545,8 @@ static void __ws_task(void *arg)
 
         sg_connected = false;
         tal_mutex_lock(sg_send_mutex);
+        __ws_tls_close(sg_tls);
+        sg_tls = NULL;
         tuya_transporter_close(sg_trans);
         tuya_transporter_destroy(sg_trans);
         sg_trans = NULL;
@@ -390,26 +599,46 @@ OPERATE_RET tuya_os_ws_set_url(const char *url_or_host, uint16_t fallback_port, 
         return OPRT_INVALID_PARM;
     }
 
-    const char *p       = url_or_host;
-    bool        use_tls = fallback_tls;
-    uint16_t    port    = fallback_port;
+    char        trimmed[256] = {0};
+    const char *start        = url_or_host;
+    while (*start == ' ' || *start == '\t' || *start == '\r' || *start == '\n') {
+        start++;
+    }
+    snprintf(trimmed, sizeof(trimmed), "%s", start);
+    size_t tlen = strlen(trimmed);
+    while (tlen > 0 && (trimmed[tlen - 1] == ' ' || trimmed[tlen - 1] == '\t' ||
+                        trimmed[tlen - 1] == '\r' || trimmed[tlen - 1] == '\n')) {
+        trimmed[--tlen] = '\0';
+    }
+    if (!trimmed[0]) {
+        return OPRT_INVALID_PARM;
+    }
+
+    const char *p          = trimmed;
+    bool        has_scheme = false;
+    bool        use_tls    = fallback_tls;
+    uint16_t    port       = fallback_port;
 
     if (strncmp(p, "wss://", 6) == 0) {
-        use_tls = true;
-        port    = 443;
-        p      += 6;
+        use_tls    = true;
+        port       = 443;
+        p         += 6;
+        has_scheme = true;
     } else if (strncmp(p, "https://", 8) == 0) {
-        use_tls = true;
-        port    = 443;
-        p      += 8;
+        use_tls    = true;
+        port       = 443;
+        p         += 8;
+        has_scheme = true;
     } else if (strncmp(p, "ws://", 5) == 0) {
-        use_tls = false;
-        port    = 80;
-        p      += 5;
+        use_tls    = false;
+        port       = 80;
+        p         += 5;
+        has_scheme = true;
     } else if (strncmp(p, "http://", 7) == 0) {
-        use_tls = false;
-        port    = 80;
-        p      += 7;
+        use_tls    = false;
+        port       = 80;
+        p         += 7;
+        has_scheme = true;
     }
 
     char host[128] = {0};
@@ -434,6 +663,11 @@ OPERATE_RET tuya_os_ws_set_url(const char *url_or_host, uint16_t fallback_port, 
         if (parsed > 0 && parsed <= 65535) {
             port = (uint16_t)parsed;
         }
+    } else if (!has_scheme &&
+               (strstr(host, ".ngrok") != NULL || strstr(host, ".trycloudflare.com") != NULL ||
+                strstr(host, ".hf.space") != NULL || strstr(host, ".altare.") != NULL)) {
+        use_tls = true;
+        port    = 443;
     }
 
     return tuya_os_ws_set_target(host, port, use_tls, path);

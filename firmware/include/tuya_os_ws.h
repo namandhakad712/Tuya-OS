@@ -13,11 +13,11 @@ extern "C" {
 #endif
 
 #ifndef TUYA_OS_DEFAULT_BRIDGE_HOST
-#define TUYA_OS_DEFAULT_BRIDGE_HOST "192.168.31.250"
+#define TUYA_OS_DEFAULT_BRIDGE_HOST "napped-selection-elf.ngrok-free.dev"
 #endif
 
 #ifndef TUYA_OS_DEFAULT_BRIDGE_PORT
-#define TUYA_OS_DEFAULT_BRIDGE_PORT 8765
+#define TUYA_OS_DEFAULT_BRIDGE_PORT 443
 #endif
 
 #ifndef TUYA_OS_DEFAULT_BRIDGE_PATH
@@ -25,7 +25,7 @@ extern "C" {
 #endif
 
 #ifndef TUYA_OS_DEFAULT_BRIDGE_TLS
-#define TUYA_OS_DEFAULT_BRIDGE_TLS 0
+#define TUYA_OS_DEFAULT_BRIDGE_TLS 1
 #endif
 
 typedef void (*tuya_os_ws_cmd_cb_t)(const char *json_text);
