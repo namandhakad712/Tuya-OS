@@ -1,0 +1,9 @@
+menu "Tuya OS Config"
+    config BUTTON_NAME
+        string "BUTTON_NAME"
+        default "ai_chat_button"
+
+    config BUTTION_STACK_SIZE
+        int "BUTTION_STACK_SIZE"
+        default 4096
+endmenu

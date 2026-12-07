@@ -1,0 +1,78 @@
+/**
+ * @file tuya_os_ws.h
+ * @brief WebSocket client (ws:// and wss:// with DNS) for Tuya OS Bridge
+ */
+
+#ifndef __TUYA_OS_WS_H__
+#define __TUYA_OS_WS_H__
+
+#include "tuya_cloud_types.h"
+
+#ifdef __cplusplus
+extern "C" {
+#endif
+
+#ifndef TUYA_OS_DEFAULT_BRIDGE_HOST
+#define TUYA_OS_DEFAULT_BRIDGE_HOST "192.168.31.250"
+#endif
+
+#ifndef TUYA_OS_DEFAULT_BRIDGE_PORT
+#define TUYA_OS_DEFAULT_BRIDGE_PORT 8765
+#endif
+
+#ifndef TUYA_OS_DEFAULT_BRIDGE_PATH
+#define TUYA_OS_DEFAULT_BRIDGE_PATH "/ws"
+#endif
+
+#ifndef TUYA_OS_DEFAULT_BRIDGE_TLS
+#define TUYA_OS_DEFAULT_BRIDGE_TLS 0
+#endif
+
+typedef void (*tuya_os_ws_cmd_cb_t)(const char *json_text);
+
+/**
+ * @brief Initialize and start the WebSocket client task.
+ */
+OPERATE_RET tuya_os_ws_init(tuya_os_ws_cmd_cb_t cmd_cb);
+
+/**
+ * @brief Persist target URL (supports ws://host:port/path, wss://domain/path, or raw host).
+ */
+OPERATE_RET tuya_os_ws_set_url(const char *url_or_host, uint16_t fallback_port, bool fallback_tls);
+
+/**
+ * @brief Persist host/port/tls in KV and trigger immediate reconnect.
+ */
+OPERATE_RET tuya_os_ws_set_target(const char *host, uint16_t port, bool use_tls, const char *path);
+
+/**
+ * @brief Read current configured bridge target.
+ */
+void tuya_os_ws_get_target(char *host_buf, size_t host_buf_len, uint16_t *port_out,
+                           bool *tls_out, char *path_buf, size_t path_buf_len);
+
+/**
+ * @brief Check whether WebSocket is currently connected.
+ */
+bool tuya_os_ws_is_connected(void);
+
+/**
+ * @brief Send a touch event JSON payload to the bridge.
+ */
+void tuya_os_ws_send_touch(const char *action, int32_t x, int32_t y);
+
+/**
+ * @brief Send AI state update JSON payload to the bridge.
+ */
+void tuya_os_ws_send_ai_state(const char *state_str);
+
+/**
+ * @brief Send a raw JSON text message over WebSocket.
+ */
+OPERATE_RET tuya_os_ws_send_text(const char *json_str);
+
+#ifdef __cplusplus
+}
+#endif
+
+#endif /* __TUYA_OS_WS_H__ */

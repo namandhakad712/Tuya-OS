@@ -1,0 +1,4 @@
+firmware/.build
+firmware/dist
+bridge/node_modules
+bridge/.env

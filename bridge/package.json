@@ -1,0 +1,15 @@
+{
+  "name": "tuya-os-bridge",
+  "version": "1.0.0",
+  "description": "Zero-reflash Playwright CDP screencast bridge, /mirror broadcaster, shortcuts store & Groq proxy for Tuya T5-AI 3.5 LCD",
+  "main": "bridge.js",
+  "scripts": {
+    "start": "node bridge.js"
+  },
+  "dependencies": {
+    "dotenv": "^16.4.7",
+    "express": "^4.21.2",
+    "playwright-core": "^1.50.1",
+    "ws": "^8.18.0"
+  }
+}

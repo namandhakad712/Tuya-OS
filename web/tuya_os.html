@@ -1,0 +1,2137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Tuya OS — Halftone Editorial, VPS Mirror & Hybrid AI</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <style>
+    :root {
+      --desk-bg: #E4E4DF;
+      --chassis-bg: #17171A;
+      --chassis-border: #2E2E34;
+      --ios-spring: cubic-bezier(0.32, 0.72, 0, 1);
+      --ios-bounce: cubic-bezier(0.22, 1.28, 0.36, 1);
+    }
+
+    .theme-light {
+      --bg-canvas: #F7F7F4;
+      --bg-surface: rgba(255, 255, 255, 0.86);
+      --bg-solid: #FFFFFF;
+      --bg-elevated: #EEEEEA;
+      --bg-glass: rgba(255, 255, 255, 0.78);
+      --border-hairline: rgba(17, 17, 19, 0.09);
+      --text-primary: #111114;
+      --text-secondary: #5E5E68;
+      --text-muted: #8E8E98;
+      --accent: #2563EB;
+      --accent-secondary: #7C7FF6;
+      --accent-ochre: #B47B2B;
+      --accent-fg: #FFFFFF;
+      --accent-soft: rgba(37, 99, 235, 0.10);
+      --status-ok: #16A34A;
+      --dither-ink: #2563EB;
+      --dither-alt: #7C7FF6;
+      --shadow-glass: 0 8px 24px -6px rgba(17, 17, 20, 0.08);
+    }
+
+    .theme-dark {
+      --bg-canvas: #070709;
+      --bg-surface: rgba(20, 20, 25, 0.84);
+      --bg-solid: #121216;
+      --bg-elevated: #1B1B22;
+      --bg-glass: rgba(22, 22, 28, 0.76);
+      --border-hairline: rgba(255, 255, 255, 0.10);
+      --text-primary: #F5F5F7;
+      --text-secondary: #9898A4;
+      --text-muted: #5E5E6A;
+      --accent: #6366F1;
+      --accent-secondary: #A855F7;
+      --accent-ochre: #EAB308;
+      --accent-fg: #FFFFFF;
+      --accent-soft: rgba(99, 102, 241, 0.16);
+      --status-ok: #22C55E;
+      --dither-ink: #818CF8;
+      --dither-alt: #C084FC;
+      --shadow-glass: 0 12px 30px -8px rgba(0, 0, 0, 0.55);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: var(--desk-bg);
+      color: var(--text-primary);
+      overflow: hidden;
+    }
+
+    .font-editorial {
+      font-family: 'Instrument Serif', Georgia, serif;
+      letter-spacing: -0.02em;
+    }
+
+    .font-mono-num {
+      font-family: 'JetBrains Mono', monospace;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .desk-stage {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 10px;
+      background-image: radial-gradient(rgba(0, 0, 0, 0.09) 1px, transparent 1px);
+      background-size: 16px 16px;
+    }
+
+    .hardware-bezel {
+      position: relative;
+      padding: 13px 13px 16px 13px;
+      background: var(--chassis-bg);
+      border: 1px solid var(--chassis-border);
+      border-radius: 34px;
+      box-shadow: 0 28px 60px -14px rgba(0, 0, 0, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .hw-side-btn {
+      position: absolute;
+      right: -5px;
+      width: 4px;
+      background: #36363E;
+      border-radius: 0 3px 3px 0;
+      cursor: pointer;
+      transition: transform 0.12s ease, background 0.15s ease;
+    }
+    .hw-side-btn:hover { background: #6366F1; }
+    .hw-side-btn:active { transform: translateX(-2px); }
+
+    #tuya-screen {
+      position: relative;
+      width: 320px;
+      height: 480px;
+      background-color: var(--bg-canvas);
+      color: var(--text-primary);
+      border-radius: 22px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      border: 1px solid rgba(0, 0, 0, 0.5);
+      transition: background-color 300ms var(--ios-spring), color 300ms var(--ios-spring);
+    }
+
+    body.kiosk-mode .desk-stage { padding: 0; background: none; }
+    body.kiosk-mode .hardware-bezel { padding: 0; border: none; border-radius: 0; box-shadow: none; background: transparent; width: 100vw; height: 100vh; }
+    body.kiosk-mode .bezel-meta,
+    body.kiosk-mode .hw-side-btn,
+    body.kiosk-mode .desk-toolbar { display: none !important; }
+    body.kiosk-mode #tuya-screen { width: 100vw; height: 100vh; border-radius: 0; border: none; }
+
+    @media (max-width: 420px) {
+      .desk-stage { padding: 0; background: none; }
+      .hardware-bezel { padding: 0; border: none; border-radius: 0; box-shadow: none; width: 100vw; height: 100vh; }
+      .bezel-meta, .hw-side-btn, .desk-toolbar { display: none !important; }
+      #tuya-screen { width: 100vw; height: 100vh; border-radius: 0; border: none; }
+    }
+
+    #dynamic-island {
+      position: relative;
+      z-index: 60;
+      margin: 6px auto 2px auto;
+      width: 132px;
+      height: 24px;
+      border-radius: 999px;
+      background: #09090B;
+      color: #F4F4F6;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.28);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 9px;
+      cursor: pointer;
+      overflow: hidden;
+      transition: width 360ms var(--ios-bounce), height 360ms var(--ios-bounce), border-radius 320ms var(--ios-spring), padding 260ms ease;
+    }
+
+    #dynamic-island.expanded {
+      width: 296px;
+      height: 86px;
+      border-radius: 22px;
+      padding: 10px 14px;
+      align-items: flex-start;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .glass-card {
+      background: var(--bg-surface);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid var(--border-hairline);
+      border-radius: 18px;
+      box-shadow: var(--shadow-glass);
+      transition: transform 220ms var(--ios-spring), background-color 200ms ease, border-color 200ms ease;
+    }
+
+    .ios-app-tile {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 5px;
+      cursor: pointer;
+      transition: transform 200ms var(--ios-spring);
+    }
+    .ios-app-tile:active { transform: scale(0.88); }
+
+    .ios-squircle {
+      width: 56px;
+      height: 56px;
+      border-radius: 16px;
+      background: var(--bg-solid);
+      border: 1px solid var(--border-hairline);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      overflow: hidden;
+      transition: border-color 180ms ease, box-shadow 180ms ease;
+    }
+    .ios-app-tile:hover .ios-squircle {
+      border-color: var(--accent);
+      box-shadow: 0 6px 16px var(--accent-soft);
+    }
+
+    .squircle-dither-bg {
+      position: absolute;
+      inset: 0;
+      opacity: 0.14;
+      background-image: radial-gradient(var(--accent) 1px, transparent 1px);
+      background-size: 4px 4px;
+      pointer-events: none;
+    }
+
+    .ios-dock {
+      background: var(--bg-glass);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid var(--border-hairline);
+      border-radius: 22px;
+      padding: 7px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      box-shadow: var(--shadow-glass);
+    }
+
+    .dock-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 13px;
+      background: var(--bg-solid);
+      border: 1px solid var(--border-hairline);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: transform 200ms var(--ios-bounce), border-color 160ms ease;
+    }
+    .dock-icon:active { transform: scale(0.84) translateY(-3px); }
+    .dock-icon:hover { border-color: var(--accent); }
+
+    .home-pager {
+      display: flex;
+      width: 200%;
+      height: 100%;
+      transition: transform 340ms var(--ios-spring);
+      will-change: transform;
+    }
+    .home-page {
+      width: 50%;
+      height: 100%;
+      padding: 4px 12px 6px 12px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      flex-shrink: 0;
+    }
+
+    .app-view {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      opacity: 0;
+      pointer-events: none;
+      transform: scale(0.90) translateY(14px);
+      transition: opacity 260ms var(--ios-spring), transform 320ms var(--ios-spring);
+    }
+    .app-view.active {
+      opacity: 1;
+      pointer-events: auto;
+      transform: scale(1) translateY(0);
+    }
+
+    #control-center {
+      position: absolute;
+      inset: 0;
+      z-index: 70;
+      background: var(--bg-glass);
+      backdrop-filter: blur(22px);
+      -webkit-backdrop-filter: blur(22px);
+      padding: 34px 14px 16px 14px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(-24px) scale(0.96);
+      transition: opacity 240ms var(--ios-spring), transform 300ms var(--ios-spring);
+    }
+    #control-center.open {
+      opacity: 1;
+      pointer-events: auto;
+      transform: translateY(0) scale(1);
+    }
+
+    .pill-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 600;
+      border: 1px solid var(--border-hairline);
+      background: var(--bg-solid);
+      color: var(--text-primary);
+      cursor: pointer;
+      transition: transform 150ms var(--ios-spring), background-color 150ms ease, border-color 150ms ease;
+    }
+    .pill-btn:active { transform: scale(0.93); }
+    .pill-btn-accent {
+      background: var(--accent);
+      color: var(--accent-fg);
+      border-color: var(--accent);
+    }
+
+    #virtual-keyboard {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 80;
+      background: var(--bg-glass);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border-top: 1px solid var(--border-hairline);
+      padding: 6px 4px 10px 4px;
+      transform: translateY(105%);
+      transition: transform 260ms var(--ios-spring);
+    }
+    #virtual-keyboard.open { transform: translateY(0); }
+
+    .kb-key {
+      height: 30px;
+      border-radius: 7px;
+      background: var(--bg-solid);
+      border: 1px solid var(--border-hairline);
+      color: var(--text-primary);
+      font-size: 12px;
+      font-weight: 500;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      box-shadow: 0 1px 1px rgba(0,0,0,0.06);
+      transition: transform 70ms ease, background-color 70ms ease;
+    }
+    .kb-key:active {
+      background: var(--accent);
+      color: var(--accent-fg);
+      transform: scale(0.93);
+    }
+    .kb-key-fn {
+      background: var(--bg-elevated);
+      font-size: 10px;
+      font-weight: 600;
+      color: var(--text-secondary);
+    }
+
+    .os-scroll::-webkit-scrollbar { width: 3px; }
+    .os-scroll::-webkit-scrollbar-thumb { background: var(--border-hairline); border-radius: 99px; }
+
+    @keyframes eqPulse {
+      0%, 100% { height: 4px; }
+      50% { height: 13px; }
+    }
+    .eq-bar {
+      width: 2px;
+      height: 5px;
+      border-radius: 2px;
+      background: #818CF8;
+    }
+    .eq-active .eq-bar:nth-child(1) { animation: eqPulse 0.55s infinite ease-in-out; }
+    .eq-active .eq-bar:nth-child(2) { animation: eqPulse 0.42s infinite ease-in-out 0.12s; }
+    .eq-active .eq-bar:nth-child(3) { animation: eqPulse 0.60s infinite ease-in-out 0.24s; }
+    .eq-active .eq-bar:nth-child(4) { animation: eqPulse 0.48s infinite ease-in-out 0.08s; }
+  </style>
+</head>
+<body>
+
+  <div class="desk-stage">
+    <div class="desk-toolbar mb-2 flex items-center gap-2 text-[11px] font-medium text-neutral-700">
+      <span class="px-2.5 py-1 rounded-full bg-white/85 border border-neutral-300 font-mono-num">
+        TUYA T5-AI • 320×480
+      </span>
+      <button onclick="toggleTheme()" class="px-3 py-1 rounded-full bg-white/95 hover:bg-white border border-neutral-300 cursor-pointer transition">
+        Theme: <span id="desk-theme-txt">Light</span>
+      </button>
+      <button onclick="toggleKioskMode()" class="px-3 py-1 rounded-full bg-neutral-900 text-white hover:bg-neutral-800 cursor-pointer transition">
+        Kiosk Stream
+      </button>
+    </div>
+
+    <div class="hardware-bezel">
+      <div class="hw-side-btn" style="top: 72px; height: 28px;" title="Home / Wake" onclick="goHome()"></div>
+      <div class="hw-side-btn" style="top: 114px; height: 28px;" title="Control Center" onclick="toggleControlCenter()"></div>
+
+      <div class="bezel-meta w-full flex items-center justify-between px-3 pb-1.5 text-[9px] font-mono-num tracking-wider text-neutral-400">
+        <span>Tuya OS v2.5</span>
+        <div class="flex items-center gap-1.5">
+          <span id="bezel-dot" class="w-1.5 h-1.5 rounded-full bg-amber-500"></span>
+          <span>ILI9488 • GT1151</span>
+        </div>
+      </div>
+
+      <!-- 320 x 480 TUYA OS CAPACITIVE DISPLAY -->
+      <main id="tuya-screen" class="theme-light">
+
+        <!-- 1. STATUS BAR + EXPANDABLE DYNAMIC ISLAND -->
+        <div class="relative z-50 px-3 pt-1 flex items-center justify-between shrink-0">
+          <span id="sb-time" onclick="toggleControlCenter()" class="font-mono-num text-[11px] font-semibold cursor-pointer">
+            16:00
+          </span>
+
+          <div id="dynamic-island" onclick="toggleDynamicIsland()">
+            <div id="di-compact" class="w-full flex items-center justify-between">
+              <div class="flex items-center gap-1.5">
+                <span id="di-dot" class="w-2 h-2 rounded-full bg-amber-400"></span>
+                <span id="di-label" class="font-mono-num text-[9px] font-medium tracking-tight truncate max-w-[76px]">
+                  BRIDGE
+                </span>
+              </div>
+              <div id="di-eq" class="flex items-center gap-[2px] h-3">
+                <span class="eq-bar"></span>
+                <span class="eq-bar"></span>
+                <span class="eq-bar"></span>
+                <span class="eq-bar"></span>
+              </div>
+            </div>
+
+            <div id="di-expanded" class="hidden w-full h-full flex-col justify-between">
+              <div class="w-full flex items-center justify-between">
+                <div class="flex items-center gap-2">
+                  <span id="di-exp-dot" class="w-2 h-2 rounded-full bg-amber-400"></span>
+                  <span class="text-[11px] font-semibold text-white" id="di-exp-title">Tuya OS</span>
+                </div>
+                <span class="font-mono-num text-[9px] text-neutral-400" id="di-exp-badge">WAITING T5</span>
+              </div>
+              <div class="w-full flex items-center justify-between gap-2">
+                <span class="text-[10px] text-neutral-300 truncate" id="di-exp-sub">
+                  Waiting for T5 WebSocket
+                </span>
+                <button onclick="event.stopPropagation(); launchApp('hw'); toggleDynamicIsland(false);"
+                  class="px-2.5 py-1 rounded-full bg-indigo-500 text-white text-[10px] font-semibold shrink-0">
+                  Wi-Fi / T5
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div onclick="toggleControlCenter()" class="flex items-center gap-1.5 cursor-pointer py-1">
+            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" style="color: var(--accent);">
+              <path d="M5 12.55a11 11 0 0 1 14.08 0"/><path d="M1.42 9a16 16 0 0 1 21.16 0"/><path d="M8.53 16.11a6 6 0 0 1 6.95 0"/><line x1="12" y1="20" x2="12.01" y2="20"/>
+            </svg>
+          </div>
+        </div>
+
+        <!-- 2. MAIN WORKSPACE -->
+        <div id="workspace" class="relative flex-1 overflow-hidden">
+
+          <!-- VIEW 0: HORIZONTAL SWIPEABLE HOME SCREEN -->
+          <div id="view-home" class="app-view active">
+            <div class="flex-1 overflow-hidden relative" id="home-swipe-area">
+              <div class="home-pager" id="home-pager">
+
+                <!-- HOME PAGE 1 -->
+                <div class="home-page">
+                  <div class="glass-card relative overflow-hidden h-[156px] p-3.5 flex flex-col justify-between">
+                    <canvas id="hero-dither-canvas" class="absolute inset-0 w-full h-full block cursor-crosshair"></canvas>
+
+                    <div class="relative z-10 flex items-center justify-between pointer-events-none">
+                      <span id="home-date" class="font-mono-num text-[9px] font-semibold uppercase tracking-widest px-2 py-0.5 rounded-full"
+                        style="background: var(--bg-glass); color: var(--accent); border: 1px solid var(--border-hairline);">
+                        MON • 07 DEC
+                      </span>
+                      <span class="font-mono-num text-[9px] px-2 py-0.5 rounded-full"
+                        style="background: var(--bg-glass); color: var(--text-secondary); border: 1px solid var(--border-hairline);">
+                        SWIPE → SHORTCUTS
+                      </span>
+                    </div>
+
+                    <div class="relative z-10 flex items-end justify-between pointer-events-none">
+                      <div>
+                        <div id="home-clock" class="font-editorial text-[54px] leading-[0.88] font-normal" style="color: var(--text-primary);">
+                          16:00
+                        </div>
+                        <div id="home-hw-line" class="text-[10px] font-medium mt-1" style="color: var(--text-secondary);">
+                          T5: Waiting for board link
+                        </div>
+                      </div>
+                      <div class="font-mono-num text-[11px] font-semibold px-2 py-1 rounded-xl"
+                        style="background: var(--bg-glass); border: 1px solid var(--border-hairline);" id="home-sec-pill">
+                        00s
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="grid grid-cols-2 gap-y-2.5 gap-x-3 px-2 my-1">
+                    <div onclick="launchApp('clock')" class="ios-app-tile">
+                      <div class="ios-squircle">
+                        <div class="squircle-dither-bg"></div>
+                        <svg class="w-6 h-6 relative z-10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" style="color: var(--accent);">
+                          <circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15.5 14"/>
+                        </svg>
+                      </div>
+                      <span class="text-[11px] font-medium tracking-tight">Chrono</span>
+                    </div>
+
+                    <div onclick="launchApp('radar')" class="ios-app-tile">
+                      <div class="ios-squircle">
+                        <div class="squircle-dither-bg"></div>
+                        <svg class="w-6 h-6 relative z-10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" style="color: var(--accent);">
+                          <circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/><line x1="12" y1="12" x2="18.5" y2="5.5"/>
+                        </svg>
+                      </div>
+                      <span class="text-[11px] font-medium tracking-tight">RF Radar</span>
+                    </div>
+
+                    <div onclick="launchApp('rabbit')" class="ios-app-tile">
+                      <div class="ios-squircle">
+                        <div class="squircle-dither-bg"></div>
+                        <svg class="w-6 h-6 relative z-10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" style="color: var(--accent);">
+                          <path d="M9 11V4a2 2 0 0 1 4 0v7"/><path d="M13 11V5a2 2 0 0 1 4 0v6"/><rect x="6" y="11" width="12" height="9" rx="4.5"/><circle cx="10" cy="15" r="0.9" fill="currentColor"/><circle cx="14" cy="15" r="0.9" fill="currentColor"/>
+                        </svg>
+                      </div>
+                      <span class="text-[11px] font-medium tracking-tight">Rabbit AI</span>
+                    </div>
+
+                    <div onclick="launchApp('mirror')" class="ios-app-tile">
+                      <div class="ios-squircle">
+                        <div class="squircle-dither-bg"></div>
+                        <svg class="w-6 h-6 relative z-10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" style="color: var(--accent);">
+                          <rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/>
+                        </svg>
+                      </div>
+                      <span class="text-[11px] font-medium tracking-tight">VPS / Mirror</span>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- HOME PAGE 2: DITHER STUDIO + PINNED URL SHORTCUTS + T5 WIFI/HW -->
+                <div class="home-page">
+                  <div onclick="launchApp('studio')" class="glass-card p-3 flex flex-col justify-between cursor-pointer relative overflow-hidden" style="height: 124px;">
+                    <div class="flex items-center justify-between relative z-10">
+                      <span class="font-mono-num text-[9px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded-full"
+                        style="background: var(--accent-soft); color: var(--accent);">
+                        BAYER DITHER ENGINE
+                      </span>
+                      <span class="font-mono-num text-[10px]" style="color: var(--text-secondary);">4 ARTWORKS →</span>
+                    </div>
+                    <div class="my-auto relative z-10">
+                      <div class="font-editorial text-[26px] leading-none">Quantized Halftone Gallery</div>
+                      <p class="text-[10px] mt-1 leading-snug" style="color: var(--text-secondary);">
+                        Tile Globe, Fluid Wave, Ochre Bust & Apex Shark in real-time Bayer matrices.
+                      </p>
+                    </div>
+                  </div>
+
+                  <!-- Pinned Saved Shortcuts -->
+                  <div class="glass-card p-2.5 flex-1 my-2 flex flex-col justify-between overflow-hidden">
+                    <div class="flex items-center justify-between mb-1">
+                      <span class="font-mono-num text-[9px] font-semibold uppercase" style="color: var(--text-secondary);">SAVED SHORTCUTS</span>
+                      <button onclick="launchApp('mirror')" class="font-mono-num text-[9px] cursor-pointer" style="color: var(--accent);">+ ADD</button>
+                    </div>
+                    <div id="home-shortcuts-list" class="space-y-1 overflow-y-auto os-scroll flex-1">
+                      <div class="text-[10px]" style="color: var(--text-muted);">No shortcuts yet — save any URL in VPS / Mirror or Web Apps.</div>
+                    </div>
+                  </div>
+
+                  <div class="grid grid-cols-2 gap-2">
+                    <div onclick="launchApp('hw')" class="glass-card p-2.5 cursor-pointer">
+                      <div class="font-mono-num text-[9px]" style="color: var(--accent);">LIVE HARDWARE</div>
+                      <div class="font-editorial text-[20px] leading-tight mt-0.5">T5 & Wi-Fi</div>
+                      <div class="text-[9px]" style="color: var(--text-secondary);">Scan / Switch Net</div>
+                    </div>
+
+                    <div onclick="launchApp('web')" class="glass-card p-2.5 cursor-pointer">
+                      <div class="font-mono-num text-[9px]" style="color: var(--accent);">ZERO REFLASH</div>
+                      <div class="font-editorial text-[20px] leading-tight mt-0.5">Web Apps</div>
+                      <div class="text-[9px]" style="color: var(--text-secondary);">Load & Pin URLs</div>
+                    </div>
+                  </div>
+                </div>
+
+              </div>
+            </div>
+
+            <!-- Page Dots + Floating Glass Dock -->
+            <div class="px-3 pb-1.5 pt-1 flex flex-col items-center gap-2 shrink-0">
+              <div class="flex items-center gap-1.5">
+                <button onclick="setHomePage(0)" id="dot-page-0" class="w-4 h-1.5 rounded-full transition-all cursor-pointer" style="background: var(--accent);"></button>
+                <button onclick="setHomePage(1)" id="dot-page-1" class="w-1.5 h-1.5 rounded-full transition-all cursor-pointer" style="background: var(--text-muted);"></button>
+              </div>
+
+              <div class="ios-dock w-full">
+                <button onclick="launchApp('rabbit')" class="dock-icon" title="Rabbit AI">
+                  <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="color: var(--accent);">
+                    <path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="22"/>
+                  </svg>
+                </button>
+                <button onclick="launchApp('mirror')" class="dock-icon" title="VPS Windows & Screen Mirror">
+                  <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="color: var(--text-primary);">
+                    <rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/>
+                  </svg>
+                </button>
+                <button onclick="launchApp('hw')" class="dock-icon" title="T5 Wi-Fi & Hardware">
+                  <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="color: var(--text-primary);">
+                    <path d="M5 12.55a11 11 0 0 1 14.08 0"/><path d="M1.42 9a16 16 0 0 1 21.16 0"/><path d="M8.53 16.11a6 6 0 0 1 6.95 0"/><line x1="12" y1="20" x2="12.01" y2="20"/>
+                  </svg>
+                </button>
+                <button onclick="toggleControlCenter()" class="dock-icon" title="Control Center">
+                  <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="color: var(--text-primary);">
+                    <line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/>
+                  </svg>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- VIEW 1: CHRONO -->
+          <div id="view-clock" class="app-view p-3 justify-between">
+            <div class="flex items-center justify-between">
+              <span class="font-mono-num text-[10px] font-semibold uppercase tracking-widest" style="color: var(--text-secondary);">01 / CHRONO</span>
+              <div class="flex gap-1 p-0.5 rounded-full border" style="background: var(--bg-solid); border-color: var(--border-hairline);">
+                <button id="clock-tab-ambient" onclick="switchClockMode('ambient')" class="px-2.5 py-0.5 rounded-full text-[10px] font-semibold cursor-pointer" style="background: var(--accent); color: var(--accent-fg);">
+                  Editorial
+                </button>
+                <button id="clock-tab-pomo" onclick="switchClockMode('pomo')" class="px-2.5 py-0.5 rounded-full text-[10px] font-semibold cursor-pointer" style="color: var(--text-secondary);">
+                  Focus 25m
+                </button>
+              </div>
+            </div>
+
+            <div id="clock-panel-ambient" class="glass-card flex-1 my-2.5 p-4 flex flex-col items-center justify-center text-center relative overflow-hidden">
+              <div id="chrono-day" class="font-mono-num text-[10px] font-semibold tracking-widest uppercase" style="color: var(--accent);">
+                MONDAY • DEC 07
+              </div>
+              <div id="chrono-main-time" class="font-editorial text-[76px] leading-none my-2">16:00</div>
+              <div class="flex items-center gap-2 font-mono-num text-[10px]" style="color: var(--text-secondary);">
+                <span id="chrono-sec-badge" class="px-2.5 py-0.5 rounded-full" style="background: var(--bg-elevated);">SEC 00</span>
+                <span id="chrono-tz">LOCAL</span>
+              </div>
+            </div>
+
+            <div id="clock-panel-pomo" class="glass-card flex-1 my-2.5 p-4 hidden flex-col items-center justify-center text-center">
+              <span class="font-mono-num text-[10px] uppercase tracking-widest" style="color: var(--accent);">DEEP FOCUS SESSION</span>
+              <div id="pomo-display" class="font-editorial text-[68px] leading-none my-3">25:00</div>
+              <div class="flex gap-2">
+                <button id="pomo-toggle-btn" onclick="togglePomodoro()" class="pill-btn pill-btn-accent px-5 py-2">Start Focus</button>
+                <button onclick="resetPomodoro()" class="pill-btn px-4 py-2">Reset</button>
+              </div>
+            </div>
+
+            <div class="glass-card px-3.5 py-2 flex items-center justify-between text-[10px] font-mono-num">
+              <span style="color: var(--text-secondary);">Bridge Stream</span>
+              <span id="chrono-bridge-stat" style="color: var(--accent);">0 FPS</span>
+            </div>
+          </div>
+
+          <!-- VIEW 2: REAL T5 WI-FI RF RADAR (NO FAKE TARGETS) -->
+          <div id="view-radar" class="app-view p-3 justify-between">
+            <div class="flex items-center justify-between">
+              <span class="font-mono-num text-[10px] font-semibold uppercase tracking-widest" style="color: var(--text-secondary);">02 / LIVE RF RADAR</span>
+              <div class="flex items-center gap-1.5">
+                <button onclick="cycleRadarRange()" id="radar-range-btn" class="pill-btn px-2.5 py-0.5 font-mono-num text-[10px]">25m</button>
+                <button onclick="triggerRealWifiScan()" class="pill-btn pill-btn-accent px-2.5 py-0.5 text-[10px]">Scan T5</button>
+              </div>
+            </div>
+
+            <div class="glass-card my-2 relative overflow-hidden flex-1">
+              <canvas id="radar-canvas" class="w-full h-full block cursor-crosshair"></canvas>
+              <div class="absolute top-2.5 left-3 font-mono-num text-[9px] pointer-events-none" id="radar-count-badge" style="color: var(--text-secondary);">
+                0 APs
+              </div>
+              <div class="absolute top-2.5 right-3 font-mono-num text-[9px] pointer-events-none" id="radar-source-badge" style="color: var(--accent);">
+                T5 OFFLINE
+              </div>
+            </div>
+
+            <div class="glass-card p-2.5 flex items-center justify-between">
+              <div class="min-w-0 pr-2">
+                <div class="font-mono-num text-[9px] uppercase" style="color: var(--text-secondary);">Selected AP</div>
+                <div id="radar-target-name" class="text-[12px] font-semibold truncate">Waiting for T5 Wi-Fi scan</div>
+                <div id="radar-target-meta" class="font-mono-num text-[10px]" style="color: var(--accent);">Connect T5 and tap Scan T5</div>
+              </div>
+              <div class="font-mono-num text-right text-[10px] shrink-0" style="color: var(--text-secondary);">
+                <div id="radar-target-ch">CH -</div>
+                <div id="radar-target-mac">--:--:--</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- VIEW 3: TALKING RABBIT AI (GROQ + NATIVE TUYA AI, ZERO FAKE FALLBACKS) -->
+          <div id="view-rabbit" class="app-view p-3 justify-between">
+            <div class="flex items-center justify-between gap-1">
+              <span class="font-mono-num text-[10px] font-semibold uppercase tracking-widest" style="color: var(--text-secondary);">03 / RABBIT AI</span>
+              <div class="flex items-center gap-1">
+                <button onclick="cycleAiEngine()" id="rabbit-engine-btn" class="pill-btn pill-btn-accent px-2 py-0.5 font-mono-num text-[9px]">
+                  GROQ
+                </button>
+                <button onclick="toggleRabbitRenderMode()" id="rabbit-style-btn" class="pill-btn px-2 py-0.5 font-mono-num text-[9px]">
+                  DITHER
+                </button>
+                <select id="rabbit-model-select"
+                  class="text-[10px] font-mono-num px-1.5 py-0.5 rounded-full border outline-none max-w-[104px]"
+                  style="background: var(--bg-solid); border-color: var(--border-hairline); color: var(--text-primary);">
+                  <option value="llama-3.3-70b-versatile">llama-3.3-70b</option>
+                  <option value="llama-3.1-8b-instant">llama-3.1-8b</option>
+                  <option value="openai/gpt-oss-120b">gpt-oss-120b</option>
+                  <option value="qwen/qwen3-32b">qwen3-32b</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="glass-card my-2 relative overflow-hidden" style="height: 184px;">
+              <canvas id="rabbit-canvas" class="w-full h-full block cursor-pointer" onclick="pokeRabbit()"></canvas>
+              <div id="rabbit-mood-pill" class="absolute top-2.5 right-2.5 font-mono-num text-[9px] px-2 py-0.5 rounded-full uppercase"
+                style="background: var(--accent-soft); color: var(--accent);">
+                IDLE
+              </div>
+              <div class="absolute bottom-2 left-3 font-mono-num text-[9px]" id="rabbit-sub-badge" style="color: var(--text-muted);">
+                GROQ API • TYPE PROMPT
+              </div>
+            </div>
+
+            <div class="glass-card p-2.5 mb-2 min-h-[66px] max-h-[82px] overflow-y-auto os-scroll">
+              <div id="rabbit-transcript" class="text-[11px] leading-snug" style="color: var(--text-primary);">
+                Groq AI ready (type below), or tap GROQ above to switch to Native Tuya AI Voice directly on the T5 mics & speaker.
+              </div>
+            </div>
+
+            <div class="flex items-center gap-1.5">
+              <button onclick="triggerNativeTuyaWake()" class="pill-btn px-2.5 py-2 shrink-0" title="Wake Tuya AI on T5 Mics">
+                <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                  <path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="22"/>
+                </svg>
+                <span class="text-[10px]">Tuya</span>
+              </button>
+              <input id="rabbit-text-input" type="text" placeholder="Ask Groq or Tuya AI..."
+                onfocus="openKeyboardFor(this, 'chat')"
+                class="flex-1 min-w-0 px-3 py-2 text-[11px] rounded-full border outline-none"
+                style="background: var(--bg-solid); border-color: var(--border-hairline); color: var(--text-primary);" />
+              <button onclick="sendRabbitPrompt()" class="pill-btn pill-btn-accent px-3 py-2 shrink-0">Send</button>
+            </div>
+          </div>
+
+          <!-- VIEW 4: VPS WINDOWS / DEEPSEEK HARNESS & SAVED SHORTCUTS -->
+          <div id="view-mirror" class="app-view p-3 justify-between">
+            <div class="flex items-center justify-between">
+              <span class="font-mono-num text-[10px] font-semibold uppercase tracking-widest" style="color: var(--text-secondary);">04 / VPS & MIRROR</span>
+              <span id="vps-scale-badge" class="font-mono-num text-[9px] px-2 py-0.5 rounded-full"
+                style="background: var(--accent-soft); color: var(--accent);">
+                320×480 FIT
+              </span>
+            </div>
+
+            <div class="space-y-2 my-2 overflow-y-auto os-scroll flex-1 pr-0.5">
+              <div class="glass-card p-2.5 space-y-1.5">
+                <div class="flex items-center justify-between">
+                  <span class="text-[11px] font-semibold">Launch & Pin VPS / App URL</span>
+                  <button onclick="saveCurrentShortcut('vps')" class="font-mono-num text-[9px] px-2 py-0.5 rounded-full cursor-pointer" style="background: var(--accent-soft); color: var(--accent);">
+                    + Pin Shortcut
+                  </button>
+                </div>
+                <input id="vps-name-input" type="text" placeholder="Shortcut label (e.g. DeepSeek VPS)"
+                  onfocus="openKeyboardFor(this, 'label')"
+                  class="w-full px-2.5 py-1 text-[10px] rounded-xl border outline-none"
+                  style="background: var(--bg-elevated); border-color: var(--border-hairline); color: var(--text-primary);" />
+                <input id="vps-url-input" type="text" placeholder="https://your-vps-domain.com"
+                  onfocus="openKeyboardFor(this, 'vps')"
+                  class="w-full px-2.5 py-1.5 text-[10px] font-mono-num rounded-xl border outline-none"
+                  style="background: var(--bg-elevated); border-color: var(--border-hairline); color: var(--text-primary);" />
+                <div class="flex gap-1.5">
+                  <button onclick="launchVpsUrl(320, 480)" class="pill-btn pill-btn-accent flex-1 py-1.5 text-[10px]">
+                    Mobile (320×480)
+                  </button>
+                  <button onclick="launchVpsUrl(640, 960)" class="pill-btn flex-1 py-1.5 text-[10px]">
+                    Windows Fit (640×960)
+                  </button>
+                </div>
+              </div>
+
+              <!-- Persistent Saved Shortcuts -->
+              <div class="glass-card p-2.5 space-y-1.5">
+                <div class="flex items-center justify-between">
+                  <span class="font-mono-num text-[9px] uppercase" style="color: var(--text-secondary);">Saved Shortcuts (Persistent)</span>
+                  <span id="shortcut-count-vps" class="font-mono-num text-[9px]" style="color: var(--accent);">0</span>
+                </div>
+                <div id="vps-shortcuts-list" class="space-y-1.5"></div>
+              </div>
+
+              <div class="glass-card p-2.5 space-y-1">
+                <div class="flex items-center justify-between">
+                  <span class="text-[11px] font-semibold">Screen Mirror Sender</span>
+                  <span class="font-mono-num text-[9px]" style="color: var(--accent);">/mirror</span>
+                </div>
+                <p class="text-[10px] leading-snug" style="color: var(--text-secondary);">
+                  Open <span class="font-mono-num font-semibold" style="color: var(--text-primary);" id="mirror-hint-url">/mirror</span> on any PC/VPS browser → click <b>Start Screen Mirror</b>.
+                </p>
+              </div>
+            </div>
+
+            <div class="glass-card px-3 py-1.5 font-mono-num text-[10px] truncate" style="color: var(--text-secondary);">
+              <span style="color: var(--accent);">●</span> <span id="vps-status-log">Ready to stream or pin URLs</span>
+            </div>
+          </div>
+
+          <!-- VIEW 5: LIVE T5 HARDWARE & WI-FI MANAGER (REAL DEVICE CONTROL) -->
+          <div id="view-hw" class="app-view p-3 justify-between">
+            <div class="flex items-center justify-between">
+              <span class="font-mono-num text-[10px] font-semibold uppercase tracking-widest" style="color: var(--text-secondary);">05 / T5 & WI-FI</span>
+              <span id="hw-conn-badge" class="font-mono-num text-[9px] px-2 py-0.5 rounded-full"
+                style="background: var(--accent-soft); color: var(--accent);">
+                OFFLINE
+              </span>
+            </div>
+
+            <div class="space-y-2 my-2 overflow-y-auto os-scroll flex-1 pr-0.5">
+              <!-- Live Wi-Fi Connect on Device -->
+              <div class="glass-card p-2.5 space-y-1.5">
+                <div class="flex items-center justify-between">
+                  <span class="text-[11px] font-semibold">Connect T5 Wi-Fi (Saved to Flash)</span>
+                  <button onclick="triggerRealWifiScan()" class="pill-btn pill-btn-accent px-2.5 py-0.5 text-[9px]">Scan</button>
+                </div>
+                <div id="wifi-scan-chips" class="flex flex-wrap gap-1 max-h-[54px] overflow-y-auto os-scroll">
+                  <span class="font-mono-num text-[9px]" style="color: var(--text-muted);">Tap Scan to list nearby 2.4GHz SSIDs</span>
+                </div>
+                <input id="wifi-ssid-input" type="text" placeholder="2.4 GHz Wi-Fi SSID"
+                  onfocus="openKeyboardFor(this, 'wifi')"
+                  class="w-full px-2.5 py-1 text-[10px] font-mono-num rounded-xl border outline-none"
+                  style="background: var(--bg-elevated); border-color: var(--border-hairline); color: var(--text-primary);" />
+                <div class="flex gap-1.5">
+                  <input id="wifi-pass-input" type="password" placeholder="Wi-Fi Password"
+                    onfocus="openKeyboardFor(this, 'wifi')"
+                    class="flex-1 min-w-0 px-2.5 py-1 text-[10px] font-mono-num rounded-xl border outline-none"
+                    style="background: var(--bg-elevated); border-color: var(--border-hairline); color: var(--text-primary);" />
+                  <button onclick="connectT5Wifi()" class="pill-btn pill-btn-accent px-3 py-1 text-[10px]">Join</button>
+                </div>
+              </div>
+
+              <!-- Cloud / Local Bridge URL Switcher -->
+              <div class="glass-card p-2.5 space-y-1.5">
+                <div class="flex items-center justify-between">
+                  <span class="text-[11px] font-semibold">Switch Bridge Server (ws:// or wss://)</span>
+                </div>
+                <div class="flex gap-1.5">
+                  <input id="bridge-target-input" type="text" placeholder="wss://your-cloud-app.hf.space/ws"
+                    onfocus="openKeyboardFor(this, 'bridge')"
+                    class="flex-1 min-w-0 px-2.5 py-1 text-[10px] font-mono-num rounded-xl border outline-none"
+                    style="background: var(--bg-elevated); border-color: var(--border-hairline); color: var(--text-primary);" />
+                  <button onclick="setT5BridgeTarget()" class="pill-btn px-3 py-1 text-[10px]">Set</button>
+                </div>
+              </div>
+
+              <!-- Real Hardware Telemetry & Quick Controls -->
+              <div class="glass-card p-2.5 space-y-1.5">
+                <div class="grid grid-cols-2 gap-1 font-mono-num text-[9px]" style="color: var(--text-secondary);">
+                  <div id="hw-ip-txt">IP: --</div>
+                  <div id="hw-fps-txt">FPS: --</div>
+                  <div id="hw-heap-txt">HEAP: --</div>
+                  <div id="hw-psram-txt">PSRAM: --</div>
+                </div>
+                <div class="grid grid-cols-3 gap-1.5 pt-1">
+                  <button onclick="sendT5Cmd({cmd:'led', on:true})" class="pill-btn py-1 text-[10px]">LED On</button>
+                  <button onclick="sendT5Cmd({cmd:'led', on:false})" class="pill-btn py-1 text-[10px]">LED Off</button>
+                  <button onclick="triggerNativeTuyaWake()" class="pill-btn pill-btn-accent py-1 text-[10px]">Tuya AI</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="glass-card px-3 py-1.5 font-mono-num text-[10px] truncate" style="color: var(--text-secondary);">
+              <span style="color: var(--accent);">●</span> <span id="hw-status-log">T5 hardware telemetry</span>
+            </div>
+          </div>
+
+          <!-- VIEW 6: QUANTIZED BAYER DITHER STUDIO -->
+          <div id="view-studio" class="app-view p-3 justify-between">
+            <div class="flex items-center justify-between">
+              <span class="font-mono-num text-[10px] font-semibold uppercase tracking-widest" style="color: var(--text-secondary);">06 / DITHER STUDIO</span>
+              <span id="studio-art-label" class="font-mono-num text-[9px] px-2 py-0.5 rounded-full"
+                style="background: var(--accent-soft); color: var(--accent);">
+                01 • TILE GLOBE
+              </span>
+            </div>
+
+            <div class="glass-card my-2 flex-1 relative overflow-hidden">
+              <canvas id="studio-canvas" class="w-full h-full block cursor-crosshair"></canvas>
+              <div class="absolute bottom-2.5 left-3 right-3 flex items-center justify-between pointer-events-none">
+                <span class="font-editorial text-[20px] leading-none" id="studio-editorial-caption">Mapping Global Liquidity</span>
+                <span class="font-mono-num text-[9px]" style="color: var(--text-secondary);">DRAG TO RIPPLE</span>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-4 gap-1.5">
+              <button onclick="setStudioArtwork('globe')" id="art-btn-globe" class="pill-btn pill-btn-accent py-1.5 text-[10px]">Globe</button>
+              <button onclick="setStudioArtwork('wave')" id="art-btn-wave" class="pill-btn py-1.5 text-[10px]">Wave</button>
+              <button onclick="setStudioArtwork('bust')" id="art-btn-bust" class="pill-btn py-1.5 text-[10px]">Bust</button>
+              <button onclick="setStudioArtwork('shark')" id="art-btn-shark" class="pill-btn py-1.5 text-[10px]">Shark</button>
+            </div>
+          </div>
+
+          <!-- VIEW 7: ZERO-REFLASH WEB MODULE LOADER + SHORTCUTS -->
+          <div id="view-web" class="app-view p-3 justify-between">
+            <div class="flex items-center justify-between">
+              <span class="font-mono-num text-[10px] font-semibold uppercase tracking-widest" style="color: var(--text-secondary);">07 / WEB MODULE</span>
+              <button onclick="saveCurrentShortcut('web')" class="pill-btn px-2.5 py-0.5 text-[10px]" style="color: var(--accent);">+ Pin URL</button>
+            </div>
+
+            <div class="space-y-1.5 my-2">
+              <input id="web-name-input" type="text" placeholder="Shortcut Name (optional)"
+                onfocus="openKeyboardFor(this, 'label')"
+                class="w-full px-3 py-1 text-[10px] rounded-full border outline-none"
+                style="background: var(--bg-solid); border-color: var(--border-hairline); color: var(--text-primary);" />
+              <div class="flex gap-1.5">
+                <input id="web-url-input" type="text" placeholder="https://your-app.vercel.app"
+                  onfocus="openKeyboardFor(this, 'url')"
+                  class="flex-1 min-w-0 px-3 py-1.5 text-[11px] font-mono-num rounded-full border outline-none"
+                  style="background: var(--bg-solid); border-color: var(--border-hairline); color: var(--text-primary);" />
+                <button onclick="loadCustomUrl()" class="pill-btn pill-btn-accent px-3.5 py-1.5 text-[11px]">Go</button>
+              </div>
+            </div>
+
+            <div class="glass-card flex-1 relative overflow-hidden flex flex-col">
+              <div id="web-presets-panel" class="p-3 space-y-2 overflow-y-auto os-scroll flex-1">
+                <div class="font-editorial text-[22px] leading-none">Saved Web Shortcuts</div>
+                <div id="web-shortcuts-list" class="space-y-1.5"></div>
+                <div class="pt-1 border-t" style="border-color: var(--border-hairline);">
+                  <div class="font-mono-num text-[9px] mb-1.5 uppercase" style="color: var(--text-secondary);">Instant HTML Applets (/preview)</div>
+                  <div class="space-y-1.5">
+                    <button onclick="loadDemoHtmlApplet('matrix')" class="pill-btn w-full justify-between px-3 py-1.5 text-[10px]">
+                      <span>T5 Telemetry Matrix</span>
+                      <span class="font-mono-num text-[9px]" style="color: var(--accent);">HTML5</span>
+                    </button>
+                    <button onclick="loadDemoHtmlApplet('breathe')" class="pill-btn w-full justify-between px-3 py-1.5 text-[10px]">
+                      <span>Halftone Breath Pacer</span>
+                      <span class="font-mono-num text-[9px]" style="color: var(--accent);">CANVAS</span>
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+        </div>
+
+        <!-- 3. HOME GESTURE BAR -->
+        <footer id="home-gesture-bar" onclick="goHome()"
+          class="h-[22px] shrink-0 flex items-center justify-center cursor-pointer z-50">
+          <div class="w-28 h-1 rounded-full transition-all duration-200 hover:w-32"
+            style="background-color: var(--text-primary); opacity: 0.38;"></div>
+        </footer>
+
+        <!-- 4. FROSTED CONTROL CENTER -->
+        <section id="control-center">
+          <div class="flex items-center justify-between">
+            <div>
+              <div class="font-editorial text-[26px] leading-none">Control Center</div>
+              <div class="font-mono-num text-[9px] mt-0.5" style="color: var(--text-secondary);" id="cc-hw-summary">TUYA T5-AI • BRIDGE</div>
+            </div>
+            <button onclick="toggleControlCenter()" class="pill-btn px-3 py-1 text-[11px]">Done</button>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2.5 my-2">
+            <button onclick="toggleTheme()" class="glass-card p-3 flex items-center justify-between cursor-pointer">
+              <div class="text-left">
+                <div class="text-[11px] font-semibold">Appearance</div>
+                <div id="cc-theme-sub" class="font-mono-num text-[9px]" style="color: var(--accent);">LIGHT GALLERY</div>
+              </div>
+              <span class="w-7 h-7 rounded-full flex items-center justify-center" style="background: var(--accent-soft); color: var(--accent);">◐</span>
+            </button>
+
+            <button onclick="toggleControlCenter(); launchApp('hw');" class="glass-card p-3 flex items-center justify-between cursor-pointer">
+              <div class="text-left">
+                <div class="text-[11px] font-semibold">T5 Wi-Fi</div>
+                <div id="cc-wifi-sub" class="font-mono-num text-[9px]" style="color: var(--accent);">CONFIGURE</div>
+              </div>
+              <span class="w-7 h-7 rounded-full flex items-center justify-center" style="background: var(--accent-soft); color: var(--accent);">⌘</span>
+            </button>
+          </div>
+
+          <!-- REAL Hardware PWM Backlight -->
+          <div class="glass-card p-3 space-y-1.5">
+            <div class="flex justify-between font-mono-num text-[10px]">
+              <span style="color: var(--text-secondary);">ILI9488 PWM BACKLIGHT</span>
+              <span id="brightness-val">100%</span>
+            </div>
+            <input type="range" min="10" max="100" value="100" oninput="setBrightness(this.value)"
+              class="w-full accent-blue-600 h-1.5 rounded-lg cursor-pointer" />
+          </div>
+
+          <!-- Groq API Key Status / Update (Server-side .env or runtime) -->
+          <div class="glass-card p-3 space-y-1.5">
+            <div class="flex justify-between items-center font-mono-num text-[10px]">
+              <span style="color: var(--text-secondary);">GROQ API KEY (NO OPENROUTER)</span>
+              <span id="cc-key-badge" style="color: var(--accent);">CHECKING</span>
+            </div>
+            <div class="flex gap-1.5">
+              <input id="groq-key-input" type="password" placeholder="gsk_... (saved on bridge)"
+                onfocus="openKeyboardFor(this, 'groq_key')"
+                class="flex-1 min-w-0 px-3 py-1.5 text-[11px] font-mono-num rounded-full border outline-none"
+                style="background: var(--bg-elevated); border-color: var(--border-hairline); color: var(--text-primary);" />
+              <button onclick="saveGroqKey()" class="pill-btn pill-btn-accent px-3.5 py-1.5 text-[11px]">Save</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- 5. BUILT-IN TOUCH QWERTY KEYBOARD -->
+        <div id="virtual-keyboard">
+          <div class="flex items-center justify-between px-1.5 pb-1.5 text-[10px]">
+            <span id="kb-target-label" class="font-mono-num" style="color: var(--text-secondary);">TOUCH KEYBOARD</span>
+            <div class="flex gap-1.5">
+              <button onmousedown="event.preventDefault(); kbInsert('https://')" class="kb-key kb-key-fn px-2 !h-5">https://</button>
+              <button onmousedown="event.preventDefault(); kbInsert('wss://')" class="kb-key kb-key-fn px-2 !h-5">wss://</button>
+              <button onmousedown="event.preventDefault(); closeKeyboard()" class="kb-key px-2.5 !h-5 font-semibold" style="color: var(--accent);">Done</button>
+            </div>
+          </div>
+          <div id="kb-rows" class="space-y-1"></div>
+        </div>
+
+      </main>
+    </div>
+  </div>
+
+  <script>
+    const OS = {
+      theme: localStorage.getItem('tuya_os_theme') || 'light',
+      soundFx: true,
+      activeApp: 'home',
+      homePage: 0,
+      aiEngine: 'groq', // 'groq' | 'tuya'
+      shortcuts: [],
+      status: { connected: false, t5: {}, aps: [], groqConfigured: false, fps: 0 },
+      kbTargetInput: null,
+      kbMode: 'text',
+      kbShift: false,
+      kbSymbols: false
+    };
+
+    const screenEl = document.getElementById('tuya-screen');
+
+    const BAYER_4X4 = [
+      [ 0/16,  8/16,  2/16, 10/16],
+      [12/16,  4/16, 14/16,  6/16],
+      [ 3/16, 11/16,  1/16,  9/16],
+      [15/16,  7/16, 13/16,  5/16]
+    ];
+
+    window.addEventListener('DOMContentLoaded', () => {
+      if (new URLSearchParams(window.location.search).get('kiosk') === '1') {
+        document.body.classList.add('kiosk-mode');
+      }
+      document.getElementById('mirror-hint-url').textContent = `${location.origin}/mirror`;
+      applyTheme(OS.theme);
+      renderKeyboard();
+      updateAllClocks();
+      setInterval(updateAllClocks, 1000);
+
+      initHeroDitherCanvas();
+      initRadar();
+      initRabbit();
+      initStudioCanvas();
+      setupHomeSwipe();
+      setupBottomGesture();
+
+      loadShortcuts();
+      pollStatus();
+      setInterval(pollStatus, 2000);
+    });
+
+    /* ---------------- UI Sound ---------------- */
+    let audioCtx = null;
+    function playClickSound(freq = 640, duration = 0.02, gainVal = 0.03) {
+      if (!OS.soundFx) return;
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+        gain.gain.setValueAtTime(gainVal, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + duration);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + duration);
+      } catch (e) {}
+    }
+
+    /* ---------------- Theme, Control Center & Dynamic Island ---------------- */
+    function applyTheme(mode) {
+      OS.theme = mode;
+      localStorage.setItem('tuya_os_theme', mode);
+      screenEl.classList.remove('theme-dark', 'theme-light');
+      screenEl.classList.add(`theme-${mode}`);
+      const isDark = mode === 'dark';
+      document.getElementById('desk-theme-txt').textContent = isDark ? 'Dark' : 'Light';
+      document.getElementById('cc-theme-sub').textContent = isDark ? 'OLED OBSIDIAN' : 'LIGHT GALLERY';
+    }
+
+    function toggleTheme() {
+      playClickSound(560);
+      applyTheme(OS.theme === 'dark' ? 'light' : 'dark');
+    }
+
+    function toggleControlCenter() {
+      playClickSound(500);
+      document.getElementById('control-center').classList.toggle('open');
+    }
+
+    async function setBrightness(val) {
+      document.getElementById('brightness-val').textContent = `${val}%`;
+      await sendT5Cmd({ cmd: 'backlight', value: Number(val) });
+    }
+
+    let diExpanded = false;
+    let diToastTimer = null;
+    function toggleDynamicIsland(forceState = null) {
+      playClickSound(680, 0.02);
+      diExpanded = forceState !== null ? forceState : !diExpanded;
+      const island = document.getElementById('dynamic-island');
+      const compact = document.getElementById('di-compact');
+      const expanded = document.getElementById('di-expanded');
+      island.classList.toggle('expanded', diExpanded);
+      if (diExpanded) {
+        compact.classList.add('hidden');
+        expanded.classList.remove('hidden');
+        expanded.classList.add('flex');
+      } else {
+        expanded.classList.add('hidden');
+        expanded.classList.remove('flex');
+        compact.classList.remove('hidden');
+      }
+    }
+
+    function notifyDynamicIsland(title, subtitle, badge = 'LIVE') {
+      document.getElementById('di-label').textContent = title.slice(0, 12);
+      document.getElementById('di-exp-title').textContent = title;
+      document.getElementById('di-exp-sub').textContent = subtitle;
+      document.getElementById('di-exp-badge').textContent = badge;
+      toggleDynamicIsland(true);
+      clearTimeout(diToastTimer);
+      diToastTimer = setTimeout(() => toggleDynamicIsland(false), 2600);
+    }
+
+    async function saveGroqKey() {
+      const apiKey = document.getElementById('groq-key-input').value.trim();
+      closeKeyboard();
+      const res = await fetch('/api/groq/config', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ apiKey })
+      });
+      const data = await res.json();
+      if (res.ok && data.configured) {
+        document.getElementById('groq-key-input').value = '';
+        notifyDynamicIsland('Groq Configured', 'Live Groq LLM ready', 'GROQ OK');
+        pollStatus();
+      } else {
+        notifyDynamicIsland('Groq Key Error', data.error || 'Invalid key', 'ERR');
+      }
+    }
+
+    /* ---------------- Navigation & Home Swiper ---------------- */
+    function launchApp(appId) {
+      playClickSound(680, 0.022);
+      closeKeyboard();
+      document.getElementById('control-center').classList.remove('open');
+      document.querySelectorAll('.app-view').forEach(v => v.classList.remove('active'));
+      const target = document.getElementById(`view-${appId}`);
+      if (target) target.classList.add('active');
+      OS.activeApp = appId;
+
+      if (appId === 'radar') {
+        resizeCanvasById('radar-canvas');
+        if (OS.status.connected && (!OS.status.aps || OS.status.aps.length === 0)) triggerRealWifiScan();
+      }
+      if (appId === 'rabbit') resizeCanvasById('rabbit-canvas');
+      if (appId === 'studio') resizeCanvasById('studio-canvas');
+    }
+
+    function goHome() {
+      if (OS.activeApp !== 'home') launchApp('home');
+      else {
+        playClickSound(440, 0.018);
+        if (OS.homePage !== 0) setHomePage(0);
+      }
+    }
+
+    function setHomePage(pageIdx) {
+      OS.homePage = Math.max(0, Math.min(1, pageIdx));
+      document.getElementById('home-pager').style.transform = `translateX(-${OS.homePage * 50}%)`;
+      const d0 = document.getElementById('dot-page-0');
+      const d1 = document.getElementById('dot-page-1');
+      d0.style.width = OS.homePage === 0 ? '16px' : '6px';
+      d0.style.background = OS.homePage === 0 ? 'var(--accent)' : 'var(--text-muted)';
+      d1.style.width = OS.homePage === 1 ? '16px' : '6px';
+      d1.style.background = OS.homePage === 1 ? 'var(--accent)' : 'var(--text-muted)';
+    }
+
+    function setupHomeSwipe() {
+      const area = document.getElementById('home-swipe-area');
+      let startX = 0, dragging = false;
+      const onStart = (x) => { startX = x; dragging = true; };
+      const onEnd = (x) => {
+        if (!dragging) return;
+        dragging = false;
+        const dx = x - startX;
+        if (dx < -40 && OS.homePage === 0) { playClickSound(580, 0.015); setHomePage(1); }
+        else if (dx > 40 && OS.homePage === 1) { playClickSound(580, 0.015); setHomePage(0); }
+      };
+      area.addEventListener('touchstart', (e) => onStart(e.touches[0].clientX), { passive: true });
+      area.addEventListener('touchend', (e) => onEnd(e.changedTouches[0].clientX), { passive: true });
+      area.addEventListener('mousedown', (e) => onStart(e.clientX));
+      area.addEventListener('mouseup', (e) => onEnd(e.clientX));
+    }
+
+    function setupBottomGesture() {
+      const bar = document.getElementById('home-gesture-bar');
+      let startY = 0;
+      bar.addEventListener('touchstart', (e) => { startY = e.touches[0].clientY; }, { passive: true });
+      bar.addEventListener('touchend', (e) => { if (startY - e.changedTouches[0].clientY > 16) goHome(); }, { passive: true });
+    }
+
+    function resizeCanvasById(id) {
+      const canvas = document.getElementById(id);
+      if (!canvas) return;
+      const rect = canvas.getBoundingClientRect();
+      const dpr = window.devicePixelRatio || 1;
+      canvas.width = rect.width * dpr;
+      canvas.height = rect.height * dpr;
+    }
+
+    /* ---------------- Real T5 Telemetry, Wi-Fi & Hardware Commands ---------------- */
+    async function sendT5Cmd(payload) {
+      try {
+        const res = await fetch('/api/t5/cmd', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+        return await res.json();
+      } catch (e) {
+        return { ok: false, error: e.message };
+      }
+    }
+
+    async function pollStatus() {
+      try {
+        const res = await fetch('/api/status');
+        if (!res.ok) return;
+        const d = await res.json();
+        OS.status = d;
+        const connected = !!d.connectedBoards;
+        const t5 = d.t5 || {};
+
+        document.getElementById('bezel-dot').className = `w-1.5 h-1.5 rounded-full ${connected ? 'bg-emerald-500' : 'bg-amber-500'}`;
+        document.getElementById('di-dot').className = `w-2 h-2 rounded-full ${connected ? 'bg-emerald-400' : 'bg-amber-400'}`;
+        document.getElementById('di-exp-dot').className = `w-2 h-2 rounded-full ${connected ? 'bg-emerald-400' : 'bg-amber-400'}`;
+
+        if (!diExpanded) {
+          document.getElementById('di-label').textContent = connected ? (t5.aiState || 'T5 LIVE') : 'BRIDGE';
+        }
+        document.getElementById('di-exp-badge').textContent = connected ? `${d.fps || 0} FPS` : 'NO T5';
+        document.getElementById('di-exp-sub').textContent = connected
+          ? `T5 ${t5.ip || ''} • ${t5.aiState || 'READY'}`
+          : 'No T5 board connected on WebSocket';
+
+        document.getElementById('home-hw-line').textContent = connected
+          ? `T5 ${t5.ip || ''} • ${d.fps || 0} FPS • ${t5.aiState || 'READY'}`
+          : 'T5 offline — connect in T5 & Wi-Fi';
+        document.getElementById('chrono-bridge-stat').textContent = `${d.fps || 0} FPS • ${connected ? 'T5 LINKED' : 'LOCAL'}`;
+
+        document.getElementById('hw-conn-badge').textContent = connected ? 'LINKED' : 'OFFLINE';
+        document.getElementById('hw-conn-badge').style.color = connected ? 'var(--status-ok)' : 'var(--accent)';
+        document.getElementById('cc-wifi-sub').textContent = connected ? (t5.ip || 'ONLINE') : 'CONFIGURE';
+        document.getElementById('hw-ip-txt').textContent = `IP: ${t5.ip || '--'}`;
+        document.getElementById('hw-fps-txt').textContent = `FPS: ${d.fps || 0}`;
+        document.getElementById('hw-heap-txt').textContent = `HEAP: ${t5.heap ? Math.round(t5.heap / 1024) + 'KB' : '--'}`;
+        document.getElementById('hw-psram-txt').textContent = `PSRAM: ${t5.psram ? Math.round(t5.psram / 1024) + 'KB' : '--'}`;
+
+        const gBadge = document.getElementById('cc-key-badge');
+        gBadge.textContent = d.groqConfigured ? 'GROQ READY' : 'KEY MISSING';
+        gBadge.style.color = d.groqConfigured ? 'var(--status-ok)' : 'var(--accent-ochre)';
+
+        if (Array.isArray(d.aps)) {
+          updateRealRadarTargets(d.aps);
+          renderWifiScanChips(d.aps);
+        }
+      } catch {}
+    }
+
+    function renderWifiScanChips(aps) {
+      const box = document.getElementById('wifi-scan-chips');
+      if (!aps || aps.length === 0) return;
+      box.innerHTML = '';
+      aps.slice(0, 8).forEach(ap => {
+        const btn = document.createElement('button');
+        btn.className = 'pill-btn px-2 py-0.5 text-[9px] font-mono-num';
+        btn.textContent = `${ap.ssid || '(Hidden)'} (${ap.rssi})`;
+        btn.onclick = () => {
+          document.getElementById('wifi-ssid-input').value = ap.ssid || '';
+          openKeyboardFor(document.getElementById('wifi-pass-input'), 'wifi');
+        };
+        box.appendChild(btn);
+      });
+    }
+
+    async function triggerRealWifiScan() {
+      playClickSound(740);
+      document.getElementById('radar-source-badge').textContent = 'SCANNING...';
+      document.getElementById('hw-status-log').textContent = 'Triggering real Wi-Fi scan on T5...';
+      const r = await sendT5Cmd({ cmd: 'wifi_scan' });
+      if (!r.sent) {
+        document.getElementById('radar-source-badge').textContent = 'T5 OFFLINE';
+        document.getElementById('hw-status-log').textContent = 'T5 board not connected over WebSocket';
+      }
+    }
+
+    async function connectT5Wifi() {
+      const ssid = document.getElementById('wifi-ssid-input').value.trim();
+      const pass = document.getElementById('wifi-pass-input').value;
+      closeKeyboard();
+      if (!ssid) return;
+      document.getElementById('hw-status-log').textContent = `Sending Wi-Fi "${ssid}" to T5 flash...`;
+      await sendT5Cmd({ cmd: 'wifi_connect', ssid, pass });
+      notifyDynamicIsland('Wi-Fi Sent', `Connecting T5 to ${ssid}`, 'WI-FI');
+    }
+
+    async function setT5BridgeTarget() {
+      const url = document.getElementById('bridge-target-input').value.trim();
+      closeKeyboard();
+      if (!url) return;
+      document.getElementById('hw-status-log').textContent = `Switching T5 bridge -> ${url}`;
+      await sendT5Cmd({ cmd: 'bridge_set', url });
+      notifyDynamicIsland('Bridge Saved', url, 'WS');
+    }
+
+    /* ---------------- Persistent Saved URL Shortcuts ---------------- */
+    async function loadShortcuts() {
+      try {
+        const res = await fetch('/api/shortcuts');
+        if (res.ok) {
+          const d = await res.json();
+          OS.shortcuts = Array.isArray(d.shortcuts) ? d.shortcuts : [];
+          localStorage.setItem('tuya_os_shortcuts', JSON.stringify(OS.shortcuts));
+        } else {
+          OS.shortcuts = JSON.parse(localStorage.getItem('tuya_os_shortcuts') || '[]');
+        }
+      } catch {
+        OS.shortcuts = JSON.parse(localStorage.getItem('tuya_os_shortcuts') || '[]');
+      }
+      renderShortcuts();
+    }
+
+    async function saveCurrentShortcut(source) {
+      let url = source === 'vps'
+        ? document.getElementById('vps-url-input').value.trim()
+        : document.getElementById('web-url-input').value.trim();
+      let name = source === 'vps'
+        ? document.getElementById('vps-name-input').value.trim()
+        : document.getElementById('web-name-input').value.trim();
+
+      if (!url) {
+        notifyDynamicIsland('Enter URL', 'Type a URL before pinning', 'URL');
+        return;
+      }
+      if (!/^https?:\/\//i.test(url)) url = 'https://' + url;
+      if (!name) {
+        try { name = new URL(url).hostname; } catch { name = url.slice(0, 18); }
+      }
+      const width = source === 'vps' ? 640 : 320;
+      const height = source === 'vps' ? 960 : 480;
+
+      closeKeyboard();
+      try {
+        const res = await fetch('/api/shortcuts', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ name, url, width, height })
+        });
+        if (res.ok) {
+          const d = await res.json();
+          OS.shortcuts = d.shortcuts || [];
+          localStorage.setItem('tuya_os_shortcuts', JSON.stringify(OS.shortcuts));
+          renderShortcuts();
+          notifyDynamicIsland('Shortcut Saved', name, 'PINNED');
+        }
+      } catch {}
+    }
+
+    async function deleteShortcut(id, evt) {
+      evt.stopPropagation();
+      try {
+        const res = await fetch(`/api/shortcuts/${encodeURIComponent(id)}`, { method: 'DELETE' });
+        if (res.ok) {
+          const d = await res.json();
+          OS.shortcuts = d.shortcuts || [];
+          localStorage.setItem('tuya_os_shortcuts', JSON.stringify(OS.shortcuts));
+          renderShortcuts();
+        }
+      } catch {}
+    }
+
+    function renderShortcuts() {
+      const vpsBox = document.getElementById('vps-shortcuts-list');
+      const webBox = document.getElementById('web-shortcuts-list');
+      const homeBox = document.getElementById('home-shortcuts-list');
+      document.getElementById('shortcut-count-vps').textContent = String(OS.shortcuts.length);
+
+      const emptyMsg = '<div class="text-[10px]" style="color:var(--text-muted);">No saved shortcuts yet.</div>';
+      if (OS.shortcuts.length === 0) {
+        vpsBox.innerHTML = emptyMsg;
+        webBox.innerHTML = emptyMsg;
+        homeBox.innerHTML = emptyMsg;
+        return;
+      }
+
+      const buildItem = (s, compact) => {
+        const row = document.createElement('div');
+        row.className = 'flex items-center justify-between gap-1.5 px-2.5 py-1.5 rounded-xl border cursor-pointer';
+        row.style.cssText = 'background: var(--bg-solid); border-color: var(--border-hairline);';
+        row.onclick = () => launchShortcut(s);
+
+        const left = document.createElement('div');
+        left.className = 'min-w-0 flex-1';
+        left.innerHTML = `<div class="text-[10px] font-semibold truncate">${escapeHtml(s.name)}</div>` +
+          (compact ? '' : `<div class="font-mono-num text-[8px] truncate" style="color:var(--text-secondary);">${escapeHtml(s.url)}</div>`);
+
+        const right = document.createElement('div');
+        right.className = 'flex items-center gap-1 shrink-0';
+        right.innerHTML = `<span class="font-mono-num text-[8px] px-1.5 py-0.5 rounded-md" style="background:var(--accent-soft);color:var(--accent);">${s.width}×${s.height}</span>`;
+
+        if (!compact) {
+          const del = document.createElement('button');
+          del.textContent = '×';
+          del.className = 'px-1.5 text-[12px] font-bold cursor-pointer';
+          del.style.color = 'var(--text-muted)';
+          del.onclick = (e) => deleteShortcut(s.id, e);
+          right.appendChild(del);
+        }
+
+        row.appendChild(left);
+        row.appendChild(right);
+        return row;
+      };
+
+      vpsBox.innerHTML = '';
+      webBox.innerHTML = '';
+      homeBox.innerHTML = '';
+      OS.shortcuts.forEach((s, idx) => {
+        vpsBox.appendChild(buildItem(s, false));
+        webBox.appendChild(buildItem(s, false));
+        if (idx < 3) homeBox.appendChild(buildItem(s, true));
+      });
+    }
+
+    async function launchShortcut(s) {
+      playClickSound(720);
+      await launchVpsUrl(s.width || 320, s.height || 480, s.url);
+    }
+
+    /* ---------------- VPS / Web Loader ---------------- */
+    async function launchVpsUrl(width = 320, height = 480, overrideUrl = null) {
+      let url = overrideUrl || document.getElementById('vps-url-input').value.trim();
+      const statusLog = document.getElementById('vps-status-log');
+      if (!url) {
+        notifyDynamicIsland('Enter VPS URL', 'Paste a URL or tap a shortcut', 'URL');
+        return;
+      }
+      if (!/^https?:\/\//i.test(url)) url = 'https://' + url;
+      if (!overrideUrl) document.getElementById('vps-url-input').value = url;
+      closeKeyboard();
+
+      document.getElementById('vps-scale-badge').textContent = `${width}×${height}`;
+      statusLog.textContent = `Loading ${url}...`;
+
+      const res = await fetch('/api/load-url', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ url, width, height })
+      });
+      const data = await res.json();
+      if (res.ok && data.ok) {
+        statusLog.textContent = `Live: ${data.activeUrl}`;
+        notifyDynamicIsland('Stream Live', `${width}×${height} active`, 'LIVE');
+      } else {
+        statusLog.textContent = `Error: ${data.error || 'Failed to load URL'}`;
+      }
+    }
+
+    async function loadCustomUrl() {
+      let url = document.getElementById('web-url-input').value.trim();
+      if (!url) {
+        notifyDynamicIsland('Enter URL', 'Paste a live URL first', 'URL');
+        return;
+      }
+      await launchVpsUrl(320, 480, url);
+    }
+
+    async function loadDemoHtmlApplet(type) {
+      playClickSound(680);
+      closeKeyboard();
+      const html = type === 'matrix'
+        ? `<!DOCTYPE html><html><body style="margin:0;width:320px;height:480px;background:#070709;color:#818cf8;font-family:monospace;padding:16px;font-size:11px;box-sizing:border-box;"><div style="color:#22c55e;font-weight:bold;margin-bottom:8px;">// LIVE HTML5 MODULE</div><div>RUNTIME: Chromium CDP -> T5</div><div id="tick" style="margin-top:12px;color:#f4f4f6;">UPTIME: 0s</div><script>let s=0;setInterval(()=>{s++;document.getElementById('tick').textContent='UPTIME: '+s+'s';},1000);<\/script></body></html>`
+        : `<!DOCTYPE html><html><body style="margin:0;width:320px;height:480px;background:#f7f7f4;color:#111114;font-family:Georgia,serif;display:flex;flex-direction:column;align-items:center;justify-content:center;"><div id="orb" style="width:86px;height:86px;border-radius:24px;border:2px solid #2563eb;background:rgba(37,99,235,0.12);transition:transform 4s cubic-bezier(0.32,0.72,0,1);"></div><div id="lbl" style="margin-top:18px;font-size:22px;">Inhale Slowly</div><script>const orb=document.getElementById('orb'),lbl=document.getElementById('lbl');let grow=true;setInterval(()=>{orb.style.transform=grow?'scale(1.42) rotate(45deg)':'scale(0.88) rotate(0deg)';lbl.textContent=grow?'Inhale (4s)':'Exhale (4s)';grow=!grow;},4000);<\/script></body></html>`;
+
+      await fetch('/preview', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ html })
+      });
+    }
+
+    /* ---------------- Hero Dither Canvas ---------------- */
+    function initHeroDitherCanvas() {
+      const canvas = document.getElementById('hero-dither-canvas');
+      resizeCanvasById('hero-dither-canvas');
+      let pointer = { x: -999, y: -999, active: false };
+      const updatePointer = (cx, cy) => {
+        const r = canvas.getBoundingClientRect();
+        pointer = { x: cx - r.left, y: cy - r.top, active: true };
+      };
+      canvas.addEventListener('mousemove', (e) => updatePointer(e.clientX, e.clientY));
+      canvas.addEventListener('mouseleave', () => { pointer.active = false; });
+      canvas.addEventListener('touchmove', (e) => updatePointer(e.touches[0].clientX, e.touches[0].clientY), { passive: true });
+      canvas.addEventListener('touchend', () => { pointer.active = false; });
+
+      let t = 0;
+      function drawHeroMatrix() {
+        if (OS.activeApp === 'home' && OS.homePage === 0) {
+          const dpr = window.devicePixelRatio || 1;
+          const ctx = canvas.getContext('2d');
+          const w = canvas.width / dpr;
+          const h = canvas.height / dpr;
+          ctx.save();
+          ctx.scale(dpr, dpr);
+          ctx.clearRect(0, 0, w, h);
+          const styles = getComputedStyle(screenEl);
+          const ink = styles.getPropertyValue('--dither-ink').trim();
+          const alt = styles.getPropertyValue('--dither-alt').trim();
+          const step = 7;
+          t += 0.035;
+          for (let gy = 0; gy < Math.ceil(h / step); gy++) {
+            for (let gx = 0; gx < Math.ceil(w / step); gx++) {
+              const px = gx * step, py = gy * step;
+              let lum = 0.45 + 0.35 * Math.sin(gx * 0.14 + t) * Math.cos(gy * 0.18 - t * 0.7);
+              if (pointer.active) {
+                const dist = Math.hypot(px - pointer.x, py - pointer.y);
+                if (dist < 65) lum += (1 - dist / 65) * 0.55 * Math.cos(dist * 0.22 - t * 3);
+              }
+              const bayer = BAYER_4X4[gy & 3][gx & 3];
+              if (lum > bayer + 0.15) {
+                const tileSize = Math.min(step - 1.5, Math.max(2, (lum - bayer) * 6.5));
+                ctx.fillStyle = (gx + gy) % 3 === 0 ? alt : ink;
+                ctx.globalAlpha = OS.theme === 'light' ? 0.26 : 0.34;
+                ctx.fillRect(px + (step - tileSize) / 2, py + (step - tileSize) / 2, tileSize, tileSize);
+              }
+            }
+          }
+          ctx.restore();
+        }
+        requestAnimationFrame(drawHeroMatrix);
+      }
+      requestAnimationFrame(drawHeroMatrix);
+    }
+
+    /* ---------------- Chrono Clock & Pomodoro ---------------- */
+    function updateAllClocks() {
+      const now = new Date();
+      const hh = String(now.getHours()).padStart(2, '0');
+      const mm = String(now.getMinutes()).padStart(2, '0');
+      const ss = String(now.getSeconds()).padStart(2, '0');
+      const days = ['SUN', 'MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT'];
+      const months = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'];
+
+      document.getElementById('sb-time').textContent = `${hh}:${mm}`;
+      document.getElementById('home-clock').textContent = `${hh}:${mm}`;
+      document.getElementById('home-date').textContent = `${days[now.getDay()]} • ${String(now.getDate()).padStart(2, '0')} ${months[now.getMonth()]}`;
+      document.getElementById('home-sec-pill').textContent = `${ss}s`;
+      document.getElementById('chrono-main-time').textContent = `${hh}:${mm}`;
+      document.getElementById('chrono-day').textContent = `${days[now.getDay()]} • ${months[now.getMonth()]} ${String(now.getDate()).padStart(2, '0')}`;
+      document.getElementById('chrono-sec-badge').textContent = `SEC ${ss}`;
+    }
+
+    function switchClockMode(mode) {
+      playClickSound(580);
+      const isEd = mode === 'ambient';
+      document.getElementById('clock-panel-ambient').classList.toggle('hidden', !isEd);
+      document.getElementById('clock-panel-ambient').classList.toggle('flex', isEd);
+      document.getElementById('clock-panel-pomo').classList.toggle('hidden', isEd);
+      document.getElementById('clock-panel-pomo').classList.toggle('flex', !isEd);
+      const tabA = document.getElementById('clock-tab-ambient');
+      const tabP = document.getElementById('clock-tab-pomo');
+      tabA.style.background = isEd ? 'var(--accent)' : 'transparent';
+      tabA.style.color = isEd ? 'var(--accent-fg)' : 'var(--text-secondary)';
+      tabP.style.background = !isEd ? 'var(--accent)' : 'transparent';
+      tabP.style.color = !isEd ? 'var(--accent-fg)' : 'var(--text-secondary)';
+    }
+
+    let pomoSeconds = 25 * 60, pomoInterval = null;
+    function togglePomodoro() {
+      playClickSound(640);
+      const btn = document.getElementById('pomo-toggle-btn');
+      if (pomoInterval) {
+        clearInterval(pomoInterval);
+        pomoInterval = null;
+        btn.textContent = 'Resume';
+      } else {
+        btn.textContent = 'Pause';
+        notifyDynamicIsland('Focus Timer', '25m Deep Work running', 'ACTIVE');
+        pomoInterval = setInterval(() => {
+          if (pomoSeconds > 0) {
+            pomoSeconds--;
+            document.getElementById('pomo-display').textContent =
+              `${String(Math.floor(pomoSeconds / 60)).padStart(2, '0')}:${String(pomoSeconds % 60).padStart(2, '0')}`;
+          } else {
+            clearInterval(pomoInterval);
+            pomoInterval = null;
+            btn.textContent = 'Start Focus';
+            playClickSound(880, 0.25, 0.08);
+            notifyDynamicIsland('Focus Done!', 'Session complete', 'DONE');
+          }
+        }, 1000);
+      }
+    }
+
+    function resetPomodoro() {
+      playClickSound(460);
+      clearInterval(pomoInterval);
+      pomoInterval = null;
+      pomoSeconds = 25 * 60;
+      document.getElementById('pomo-display').textContent = '25:00';
+      document.getElementById('pomo-toggle-btn').textContent = 'Start Focus';
+    }
+
+    /* ---------------- Real T5 Wi-Fi RF Radar ---------------- */
+    const radarState = {
+      angle: 0,
+      rangeIdx: 1,
+      ranges: [10, 25, 60],
+      selectedIdx: 0,
+      targets: []
+    };
+
+    function updateRealRadarTargets(aps) {
+      radarState.targets = aps.map((ap, i) => ({
+        name: ap.ssid || '(Hidden SSID)',
+        rssi: Number(ap.rssi || -75),
+        ch: ap.channel || '-',
+        dist: Number(Math.pow(10, (-40 - Number(ap.rssi || -75)) / 24).toFixed(1)),
+        angle: (i * 2.39996) % (Math.PI * 2),
+        mac: ap.bssid || '--:--:--'
+      }));
+      document.getElementById('radar-count-badge').textContent = `${radarState.targets.length} LIVE APs`;
+      document.getElementById('radar-source-badge').textContent = radarState.targets.length ? 'T5 SCAN OK' : 'NO SCAN YET';
+      if (radarState.targets.length > 0) updateRadarInspector();
+    }
+
+    function cycleRadarRange() {
+      playClickSound(600);
+      radarState.rangeIdx = (radarState.rangeIdx + 1) % radarState.ranges.length;
+      document.getElementById('radar-range-btn').textContent = `${radarState.ranges[radarState.rangeIdx]}m`;
+    }
+
+    function updateRadarInspector() {
+      const t = radarState.targets[radarState.selectedIdx] || radarState.targets[0];
+      if (!t) return;
+      document.getElementById('radar-target-name').textContent = t.name;
+      document.getElementById('radar-target-meta').textContent = `RSSI ${t.rssi} dBm • ~${t.dist}m`;
+      document.getElementById('radar-target-ch').textContent = `CH ${t.ch}`;
+      document.getElementById('radar-target-mac').textContent = t.mac;
+    }
+
+    function initRadar() {
+      const canvas = document.getElementById('radar-canvas');
+      resizeCanvasById('radar-canvas');
+
+      canvas.addEventListener('click', (e) => {
+        if (radarState.targets.length === 0) return;
+        const rect = canvas.getBoundingClientRect();
+        const clickX = e.clientX - rect.left, clickY = e.clientY - rect.top;
+        const cx = rect.width / 2, cy = rect.height / 2, maxR = Math.min(cx, cy) - 18;
+        const currentRange = radarState.ranges[radarState.rangeIdx];
+
+        let closest = -1, minDist = 28;
+        radarState.targets.forEach((t, idx) => {
+          const normR = Math.min(0.92, t.dist / currentRange) * maxR;
+          const bx = cx + Math.cos(t.angle) * normR;
+          const by = cy + Math.sin(t.angle) * normR;
+          const d = Math.hypot(clickX - bx, clickY - by);
+          if (d < minDist) { minDist = d; closest = idx; }
+        });
+        if (closest !== -1) {
+          playClickSound(740);
+          radarState.selectedIdx = closest;
+          updateRadarInspector();
+        }
+      });
+
+      function drawRadar() {
+        if (OS.activeApp === 'radar') {
+          const dpr = window.devicePixelRatio || 1;
+          const ctx = canvas.getContext('2d');
+          const w = canvas.width / dpr, h = canvas.height / dpr;
+          ctx.save();
+          ctx.scale(dpr, dpr);
+          ctx.clearRect(0, 0, w, h);
+
+          const cx = w / 2, cy = h / 2, maxR = Math.min(cx, cy) - 18;
+          const styles = getComputedStyle(screenEl);
+          const accent = styles.getPropertyValue('--accent').trim();
+          const borderCol = styles.getPropertyValue('--border-hairline').trim();
+
+          ctx.strokeStyle = borderCol;
+          ctx.lineWidth = 1;
+          [0.35, 0.7, 1].forEach(frac => {
+            ctx.beginPath(); ctx.arc(cx, cy, maxR * frac, 0, Math.PI * 2); ctx.stroke();
+          });
+
+          radarState.angle = (radarState.angle + 0.028) % (Math.PI * 2);
+          ctx.save();
+          ctx.translate(cx, cy);
+          ctx.rotate(radarState.angle);
+          ctx.fillStyle = accent;
+          ctx.globalAlpha = 0.12;
+          ctx.beginPath(); ctx.moveTo(0, 0); ctx.arc(0, 0, maxR, -0.38, 0); ctx.closePath(); ctx.fill();
+          ctx.globalAlpha = 0.85;
+          ctx.strokeStyle = accent;
+          ctx.lineWidth = 1.5;
+          ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(maxR, 0); ctx.stroke();
+          ctx.restore();
+
+          const currentRange = radarState.ranges[radarState.rangeIdx];
+          radarState.targets.forEach((t, idx) => {
+            const normR = Math.min(0.92, t.dist / currentRange) * maxR;
+            const bx = cx + Math.cos(t.angle) * normR;
+            const by = cy + Math.sin(t.angle) * normR;
+            const isSel = idx === radarState.selectedIdx;
+
+            ctx.strokeStyle = accent;
+            ctx.globalAlpha = isSel ? 0.65 : 0.25;
+            ctx.lineWidth = isSel ? 1.4 : 0.9;
+            ctx.beginPath();
+            ctx.moveTo(cx, cy);
+            ctx.lineTo(bx, by);
+            ctx.stroke();
+
+            ctx.globalAlpha = 1;
+            ctx.fillStyle = accent;
+            ctx.beginPath(); ctx.arc(bx, by, isSel ? 5 : 3.5, 0, Math.PI * 2); ctx.fill();
+          });
+          ctx.restore();
+        }
+        requestAnimationFrame(drawRadar);
+      }
+      requestAnimationFrame(drawRadar);
+    }
+
+    /* ---------------- Rabbit AI (Groq + Native Tuya AI, Zero Fake Fallbacks) ---------------- */
+    const rabbitState = { mood: 'idle', renderDither: true, mouthOpen: 0, blinkTimer: 0, isBlinking: false, phase: 0, pokeBounce: 0 };
+
+    function cycleAiEngine() {
+      playClickSound(640);
+      OS.aiEngine = OS.aiEngine === 'groq' ? 'tuya' : 'groq';
+      document.getElementById('rabbit-engine-btn').textContent = OS.aiEngine === 'groq' ? 'GROQ' : 'TUYA AI';
+      document.getElementById('rabbit-sub-badge').textContent = OS.aiEngine === 'groq'
+        ? 'GROQ API • TYPE PROMPT'
+        : 'NATIVE TUYA AI • T5 MIC/SPK';
+    }
+
+    function toggleRabbitRenderMode() {
+      playClickSound(620);
+      rabbitState.renderDither = !rabbitState.renderDither;
+      document.getElementById('rabbit-style-btn').textContent = rabbitState.renderDither ? 'DITHER' : 'VECTOR';
+    }
+
+    function pokeRabbit() {
+      playClickSound(760, 0.03);
+      rabbitState.pokeBounce = 1.0;
+    }
+
+    function setRabbitMood(mood) {
+      rabbitState.mood = mood;
+      document.getElementById('rabbit-mood-pill').textContent = mood.toUpperCase();
+      document.getElementById('di-eq').classList.toggle('eq-active', mood === 'speaking' || mood === 'listening');
+    }
+
+    async function triggerNativeTuyaWake() {
+      playClickSound(760);
+      setRabbitMood('listening');
+      const r = await sendT5Cmd({ cmd: 'ai_wake' });
+      document.getElementById('rabbit-transcript').textContent = r.sent
+        ? 'Tuya AI woken on T5 board — speak directly into the T5 dual mics!'
+        : 'Error: T5 board is not connected over WebSocket.';
+      setTimeout(() => setRabbitMood('idle'), 2000);
+    }
+
+    async function sendRabbitPrompt() {
+      const inputEl = document.getElementById('rabbit-text-input');
+      const prompt = inputEl.value.trim();
+      if (!prompt) return;
+      inputEl.value = '';
+      closeKeyboard();
+      setRabbitMood('thinking');
+      const transcriptEl = document.getElementById('rabbit-transcript');
+      transcriptEl.textContent = OS.aiEngine === 'tuya' ? 'Sending to Tuya AI Agent...' : 'Querying Groq...';
+
+      if (OS.aiEngine === 'tuya') {
+        const r = await sendT5Cmd({ cmd: 'ai_text', text: prompt });
+        if (r.sent) {
+          transcriptEl.textContent = `Sent to T5 Native Tuya AI ("${prompt}"). Answer plays on T5 speaker.`;
+          setRabbitMood('speaking');
+          setTimeout(() => setRabbitMood('idle'), 2200);
+        } else {
+          transcriptEl.textContent = 'Error: T5 board is not connected.';
+          setRabbitMood('idle');
+        }
+        return;
+      }
+
+      const model = document.getElementById('rabbit-model-select').value;
+      try {
+        const res = await fetch('/api/groq/chat', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ prompt, model })
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          transcriptEl.textContent = `Error: ${data.error || 'Groq request failed'}`;
+          setRabbitMood('idle');
+          return;
+        }
+        transcriptEl.textContent = data.text || '(Empty response)';
+        speakRabbitReply(data.text || '');
+      } catch (err) {
+        transcriptEl.textContent = `Network error: ${err.message}`;
+        setRabbitMood('idle');
+      }
+    }
+
+    function speakRabbitReply(text) {
+      setRabbitMood('speaking');
+      if ('speechSynthesis' in window && text) {
+        window.speechSynthesis.cancel();
+        const utter = new SpeechSynthesisUtterance(text);
+        utter.rate = 1.06;
+        utter.onend = () => setRabbitMood('idle');
+        utter.onerror = () => setRabbitMood('idle');
+        window.speechSynthesis.speak(utter);
+      } else {
+        setTimeout(() => setRabbitMood('idle'), Math.min(3500, Math.max(1000, text.length * 55)));
+      }
+    }
+
+    function initRabbit() {
+      const canvas = document.getElementById('rabbit-canvas');
+      resizeCanvasById('rabbit-canvas');
+      const offCanvas = document.createElement('canvas');
+      offCanvas.width = 140; offCanvas.height = 100;
+      const offCtx = offCanvas.getContext('2d');
+
+      function drawRabbitShape(ctx, cx, cy, bobY, earTilt, mouthOpen, isBlinking, accent, ink, fill) {
+        ctx.save();
+        ctx.translate(cx, cy + bobY);
+        ctx.strokeStyle = ink; ctx.lineWidth = 2.6; ctx.lineCap = 'round';
+        [-1, 1].forEach(dir => {
+          ctx.save(); ctx.translate(dir * 20, -24); ctx.rotate(dir * (0.14 - earTilt));
+          ctx.fillStyle = fill; ctx.beginPath(); ctx.roundRect(-10, -44, 20, 48, 10); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = accent; ctx.beginPath(); ctx.roundRect(-4.5, -36, 9, 34, 4.5); ctx.fill(); ctx.restore();
+        });
+        ctx.fillStyle = fill; ctx.beginPath(); ctx.roundRect(-42, -26, 84, 62, 28); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = ink;
+        if (isBlinking) { ctx.beginPath(); ctx.moveTo(-21, -2); ctx.lineTo(-10, -2); ctx.moveTo(10, -2); ctx.lineTo(21, -2); ctx.stroke(); }
+        else { ctx.beginPath(); ctx.arc(-16, -2, 4.2, 0, Math.PI * 2); ctx.arc(16, -2, 4.2, 0, Math.PI * 2); ctx.fill(); }
+        ctx.fillStyle = accent; ctx.beginPath(); ctx.moveTo(-4, 7); ctx.lineTo(4, 7); ctx.lineTo(0, 11.5); ctx.closePath(); ctx.fill();
+        if (mouthOpen > 1.2) { ctx.fillStyle = accent; ctx.beginPath(); ctx.ellipse(0, 18, 6.5, mouthOpen * 0.6, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke(); }
+        else { ctx.beginPath(); ctx.moveTo(-7, 16); ctx.quadraticCurveTo(0, 20, 7, 16); ctx.stroke(); }
+        ctx.restore();
+      }
+
+      function renderRabbit() {
+        if (OS.activeApp === 'rabbit') {
+          const dpr = window.devicePixelRatio || 1;
+          const ctx = canvas.getContext('2d');
+          const w = canvas.width / dpr, h = canvas.height / dpr;
+          ctx.save(); ctx.scale(dpr, dpr); ctx.clearRect(0, 0, w, h);
+          const styles = getComputedStyle(screenEl);
+          const ink = styles.getPropertyValue('--text-primary').trim();
+          const accent = styles.getPropertyValue('--accent').trim();
+          const alt = styles.getPropertyValue('--accent-secondary').trim();
+          const elev = styles.getPropertyValue('--bg-elevated').trim();
+
+          rabbitState.phase += rabbitState.mood === 'thinking' ? 0.14 : 0.045;
+          rabbitState.pokeBounce *= 0.88;
+          const bobY = Math.sin(rabbitState.phase) * 2.5 - rabbitState.pokeBounce * 8;
+          const earTilt = Math.sin(rabbitState.phase * 0.9) * (rabbitState.mood === 'speaking' ? 0.14 : 0.05) + rabbitState.pokeBounce * 0.25;
+
+          rabbitState.blinkTimer++;
+          if (rabbitState.blinkTimer > 155) {
+            rabbitState.isBlinking = true;
+            if (rabbitState.blinkTimer > 165) { rabbitState.isBlinking = false; rabbitState.blinkTimer = 0; }
+          }
+          rabbitState.mouthOpen = rabbitState.mood === 'speaking' ? Math.abs(Math.sin(Date.now() * 0.019)) * 9 + 2 : rabbitState.mouthOpen * 0.78;
+
+          if (rabbitState.renderDither) {
+            offCtx.clearRect(0, 0, 140, 100);
+            drawRabbitShape(offCtx, 70, 56, bobY * 0.6, earTilt, rabbitState.mouthOpen * 0.7, rabbitState.isBlinking, '#000000', '#000000', '#777777');
+            const imgData = offCtx.getImageData(0, 0, 140, 100).data;
+            const cellW = w / 70, cellH = h / 50;
+            for (let gy = 0; gy < 50; gy++) {
+              for (let gx = 0; gx < 70; gx++) {
+                const idx = ((gy * 2) * 140 + (gx * 2)) * 4;
+                const alpha = imgData[idx + 3] / 255;
+                if (alpha > 0.1) {
+                  const density = alpha * (1 - (imgData[idx] / 255) * 0.65);
+                  const bayer = BAYER_4X4[gy & 3][gx & 3];
+                  if (density > bayer * 0.75) {
+                    const sz = Math.min(cellW - 0.8, Math.max(2, density * cellW * 0.95));
+                    ctx.fillStyle = density > 0.78 ? ink : ((gx + gy) % 2 === 0 ? accent : alt);
+                    ctx.fillRect(gx * cellW + (cellW - sz) / 2, gy * cellH + (cellH - sz) / 2, sz, sz);
+                  }
+                }
+              }
+            }
+          } else {
+            drawRabbitShape(ctx, w / 2, h / 2 + 22, bobY, earTilt, rabbitState.mouthOpen, rabbitState.isBlinking, accent, ink, elev);
+          }
+          ctx.restore();
+        }
+        requestAnimationFrame(renderRabbit);
+      }
+      requestAnimationFrame(renderRabbit);
+    }
+
+    /* ---------------- Bayer Dither Studio ---------------- */
+    const studioState = { art: 'globe', rot: 0, pointer: { x: -999, y: -999, active: false } };
+    const ART_CAPTIONS = {
+      globe: { badge: '01 • TILE GLOBE', title: 'Mapping Global Liquidity' },
+      wave:  { badge: '02 • FLUID MESH', title: 'See Moves Before Headlines' },
+      bust:  { badge: '03 • OCHRE BAYER', title: 'Classical Quantized Form' },
+      shark: { badge: '04 • 1-BIT MONO', title: 'Deterministic Apex Signal' }
+    };
+    function setStudioArtwork(artId) {
+      playClickSound(640);
+      studioState.art = artId;
+      document.getElementById('studio-art-label').textContent = ART_CAPTIONS[artId].badge;
+      document.getElementById('studio-editorial-caption').textContent = ART_CAPTIONS[artId].title;
+      ['globe', 'wave', 'bust', 'shark'].forEach(id => document.getElementById(`art-btn-${id}`).classList.toggle('pill-btn-accent', id === artId));
+    }
+    function initStudioCanvas() {
+      const canvas = document.getElementById('studio-canvas');
+      resizeCanvasById('studio-canvas');
+      const setPtr = (cx, cy) => { const r = canvas.getBoundingClientRect(); studioState.pointer = { x: cx - r.left, y: cy - r.top, active: true }; };
+      canvas.addEventListener('mousemove', (e) => setPtr(e.clientX, e.clientY));
+      canvas.addEventListener('mouseleave', () => { studioState.pointer.active = false; });
+      canvas.addEventListener('touchmove', (e) => setPtr(e.touches[0].clientX, e.touches[0].clientY), { passive: true });
+      canvas.addEventListener('touchend', () => { studioState.pointer.active = false; });
+
+      function drawStudio() {
+        if (OS.activeApp === 'studio') {
+          const dpr = window.devicePixelRatio || 1;
+          const ctx = canvas.getContext('2d');
+          const w = canvas.width / dpr, h = canvas.height / dpr;
+          ctx.save(); ctx.scale(dpr, dpr); ctx.clearRect(0, 0, w, h);
+          const styles = getComputedStyle(screenEl);
+          const ink = styles.getPropertyValue('--text-primary').trim();
+          const accent = styles.getPropertyValue('--accent').trim();
+          const alt = styles.getPropertyValue('--accent-secondary').trim();
+          const ochre = styles.getPropertyValue('--accent-ochre').trim();
+          studioState.rot += 0.024;
+          const step = 6, cols = Math.floor(w / step), rows = Math.floor(h / step), cx = cols / 2, cy = rows / 2 - 2;
+          for (let gy = 0; gy < rows; gy++) {
+            for (let gx = 0; gx < cols; gx++) {
+              const px = gx * step, py = gy * step;
+              let lum = 0, color = accent;
+              const dx = (gx - cx) / (cols * 0.36), dy = (gy - cy) / (rows * 0.36);
+              if (studioState.art === 'globe') {
+                const r2 = dx * dx + dy * dy;
+                if (r2 < 1.0) {
+                  const z = Math.sqrt(1.0 - r2), lon = Math.atan2(dx, z) + studioState.rot, lat = Math.asin(dy);
+                  const continent = Math.sin(lon * 2.4) * Math.cos(lat * 2.8) + 0.45 * Math.cos(lon * 5 - lat * 3);
+                  lum = continent > -0.05 ? 0.55 + z * 0.45 : 0.16 * z;
+                  color = continent > 0.35 ? accent : alt;
+                }
+              } else if (studioState.art === 'wave') {
+                lum = 0.48 + Math.sin(dx * 3.2 + studioState.rot * 1.4) * Math.cos(dy * 2.8 - studioState.rot) * 0.44;
+                color = (gx + gy) % 2 === 0 ? alt : accent;
+              } else if (studioState.art === 'bust') {
+                const head = (dx * dx) / 0.24 + ((dy + 0.16) * (dy + 0.16)) / 0.34;
+                const shoulders = (dx * dx) / 0.68 + ((dy - 0.52) * (dy - 0.52)) / 0.24;
+                if (head < 1.0 || (shoulders < 1.0 && dy > 0.22)) {
+                  lum = 0.55 + 0.4 * Math.sin(dx * 4 + studioState.rot * 0.5) * Math.cos(dy * 3);
+                  color = ochre;
+                }
+              } else if (studioState.art === 'shark') {
+                const body = (dx * dx) / 0.78 + ((dy - dx * 0.18) * (dy - dx * 0.18)) / 0.11;
+                const dorsal = Math.abs(dx + 0.05) < 0.16 && dy < -0.12 && dy > -0.46 + Math.abs(dx + 0.05) * 1.6;
+                const tail = dx > 0.58 && Math.abs(dy + 0.08) < (dx - 0.55) * 1.45;
+                if (body < 1.0 || dorsal || tail) { lum = dy < -0.02 ? 0.88 : 0.34; color = ink; }
+              }
+              if (studioState.pointer.active) {
+                const pDist = Math.hypot(px - studioState.pointer.x, py - studioState.pointer.y);
+                if (pDist < 54) lum += (1 - pDist / 54) * 0.55 * Math.sin(pDist * 0.3 - studioState.rot * 4);
+              }
+              const bayer = BAYER_4X4[gy & 3][gx & 3];
+              if (lum > bayer + 0.08) {
+                const tile = Math.min(step - 1.1, Math.max(2, (lum - bayer) * 5.8));
+                ctx.fillStyle = color;
+                ctx.fillRect(px + (step - tile) / 2, py + (step - tile) / 2, tile, tile);
+              }
+            }
+          }
+          ctx.restore();
+        }
+        requestAnimationFrame(drawStudio);
+      }
+      requestAnimationFrame(drawStudio);
+    }
+
+    /* ---------------- Built-in Touch QWERTY Keyboard ---------------- */
+    const KB_ALPHA = [
+      ['q', 'w', 'e', 'r', 't', 'y', 'u', 'i', 'o', 'p'],
+      ['a', 's', 'd', 'f', 'g', 'h', 'j', 'k', 'l'],
+      ['SHIFT', 'z', 'x', 'c', 'v', 'b', 'n', 'm', 'DEL'],
+      ['123', '/', 'SPACE', '.', 'GO']
+    ];
+    const KB_SYM = [
+      ['1', '2', '3', '4', '5', '6', '7', '8', '9', '0'],
+      ['-', '_', ':', ';', '(', ')', '$', '&', '@', '"'],
+      ['#+=', '.', ',', '?', '!', "'", '/', '~', 'DEL'],
+      ['ABC', 'ws://', 'SPACE', '.com', 'GO']
+    ];
+
+    function renderKeyboard() {
+      const container = document.getElementById('kb-rows');
+      container.innerHTML = '';
+      const layout = OS.kbSymbols ? KB_SYM : KB_ALPHA;
+      layout.forEach(row => {
+        const rowDiv = document.createElement('div');
+        rowDiv.className = 'flex gap-1 justify-center';
+        row.forEach(key => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          let label = (!OS.kbSymbols && key.length === 1 && OS.kbShift) ? key.toUpperCase() : key;
+          let extraClass = 'flex-1';
+          if (key === 'SHIFT') { label = '⇧'; extraClass = 'w-9 kb-key-fn'; }
+          else if (key === 'DEL') { label = '⌫'; extraClass = 'w-9 kb-key-fn'; }
+          else if (key === '123' || key === 'ABC') { extraClass = 'w-11 kb-key-fn'; }
+          else if (key === 'SPACE') { label = 'space'; extraClass = 'flex-[3]'; }
+          else if (key === 'GO') { label = 'Go'; extraClass = 'w-12 pill-btn-accent !rounded-[7px]'; }
+          else if (key.length > 2) { extraClass = 'px-1.5 kb-key-fn'; }
+          btn.className = `kb-key ${extraClass}`;
+          btn.textContent = label;
+          btn.onmousedown = (e) => { e.preventDefault(); handleKeyPress(key); };
+          rowDiv.appendChild(btn);
+        });
+        container.appendChild(rowDiv);
+      });
+    }
+
+    function openKeyboardFor(inputEl, mode = 'text') {
+      OS.kbTargetInput = inputEl;
+      OS.kbMode = mode;
+      document.getElementById('kb-target-label').textContent = mode.toUpperCase();
+      document.getElementById('virtual-keyboard').classList.add('open');
+    }
+
+    function closeKeyboard() {
+      document.getElementById('virtual-keyboard').classList.remove('open');
+      if (OS.kbTargetInput) OS.kbTargetInput.blur();
+    }
+
+    function kbInsert(str) {
+      if (!OS.kbTargetInput) return;
+      playClickSound(580, 0.015);
+      OS.kbTargetInput.value += str;
+    }
+
+    function handleKeyPress(key) {
+      playClickSound(600, 0.015);
+      if (key === 'SHIFT') { OS.kbShift = !OS.kbShift; renderKeyboard(); return; }
+      if (key === '123' || key === 'ABC') { OS.kbSymbols = !OS.kbSymbols; renderKeyboard(); return; }
+      if (!OS.kbTargetInput) return;
+      if (key === 'DEL') OS.kbTargetInput.value = OS.kbTargetInput.value.slice(0, -1);
+      else if (key === 'SPACE') OS.kbTargetInput.value += ' ';
+      else if (key === 'GO') {
+        closeKeyboard();
+        if (OS.kbMode === 'vps') launchVpsUrl(320, 480);
+        else if (OS.kbMode === 'url') loadCustomUrl();
+        else if (OS.kbMode === 'chat') sendRabbitPrompt();
+        else if (OS.kbMode === 'bridge') setT5BridgeTarget();
+        else if (OS.kbMode === 'groq_key') saveGroqKey();
+      } else {
+        const ch = (!OS.kbSymbols && key.length === 1 && OS.kbShift) ? key.toUpperCase() : key;
+        OS.kbTargetInput.value += ch;
+        if (OS.kbShift) { OS.kbShift = false; renderKeyboard(); }
+      }
+    }
+
+    function toggleKioskMode() {
+      document.body.classList.toggle('kiosk-mode');
+      setTimeout(() => {
+        resizeCanvasById('hero-dither-canvas');
+        resizeCanvasById('radar-canvas');
+        resizeCanvasById('rabbit-canvas');
+        resizeCanvasById('studio-canvas');
+      }, 100);
+    }
+
+    function escapeHtml(s) {
+      return String(s).replace(/[&<>"']/g, (c) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+    }
+  </script>
+</body>
+</html>

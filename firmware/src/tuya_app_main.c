@@ -1,0 +1,459 @@
+/**
+ * @file tuya_app_main.c
+ * @brief Tuya OS T5-AI Hybrid Firmware (0x01 Bridge + LVGL Wi-Fi/Setup + Native Tuya AI)
+ */
+
+#include <assert.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+
+#include "cJSON.h"
+#include "tal_api.h"
+#include "tal_cli.h"
+#include "tal_workq_service.h"
+#include "tkl_output.h"
+#include "tuya_authorize.h"
+#include "tuya_config.h"
+#include "tuya_iot.h"
+#include "tuya_iot_dp.h"
+#include "netmgr.h"
+#include "board_com_api.h"
+
+#if defined(ENABLE_WIFI) && (ENABLE_WIFI == 1)
+#include "netconn_wifi.h"
+#include "tal_wifi.h"
+#endif
+#if defined(ENABLE_LIBLWIP) && (ENABLE_LIBLWIP == 1)
+#include "lwip_init.h"
+#endif
+
+#include "ai_chat_main.h"
+#include "ai_audio_player.h"
+#include "ai_manage_mode.h"
+#include "tuya_ai_agent.h"
+#include "tuya_ai_input.h"
+#include "tdl_led_manage.h"
+
+#include "tuya_os_display.h"
+#include "tuya_os_ws.h"
+
+#ifndef PROJECT_VERSION
+#define PROJECT_VERSION "1.0.0"
+#endif
+
+#define KV_KEY_WIFI_SSID "tuyaos_ssid"
+#define KV_KEY_WIFI_PASS "tuyaos_pass"
+
+tuya_iot_client_t       ai_client;
+tuya_iot_license_t      license;
+static TDL_LED_HANDLE_T sg_led_hdl = NULL;
+
+static const char *__ai_state_str(AI_MODE_STATE_E st)
+{
+    switch (st) {
+    case AI_MODE_STATE_LISTEN:
+        return "LISTENING";
+    case AI_MODE_STATE_UPLOAD:
+        return "UPLOADING";
+    case AI_MODE_STATE_THINK:
+        return "THINKING";
+    case AI_MODE_STATE_SPEAK:
+        return "SPEAKING";
+    default:
+        return "STANDBY";
+    }
+}
+
+static void __ai_chat_event_cb(AI_NOTIFY_EVENT_T *event)
+{
+    if (!event) {
+        return;
+    }
+    if (event->type == AI_USER_EVT_MODE_STATE_UPDATE) {
+        AI_MODE_STATE_E st  = (AI_MODE_STATE_E)(intptr_t)event->data;
+        const char     *str = __ai_state_str(st);
+        tuya_os_display_set_status(NULL, NULL, NULL, str);
+        tuya_os_ws_send_ai_state(str);
+    }
+}
+
+static void __wifi_scan_work(void *arg)
+{
+    (void)arg;
+#if defined(ENABLE_WIFI) && (ENABLE_WIFI == 1)
+    AP_IF_S *ap_ary = NULL;
+    uint32_t num    = 0;
+    if (tal_wifi_all_ap_scan(&ap_ary, &num) != OPRT_OK || ap_ary == NULL) {
+        tuya_os_display_set_wifi_list(NULL, NULL, 0);
+        return;
+    }
+
+    const char *ssids[12] = {0};
+    int8_t      rssis[12] = {0};
+    uint32_t    max_send  = (num > 12) ? 12 : num;
+
+    cJSON *root = cJSON_CreateObject();
+    cJSON *arr  = cJSON_CreateArray();
+
+    for (uint32_t i = 0; i < max_send; i++) {
+        ssids[i] = (const char *)ap_ary[i].ssid;
+        rssis[i] = ap_ary[i].rssi;
+
+        cJSON *item = cJSON_CreateObject();
+        char bssid_str[20];
+        snprintf(bssid_str, sizeof(bssid_str), "%02X:%02X:%02X:%02X:%02X:%02X",
+                 ap_ary[i].bssid[0], ap_ary[i].bssid[1], ap_ary[i].bssid[2],
+                 ap_ary[i].bssid[3], ap_ary[i].bssid[4], ap_ary[i].bssid[5]);
+        cJSON_AddStringToObject(item, "ssid", (const char *)ap_ary[i].ssid);
+        cJSON_AddNumberToObject(item, "rssi", ap_ary[i].rssi);
+        cJSON_AddNumberToObject(item, "channel", ap_ary[i].channel);
+        cJSON_AddStringToObject(item, "bssid", bssid_str);
+        cJSON_AddItemToArray(arr, item);
+    }
+
+    tuya_os_display_set_wifi_list(ssids, rssis, max_send);
+    tal_wifi_release_ap(ap_ary);
+
+    if (tuya_os_ws_is_connected()) {
+        cJSON_AddStringToObject(root, "type", "scan");
+        cJSON_AddItemToObject(root, "aps", arr);
+        char *s = cJSON_PrintUnformatted(root);
+        if (s) {
+            tuya_os_ws_send_text(s);
+            cJSON_free(s);
+        }
+    } else {
+        cJSON_Delete(arr);
+    }
+    cJSON_Delete(root);
+#endif
+}
+
+static void __schedule_wifi_scan(void)
+{
+    tal_workq_schedule(WORKQ_SYSTEM, __wifi_scan_work, NULL);
+}
+
+static void __connect_and_persist_wifi(const char *ssid, const char *pass)
+{
+    if (!ssid || !ssid[0]) {
+        return;
+    }
+#if defined(ENABLE_WIFI) && (ENABLE_WIFI == 1)
+    tal_kv_set(KV_KEY_WIFI_SSID, (const uint8_t *)ssid, strlen(ssid));
+    tal_kv_set(KV_KEY_WIFI_PASS, (const uint8_t *)(pass ? pass : ""), pass ? strlen(pass) : 0);
+
+    netconn_wifi_info_t info = {0};
+    snprintf(info.ssid, sizeof(info.ssid), "%s", ssid);
+    if (pass) {
+        snprintf(info.pswd, sizeof(info.pswd), "%s", pass);
+    }
+    OPERATE_RET rt = netmgr_conn_set(NETCONN_WIFI, NETCONN_CMD_SSID_PSWD, &info);
+    PR_NOTICE("wifi connect (%s) -> rt=%d", info.ssid, rt);
+#endif
+}
+
+static void __restore_wifi_from_kv(void)
+{
+#if defined(ENABLE_WIFI) && (ENABLE_WIFI == 1)
+    uint8_t *sbuf = NULL, *pbuf = NULL;
+    size_t   slen = 0, plen = 0;
+
+    if (tal_kv_get(KV_KEY_WIFI_SSID, &sbuf, &slen) == OPRT_OK && sbuf && slen > 0) {
+        netconn_wifi_info_t info = {0};
+        size_t cp = (slen < WIFI_SSID_LEN) ? slen : WIFI_SSID_LEN;
+        memcpy(info.ssid, sbuf, cp);
+        tal_kv_free(sbuf);
+
+        if (tal_kv_get(KV_KEY_WIFI_PASS, &pbuf, &plen) == OPRT_OK && pbuf) {
+            size_t pcp = (plen < WIFI_PASSWD_LEN) ? plen : WIFI_PASSWD_LEN;
+            memcpy(info.pswd, pbuf, pcp);
+            tal_kv_free(pbuf);
+        }
+        PR_NOTICE("Auto-connecting saved Wi-Fi: %s", info.ssid);
+        netmgr_conn_set(NETCONN_WIFI, NETCONN_CMD_SSID_PSWD, &info);
+    }
+#endif
+}
+
+static void __ui_set_bridge_url(const char *url)
+{
+    tuya_os_ws_set_url(url, TUYA_OS_DEFAULT_BRIDGE_PORT, false);
+}
+
+static void __inject_ai_text(const char *text)
+{
+    if (!text || !text[0]) {
+        return;
+    }
+    if (!tuya_ai_agent_is_ready()) {
+        PR_WARN("Tuya AI agent not ready yet");
+        return;
+    }
+    tuya_ai_input_start(false);
+    tuya_ai_text_input((BYTE_T *)text, strlen(text), strlen(text));
+}
+
+static void __on_bridge_cmd(const char *json_text)
+{
+    cJSON *root = cJSON_Parse(json_text);
+    if (!root) {
+        return;
+    }
+
+    cJSON *cmd_item = cJSON_GetObjectItem(root, "cmd");
+    if (!cJSON_IsString(cmd_item)) {
+        cJSON_Delete(root);
+        return;
+    }
+    const char *cmd = cmd_item->valuestring;
+
+    if (strcmp(cmd, "led") == 0 && sg_led_hdl != NULL) {
+        cJSON *on = cJSON_GetObjectItem(root, "on");
+        tdl_led_set_status(sg_led_hdl, cJSON_IsTrue(on) ? TDL_LED_ON : TDL_LED_OFF);
+    } else if (strcmp(cmd, "backlight") == 0) {
+        cJSON *val = cJSON_GetObjectItem(root, "value");
+        if (cJSON_IsNumber(val)) {
+            tuya_os_display_set_brightness((uint8_t)val->valueint);
+        }
+    } else if (strcmp(cmd, "wifi_scan") == 0) {
+        __schedule_wifi_scan();
+    } else if (strcmp(cmd, "wifi_connect") == 0) {
+        cJSON *ssid = cJSON_GetObjectItem(root, "ssid");
+        cJSON *pass = cJSON_GetObjectItem(root, "pass");
+        if (cJSON_IsString(ssid)) {
+            __connect_and_persist_wifi(ssid->valuestring, cJSON_IsString(pass) ? pass->valuestring : "");
+        }
+    } else if (strcmp(cmd, "bridge_set") == 0) {
+        cJSON *url = cJSON_GetObjectItem(root, "url");
+        if (cJSON_IsString(url)) {
+            tuya_os_ws_set_url(url->valuestring, TUYA_OS_DEFAULT_BRIDGE_PORT, false);
+            tuya_os_display_set_bridge_input(url->valuestring);
+        }
+    } else if (strcmp(cmd, "ai_wake") == 0) {
+        ai_audio_player_alert(AI_AUDIO_ALERT_WAKEUP);
+        tuya_ai_input_start(false);
+    } else if (strcmp(cmd, "ai_text") == 0) {
+        cJSON *txt = cJSON_GetObjectItem(root, "text");
+        if (cJSON_IsString(txt)) {
+            __inject_ai_text(txt->valuestring);
+        }
+    }
+
+    cJSON_Delete(root);
+}
+
+/* ---------------- Serial CLI Commands ---------------- */
+static void __cli_wifi(int argc, char *argv[])
+{
+    if (argc < 2) {
+        PR_NOTICE("Usage: wifi <ssid> [password]");
+        return;
+    }
+    __connect_and_persist_wifi(argv[1], (argc >= 3) ? argv[2] : "");
+}
+
+static void __cli_bridge(int argc, char *argv[])
+{
+    char     host[128];
+    char     path[64];
+    uint16_t port    = 0;
+    bool     use_tls = false;
+
+    if (argc < 2) {
+        tuya_os_ws_get_target(host, sizeof(host), &port, &use_tls, path, sizeof(path));
+        PR_NOTICE("Bridge: %s://%s:%u%s (connected=%d)",
+                  use_tls ? "wss" : "ws", host, (unsigned)port, path, tuya_os_ws_is_connected());
+        return;
+    }
+
+    if (strstr(argv[1], "://") != NULL) {
+        tuya_os_ws_set_url(argv[1], TUYA_OS_DEFAULT_BRIDGE_PORT, false);
+    } else {
+        uint16_t p   = (argc >= 3) ? (uint16_t)atoi(argv[2]) : TUYA_OS_DEFAULT_BRIDGE_PORT;
+        bool     tls = (argc >= 4) ? (atoi(argv[3]) != 0) : (p == 443);
+        tuya_os_ws_set_target(argv[1], p, tls, "/ws");
+    }
+
+    tuya_os_ws_get_target(host, sizeof(host), &port, &use_tls, path, sizeof(path));
+    PR_NOTICE("Bridge target updated -> %s://%s:%u%s",
+              use_tls ? "wss" : "ws", host, (unsigned)port, path);
+}
+
+static void __cli_ai_text(int argc, char *argv[])
+{
+    if (argc < 2) {
+        PR_NOTICE("Usage: ai_text <message>");
+        return;
+    }
+    __inject_ai_text(argv[1]);
+}
+
+static void __cli_status(int argc, char *argv[])
+{
+    (void)argc;
+    (void)argv;
+    NW_IP_S  ip = {0};
+    char     host[128];
+    char     path[64];
+    uint16_t port    = 0;
+    bool     use_tls = false;
+    netmgr_conn_get(NETCONN_AUTO, NETCONN_CMD_IP, &ip);
+    tuya_os_ws_get_target(host, sizeof(host), &port, &use_tls, path, sizeof(path));
+    PR_NOTICE("IP: %s | Bridge: %s://%s:%u%s (ws=%d) | Heap: %u | PSRAM: %u",
+              ip.ip[0] ? ip.ip : "none", use_tls ? "wss" : "ws",
+              host, (unsigned)port, path,
+              tuya_os_ws_is_connected(),
+              (unsigned)tal_system_get_free_heap_size(),
+              (unsigned)tal_psram_get_free_heap_size());
+}
+
+static const cli_cmd_t sg_cli_cmds[] = {
+    {.name = "wifi",    .help = "Connect Wi-Fi: wifi <ssid> [pass]",   .func = __cli_wifi},
+    {.name = "bridge",  .help = "Set bridge: bridge <url|ip> [port]",  .func = __cli_bridge},
+    {.name = "ai_text", .help = "Send text to Tuya AI: ai_text <msg>", .func = __cli_ai_text},
+    {.name = "status",  .help = "Show Tuya OS runtime status",         .func = __cli_status},
+};
+
+/* ---------------- Tuya IoT Callbacks ---------------- */
+static void __user_event_cb(tuya_iot_client_t *client, tuya_event_msg_t *event)
+{
+    (void)client;
+    if (!event) {
+        return;
+    }
+    switch (event->id) {
+    case TUYA_EVENT_MQTT_CONNECTED:
+        PR_INFO("Tuya MQTT Connected");
+        tuya_os_display_set_status(NULL, NULL, NULL, "CLOUD READY");
+        break;
+    case TUYA_EVENT_MQTT_DISCONNECT:
+        PR_INFO("Tuya MQTT Disconnected");
+        break;
+    case TUYA_EVENT_RESET_COMPLETE:
+        tal_system_reset();
+        break;
+    default:
+        break;
+    }
+}
+
+static bool __user_net_check(void)
+{
+    netmgr_status_e status = NETMGR_LINK_DOWN;
+    netmgr_conn_get(NETCONN_AUTO, NETCONN_CMD_STATUS, &status);
+    return status != NETMGR_LINK_DOWN;
+}
+
+void user_main(void)
+{
+    int ret = OPRT_OK;
+
+    cJSON_InitHooks(&(cJSON_Hooks){.malloc_fn = tal_psram_malloc, .free_fn = tal_psram_free});
+    tal_log_init(TAL_LOG_LEVEL_DEBUG, 1024, (TAL_LOG_OUTPUT_CB)tkl_log_output);
+
+    PR_NOTICE("Tuya OS T5-AI booting (v%s, board=%s)", PROJECT_VERSION, PLATFORM_BOARD);
+
+    tal_kv_init(&(tal_kv_cfg_t){
+        .seed = "vmlkasdh93dlvlcy",
+        .key  = "dflfuap134ddlduq",
+    });
+    tal_sw_timer_init();
+    tal_workq_init();
+    tal_time_service_init();
+    tal_cli_init();
+    tal_cli_cmd_register(sg_cli_cmds, sizeof(sg_cli_cmds) / sizeof(sg_cli_cmds[0]));
+    tuya_authorize_init();
+
+    if (OPRT_OK != tuya_authorize_read(&license)) {
+        license.uuid    = TUYA_OPENSDK_UUID;
+        license.authkey = TUYA_OPENSDK_AUTHKEY;
+        PR_WARN("No burned Tuya license found; using tuya_config.h placeholders");
+    }
+
+    ret = tuya_iot_init(&ai_client, &(const tuya_iot_config_t){
+                                        .software_ver  = PROJECT_VERSION,
+                                        .productkey    = TUYA_PRODUCT_ID,
+                                        .uuid          = license.uuid,
+                                        .authkey       = license.authkey,
+                                        .event_handler = __user_event_cb,
+                                        .network_check = __user_net_check,
+                                    });
+    assert(ret == OPRT_OK);
+
+#if defined(ENABLE_LIBLWIP) && (ENABLE_LIBLWIP == 1)
+    TUYA_LwIP_Init();
+#endif
+
+    netmgr_type_e type = 0;
+#if defined(ENABLE_WIFI) && (ENABLE_WIFI == 1)
+    type |= NETCONN_WIFI;
+#endif
+    netmgr_init(type);
+#if defined(ENABLE_WIFI) && (ENABLE_WIFI == 1)
+    netmgr_conn_set(NETCONN_WIFI, NETCONN_CMD_NETCFG, &(netcfg_args_t){.type = NETCFG_TUYA_BLE | NETCFG_TUYA_WIFI_AP});
+#endif
+
+    board_register_hardware();
+
+#if defined(LED_NAME)
+    sg_led_hdl = tdl_led_find_dev(LED_NAME);
+    if (sg_led_hdl != NULL) {
+        tdl_led_open(sg_led_hdl);
+    }
+#endif
+
+    tuya_os_ui_cb_t ui_cb = {
+        .on_wifi_scan    = __schedule_wifi_scan,
+        .on_wifi_connect = __connect_and_persist_wifi,
+        .on_bridge_set   = __ui_set_bridge_url,
+    };
+    tuya_os_display_init(&ui_cb);
+    tuya_os_ws_init(__on_bridge_cmd);
+
+    char     bhost[128], bpath[64], burl[200];
+    uint16_t bport = 0;
+    bool     btls  = false;
+    tuya_os_ws_get_target(bhost, sizeof(bhost), &bport, &btls, bpath, sizeof(bpath));
+    snprintf(burl, sizeof(burl), "%s://%s:%u%s", btls ? "wss" : "ws", bhost, (unsigned)bport, bpath);
+    tuya_os_display_set_bridge_input(burl);
+
+    AI_CHAT_MODE_CFG_T ai_cfg = {
+        .default_mode = AI_CHAT_MODE_WAKEUP,
+        .default_vol  = 70,
+        .evt_cb       = __ai_chat_event_cb,
+    };
+    if (ai_chat_init(&ai_cfg) != OPRT_OK) {
+        PR_ERR("ai_chat_init failed");
+    }
+
+    tuya_iot_start(&ai_client);
+    __restore_wifi_from_kv();
+    tkl_wifi_set_lp_mode(0, 0);
+
+    for (;;) {
+        tuya_iot_yield(&ai_client);
+    }
+}
+
+static THREAD_HANDLE ty_app_thread = NULL;
+
+static void __tuya_app_thread(void *arg)
+{
+    (void)arg;
+    user_main();
+    tal_thread_delete(ty_app_thread);
+    ty_app_thread = NULL;
+}
+
+void tuya_app_main(void)
+{
+    THREAD_CFG_T thrd_param = {
+        .stackDepth = 4096,
+        .priority   = 4,
+        .thrdname   = "tuya_app_main",
+        .psram_mode = 0,
+    };
+    tal_thread_create_and_start(&ty_app_thread, NULL, NULL, __tuya_app_thread, NULL, &thrd_param);
+}
