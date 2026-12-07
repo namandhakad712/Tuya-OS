@@ -1,4 +1,4 @@
-require('dotenv').config();
+require('dotenv').config({ override: true });
 const fs = require('fs');
 const path = require('path');
 const http = require('http');
@@ -335,7 +335,7 @@ app.post('/api/groq/chat', async (req, res) => {
       error: 'GROQ_API_KEY missing. Set it in tuya-os/bridge/.env or Control Center.'
     });
   }
-  const { prompt, model = 'llama-3.3-70b-versatile' } = req.body || {};
+  const { prompt, model = 'qwen/qwen3.8-27b' } = req.body || {};
   if (!prompt) return res.status(400).json({ error: 'Missing prompt' });
 
   try {
@@ -348,7 +348,7 @@ app.post('/api/groq/chat', async (req, res) => {
       body: JSON.stringify({
         model,
         temperature: 0.6,
-        max_tokens: 180,
+        max_tokens: 512,
         messages: [
           {
             role: 'system',
