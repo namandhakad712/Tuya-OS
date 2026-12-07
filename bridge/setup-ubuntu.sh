@@ -25,9 +25,16 @@ echo "[3/5] Installing Node dependencies..."
 cd "$APP_DIR"
 npm install --omit=dev
 
-echo "[4/5] Installing Playwright Chromium + system libraries (no snap)..."
+echo "[4/5] Installing Playwright Chromium + system libraries (Ubuntu 24/26 safe)..."
 npx playwright-core install chromium
-npx playwright-core install-deps chromium
+if ! npx playwright-core install-deps chromium; then
+  echo "Playwright install-deps fallback for Ubuntu 26.04..."
+  apt-get install -y --no-install-recommends \
+    libnss3 libnspr4 libatk1.0-0 libatk-bridge2.0-0 libcups2 libdrm2 \
+    libxkbcommon0 libxcomposite1 libxdamage1 libxfixes3 libxrandr2 \
+    libgbm1 libpango-1.0-0 libcairo2 libxshmfence1 libglu1-mesa \
+    $(apt-cache show libasound2t64 >/dev/null 2>&1 && echo libasound2t64 || echo libasound2)
+fi
 
 echo "[5/5] Preparing .env and process manager (pm2)..."
 if [ ! -f "$APP_DIR/.env" ]; then
