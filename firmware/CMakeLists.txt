@@ -21,3 +21,8 @@ target_include_directories(${EXAMPLE_LIB}
     PRIVATE
         ${APP_INC}
 )
+
+set_source_files_properties(${APP_PATH}/src/tuya_os_ble.c
+    PROPERTIES
+        INCLUDE_DIRECTORIES "${CMAKE_SOURCE_DIR}/src/tal_bluetooth/nimble/host;${CMAKE_SOURCE_DIR}/src/tal_bluetooth/nimble/include"
+)

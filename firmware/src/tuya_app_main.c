@@ -27,6 +27,10 @@
 #if defined(ENABLE_LIBLWIP) && (ENABLE_LIBLWIP == 1)
 #include "lwip_init.h"
 #endif
+#if defined(ENABLE_BLUETOOTH) && (ENABLE_BLUETOOTH == 1)
+#include "tal_bluetooth.h"
+#include "tuya_os_ble.h"
+#endif
 
 #include "ai_chat_main.h"
 #include "ai_audio_player.h"
@@ -48,6 +52,88 @@
 tuya_iot_client_t       ai_client;
 tuya_iot_license_t      license;
 static TDL_LED_HANDLE_T sg_led_hdl = NULL;
+
+#if defined(ENABLE_BLUETOOTH) && (ENABLE_BLUETOOTH == 1)
+static volatile bool sg_ble_scan_busy = false;
+
+static void __ble_scan_work(void *arg)
+{
+    (void)arg;
+    if (sg_ble_scan_busy) {
+        return;
+    }
+    sg_ble_scan_busy = true;
+    tuya_os_ble_begin_collect();
+
+    TAL_BLE_SCAN_PARAMS_T scan_cfg = {
+        .type          = TAL_BLE_SCAN_TYPE_ACTIVE,
+        .scan_interval = 100,
+        .scan_window   = 60,
+        .timeout       = 2200,
+        .filter_dup    = 0,
+    };
+    OPERATE_RET rt = tal_ble_scan_start(&scan_cfg);
+    if (rt == OPRT_OK) {
+        tal_system_sleep(2200);
+        tal_ble_scan_stop();
+    } else {
+        PR_WARN("BLE scan start rt=%d", rt);
+    }
+    tuya_os_ble_end_collect();
+    sg_ble_scan_busy = false;
+
+    if (!tuya_os_ws_is_connected()) {
+        return;
+    }
+
+    tuya_os_ble_dev_t devs[TUYA_OS_BLE_MAX_DEVS];
+    uint32_t          cnt  = tuya_os_ble_get_results(devs, TUYA_OS_BLE_MAX_DEVS);
+    cJSON            *root = cJSON_CreateObject();
+    cJSON            *arr  = cJSON_CreateArray();
+    if (!root || !arr) {
+        cJSON_Delete(root);
+        cJSON_Delete(arr);
+        return;
+    }
+
+    for (uint32_t i = 0; i < cnt; i++) {
+        cJSON *item = cJSON_CreateObject();
+        char   mac[20];
+        snprintf(mac, sizeof(mac), "%02X:%02X:%02X:%02X:%02X:%02X",
+                 devs[i].addr[5], devs[i].addr[4], devs[i].addr[3],
+                 devs[i].addr[2], devs[i].addr[1], devs[i].addr[0]);
+        char disp_name[48];
+        if (devs[i].name[0]) {
+            snprintf(disp_name, sizeof(disp_name), "%s", devs[i].name);
+        } else if (devs[i].vendor[0]) {
+            snprintf(disp_name, sizeof(disp_name), "%s BLE", devs[i].vendor);
+        } else {
+            snprintf(disp_name, sizeof(disp_name), "BLE %02X:%02X",
+                     devs[i].addr[1], devs[i].addr[0]);
+        }
+        cJSON_AddStringToObject(item, "name", disp_name);
+        cJSON_AddStringToObject(item, "mac", mac);
+        cJSON_AddNumberToObject(item, "rssi", devs[i].rssi);
+        cJSON_AddStringToObject(item, "vendor", devs[i].vendor[0] ? devs[i].vendor : "BLE");
+        cJSON_AddStringToObject(item, "addrType", devs[i].addr_type == 0 ? "PUBLIC" : "RANDOM");
+        cJSON_AddItemToArray(arr, item);
+    }
+
+    cJSON_AddStringToObject(root, "type", "ble_scan");
+    cJSON_AddItemToObject(root, "devices", arr);
+    char *s = cJSON_PrintUnformatted(root);
+    if (s) {
+        tuya_os_ws_send_text(s);
+        cJSON_free(s);
+    }
+    cJSON_Delete(root);
+}
+
+static void __schedule_ble_scan(void)
+{
+    tal_workq_schedule(WORKQ_SYSTEM, __ble_scan_work, NULL);
+}
+#endif
 
 static const char *__ai_state_str(AI_MODE_STATE_E st)
 {
@@ -209,9 +295,13 @@ static void __on_bridge_cmd(const char *json_text)
     }
     const char *cmd = cmd_item->valuestring;
 
-    if (strcmp(cmd, "led") == 0 && sg_led_hdl != NULL) {
-        cJSON *on = cJSON_GetObjectItem(root, "on");
-        tdl_led_set_status(sg_led_hdl, cJSON_IsTrue(on) ? TDL_LED_ON : TDL_LED_OFF);
+    if (strcmp(cmd, "led") == 0) {
+        cJSON *on    = cJSON_GetObjectItem(root, "on");
+        bool   is_on = cJSON_IsTrue(on);
+        if (sg_led_hdl != NULL) {
+            tdl_led_set_status(sg_led_hdl, is_on ? TDL_LED_ON : TDL_LED_OFF);
+        }
+        tuya_os_ws_set_led_state(is_on);
     } else if (strcmp(cmd, "backlight") == 0) {
         cJSON *val = cJSON_GetObjectItem(root, "value");
         if (cJSON_IsNumber(val)) {
@@ -219,6 +309,13 @@ static void __on_bridge_cmd(const char *json_text)
         }
     } else if (strcmp(cmd, "wifi_scan") == 0) {
         __schedule_wifi_scan();
+#if defined(ENABLE_BLUETOOTH) && (ENABLE_BLUETOOTH == 1)
+    } else if (strcmp(cmd, "ble_scan") == 0) {
+        __schedule_ble_scan();
+    } else if (strcmp(cmd, "rf_scan") == 0) {
+        __schedule_wifi_scan();
+        __schedule_ble_scan();
+#endif
     } else if (strcmp(cmd, "wifi_connect") == 0) {
         cJSON *ssid = cJSON_GetObjectItem(root, "ssid");
         cJSON *pass = cJSON_GetObjectItem(root, "pass");
@@ -407,7 +504,9 @@ void user_main(void)
     sg_led_hdl = tdl_led_find_dev(LED_NAME);
     if (sg_led_hdl != NULL) {
         tdl_led_open(sg_led_hdl);
+        tdl_led_set_status(sg_led_hdl, TDL_LED_OFF);
     }
+    tuya_os_ws_set_led_state(false);
 #endif
 
     tuya_os_ui_cb_t ui_cb = {

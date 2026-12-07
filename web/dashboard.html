@@ -212,9 +212,10 @@
       <div class="bezel">
         <img id="scr" width="320" height="480" draggable="false" alt="T5 Stream" />
         <div class="btn-row" style="width:100%; justify-content: center;">
-          <button class="primary" onclick="loadUrl(homeUrl, 320, 480)">⌂ OS Home</button>
-          <button onclick="sendT5Cmd({cmd:'ai_wake'})">🎤 Wake Tuya AI</button>
-          <button onclick="reloadActive()">↻ Reload</button>
+          <button class="primary" onclick="loadUrl(homeUrl, 320, 480)">OS Home</button>
+          <button onclick="sendT5Cmd({cmd:'ai_wake'})">Wake Voice AI</button>
+          <button id="btn-led" onclick="toggleDashLed()">LED: OFF</button>
+          <button onclick="reloadActive()">Reload</button>
         </div>
       </div>
 
@@ -251,16 +252,16 @@
 
       <div class="preset-grid">
         <button class="preset-btn" data-preset="smooth" onclick="applyPreset('smooth')">
-          ⚡ Ultra Smooth<small>50 FPS • Hybrid RLE+Q72</small>
+          Smooth Motion<small>50 FPS • Hybrid RLE + Q72</small>
         </button>
         <button class="preset-btn" data-preset="balanced" onclick="applyPreset('balanced')">
-          ✨ Balanced HD<small>35 FPS • Hybrid RLE+Q84</small>
+          Balanced HD<small>35 FPS • Hybrid RLE + Q84</small>
         </button>
         <button class="preset-btn" data-preset="crisp" onclick="applyPreset('crisp')">
-          💎 Lossless Crisp<small>25 FPS • RLE RGB565</small>
+          Crisp Lossless<small>25 FPS • RLE RGB565</small>
         </button>
         <button class="preset-btn" data-preset="lowdata" onclick="applyPreset('lowdata')">
-          📶 Low Bandwidth<small>15 FPS • Q58 • 16KB cap</small>
+          Low Bandwidth<small>15 FPS • Q58 • 16KB cap</small>
         </button>
       </div>
 
@@ -363,12 +364,13 @@
         </div>
       </div>
 
-      <div class="card-title" style="margin-top:4px;"><span>T5 Wi-Fi &amp; Bridge Controls</span></div>
+      <div class="card-title" style="margin-top:4px;"><span>T5 Wi-Fi, BLE &amp; Bridge</span></div>
       <div class="btn-row">
-        <button onclick="sendT5Cmd({cmd:'wifi_scan'})">Scan T5 Wi-Fi APs</button>
-        <button onclick="sendT5Cmd({cmd:'ai_text', text:'Hello from Tuya OS Dashboard!'})">Test Tuya AI TTS</button>
+        <button onclick="sendT5Cmd({cmd:'rf_scan'})">Scan Wi-Fi &amp; BLE</button>
+        <button onclick="sendT5Cmd({cmd:'ai_text', text:'Hello from Tuya OS!'})">Test AI TTS</button>
       </div>
       <div id="ap-list" class="chip-list"></div>
+      <div id="ble-list" class="chip-list"></div>
       <div style="display:grid; grid-template-columns:1fr 1fr auto; gap:6px;">
         <input id="wifi-ssid" type="text" placeholder="Wi-Fi SSID" />
         <input id="wifi-pass" type="password" placeholder="Password" />
@@ -388,20 +390,40 @@
     let cfgLoaded = false;
 
     const scr = document.getElementById('scr');
-    const ws = new WebSocket((location.protocol === 'https:' ? 'wss://' : 'ws://') + location.host + '/sim-ws');
-    ws.binaryType = 'blob';
-    let prevBlobUrl = null;
-    ws.onmessage = (e) => {
-      const jpegBlob = e.data.slice(1);
-      const url = URL.createObjectURL(jpegBlob);
-      scr.onload = () => { if (prevBlobUrl) URL.revokeObjectURL(prevBlobUrl); prevBlobUrl = url; };
-      scr.src = url;
-    };
-    ws.onclose = () => {
-      const b = document.getElementById('stream-badge');
-      b.textContent = 'WS CLOSED';
-      b.style.color = 'var(--err)';
-    };
+    let ws = null, prevBlobUrl = null, ledState = false;
+    function connectSimWs() {
+      ws = new WebSocket((location.protocol === 'https:' ? 'wss://' : 'ws://') + location.host + '/sim-ws');
+      ws.binaryType = 'blob';
+      ws.onopen = () => {
+        const b = document.getElementById('stream-badge');
+        b.textContent = 'WS LIVE'; b.style.color = 'var(--ok)';
+      };
+      ws.onmessage = (e) => {
+        const jpegBlob = e.data.slice(1);
+        const url = URL.createObjectURL(jpegBlob);
+        scr.onload = () => { if (prevBlobUrl) URL.revokeObjectURL(prevBlobUrl); prevBlobUrl = url; };
+        scr.onerror = () => { URL.revokeObjectURL(url); };
+        scr.src = url;
+      };
+      ws.onclose = () => {
+        const b = document.getElementById('stream-badge');
+        b.textContent = 'RECONNECTING'; b.style.color = 'var(--warn)';
+        setTimeout(connectSimWs, 1200);
+      };
+    }
+    connectSimWs();
+
+    function syncLedBtn(on) {
+      ledState = Boolean(on);
+      const b = document.getElementById('btn-led');
+      b.textContent = ledState ? 'LED: ON' : 'LED: OFF';
+      b.classList.toggle('active', ledState);
+    }
+    function toggleDashLed() {
+      const next = !ledState;
+      syncLedBtn(next);
+      sendT5Cmd({ cmd: 'led', on: next });
+    }
 
     let ptrDown = false;
     function sendPtr(act, e) {
@@ -602,15 +624,27 @@
         document.getElementById('st-ai').textContent = `AI: ${d.t5.aiState || 'STANDBY'} • ${d.mirrorModeActive ? 'MIRROR' : 'BROWSER'}`;
         document.getElementById('sys-log').textContent = `Active URL (${d.viewport.width}x${d.viewport.height}): ${currentUrl}`;
 
+        if (online && typeof d.t5.ledOn === 'boolean') syncLedBtn(d.t5.ledOn);
+
         const apBox = document.getElementById('ap-list');
         if (Array.isArray(d.aps) && d.aps.length > 0) {
           apBox.innerHTML = '';
           for (const ap of d.aps.slice(0, 8)) {
             const c = document.createElement('span');
             c.className = 'chip';
-            c.textContent = `${ap.ssid} (${ap.rssi})`;
+            c.textContent = `Wi-Fi: ${ap.ssid || 'Hidden'} (${ap.rssi})`;
             c.onclick = () => { document.getElementById('wifi-ssid').value = ap.ssid; };
             apBox.appendChild(c);
+          }
+        }
+        const bleBox = document.getElementById('ble-list');
+        if (Array.isArray(d.bleDevices) && d.bleDevices.length > 0) {
+          bleBox.innerHTML = '';
+          for (const b of d.bleDevices.slice(0, 8)) {
+            const c = document.createElement('span');
+            c.className = 'chip';
+            c.textContent = `BLE: ${b.name} (${b.rssi} dBm)`;
+            bleBox.appendChild(c);
           }
         }
       } catch {}

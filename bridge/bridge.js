@@ -16,7 +16,11 @@ const LCD_HEIGHT = 480;
 const WEB_DIR = path.resolve(__dirname, '../web');
 const SHORTCUTS_FILE = path.resolve(__dirname, 'shortcuts.json');
 const STREAM_CFG_FILE = path.resolve(__dirname, 'stream-config.json');
+const DRAWINGS_DIR = path.resolve(__dirname, 'drawings');
+const DRAWINGS_META = path.join(DRAWINGS_DIR, 'drawings.json');
 const HOME_URL = `http://127.0.0.1:${PORT}/tuya_os.html?kiosk=1`;
+
+try { fs.mkdirSync(DRAWINGS_DIR, { recursive: true }); } catch {}
 
 let runtimeGroqKey = process.env.GROQ_API_KEY || '';
 
@@ -75,8 +79,23 @@ function saveStreamConfig(cfg) {
 let streamConfig = loadStreamConfig();
 
 const app = express();
-app.use(express.json({ limit: '2mb' }));
+app.use(express.json({ limit: '6mb' }));
 app.use(express.static(WEB_DIR));
+app.use('/drawings', express.static(DRAWINGS_DIR));
+
+function readDrawings() {
+  try {
+    if (!fs.existsSync(DRAWINGS_META)) return [];
+    const parsed = JSON.parse(fs.readFileSync(DRAWINGS_META, 'utf8'));
+    return Array.isArray(parsed) ? parsed : [];
+  } catch {
+    return [];
+  }
+}
+
+function writeDrawings(list) {
+  fs.writeFileSync(DRAWINGS_META, JSON.stringify(list, null, 2), 'utf8');
+}
 
 /* ---------------- Persistent Shortcuts ---------------- */
 function readShortcuts() {
@@ -109,11 +128,13 @@ let t5State = {
   dropFrames: 0,
   decMs: 0,
   hwDec: false,
+  ledOn: false,
   frameBytes: 0,
   rttMs: 0,
   lastSeen: 0
 };
 let scannedAps = [];
+let scannedBle = [];
 let latestPacket = null;
 let latestT5Packet = null;
 let latestRawJpeg = null;
@@ -455,31 +476,53 @@ function broadcastJpegToDisplays(jpegBuffer, force = false) {
 async function injectHomeOverlay() {
   if (!page) return;
   const url = page.url();
-  if (url.startsWith(`http://127.0.0.1:${PORT}`)) return;
+  if (url.includes('/tuya_os.html')) return;
   try {
     await page.evaluate((homeUrl) => {
       if (document.getElementById('__tuya_os_home_fab')) return;
-      const btn = document.createElement('button');
-      btn.id = '__tuya_os_home_fab';
-      btn.textContent = '⌂ OS';
-      Object.assign(btn.style, {
+      const bar = document.createElement('div');
+      bar.id = '__tuya_os_home_fab';
+      Object.assign(bar.style, {
         position: 'fixed',
         bottom: '8px',
         left: '50%',
         transform: 'translateX(-50%)',
         zIndex: '2147483647',
-        background: 'rgba(15, 23, 42, 0.80)',
-        color: '#f8fafc',
-        border: '1px solid rgba(255,255,255,0.28)',
+        display: 'flex',
+        alignItems: 'center',
+        gap: '4px',
+        padding: '3px',
+        background: 'rgba(15, 23, 42, 0.84)',
+        border: '1px solid rgba(255,255,255,0.22)',
         borderRadius: '999px',
-        padding: '4px 12px',
-        fontSize: '11px',
-        fontFamily: 'monospace',
-        backdropFilter: 'blur(8px)',
-        cursor: 'pointer'
+        backdropFilter: 'blur(10px)',
+        boxShadow: '0 6px 18px rgba(0,0,0,0.35)'
       });
-      btn.onclick = () => { window.location.href = homeUrl; };
-      document.body.appendChild(btn);
+
+      const mkBtn = (label, onClick) => {
+        const b = document.createElement('button');
+        b.textContent = label;
+        Object.assign(b.style, {
+          background: 'rgba(255,255,255,0.08)',
+          color: '#f8fafc',
+          border: 'none',
+          borderRadius: '999px',
+          padding: '4px 10px',
+          fontSize: '11px',
+          fontWeight: '600',
+          fontFamily: '-apple-system,BlinkMacSystemFont,sans-serif',
+          cursor: 'pointer'
+        });
+        b.onclick = onClick;
+        return b;
+      };
+
+      bar.appendChild(mkBtn('< Back', () => {
+        if (window.history.length > 1) window.history.back();
+        else window.location.href = homeUrl;
+      }));
+      bar.appendChild(mkBtn('Home', () => { window.location.href = homeUrl; }));
+      document.body.appendChild(bar);
     }, HOME_URL);
   } catch {}
 }
@@ -727,8 +770,121 @@ app.get('/api/status', (_req, res) => {
     },
     t5: t5State,
     aps: scannedAps,
+    bleDevices: scannedBle,
     groqConfigured: Boolean(runtimeGroqKey)
   });
+});
+
+/* ---------------- Persistent Drawings / Photos API ---------------- */
+app.get('/api/drawings', (_req, res) => {
+  res.json({ ok: true, drawings: readDrawings() });
+});
+
+app.post('/api/drawings', (req, res) => {
+  try {
+    const { name, dataUrl, kind = 'drawing' } = req.body || {};
+    if (!dataUrl || typeof dataUrl !== 'string' || !dataUrl.includes(',')) {
+      return res.status(400).json({ ok: false, error: 'Invalid image payload' });
+    }
+    const [hdr, b64] = dataUrl.split(',');
+    const ext = hdr.includes('image/jpeg') ? 'jpg' : 'png';
+    const id = String(Date.now());
+    const file = `${kind}-${id}.${ext}`;
+    fs.writeFileSync(path.join(DRAWINGS_DIR, file), Buffer.from(b64, 'base64'));
+    const list = readDrawings();
+    const item = {
+      id,
+      name: String(name || (kind === 'snap' ? 'Screen Snap' : 'Sketch ' + new Date().toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' }))).slice(0, 40),
+      url: `/drawings/${file}`,
+      file,
+      kind,
+      createdAt: Date.now()
+    };
+    list.unshift(item);
+    writeDrawings(list.slice(0, 60));
+    res.json({ ok: true, item, drawings: list.slice(0, 60) });
+  } catch (err) {
+    res.status(500).json({ ok: false, error: err.message });
+  }
+});
+
+app.post('/api/photos/snap', (_req, res) => {
+  try {
+    if (!latestRawJpeg || latestRawJpeg.length < 100) {
+      return res.status(400).json({ ok: false, error: 'No display frame available yet' });
+    }
+    const id = String(Date.now());
+    const file = `snap-${id}.jpg`;
+    fs.writeFileSync(path.join(DRAWINGS_DIR, file), latestRawJpeg);
+    const list = readDrawings();
+    const item = {
+      id,
+      name: `Display Snap ${list.length + 1}`,
+      url: `/drawings/${file}`,
+      file,
+      kind: 'snap',
+      createdAt: Date.now()
+    };
+    list.unshift(item);
+    writeDrawings(list.slice(0, 60));
+    res.json({ ok: true, item, drawings: list.slice(0, 60) });
+  } catch (err) {
+    res.status(500).json({ ok: false, error: err.message });
+  }
+});
+
+app.delete('/api/drawings/:id', (req, res) => {
+  const list = readDrawings();
+  const target = list.find((d) => d.id === req.params.id);
+  if (target && target.file) {
+    try { fs.unlinkSync(path.join(DRAWINGS_DIR, path.basename(target.file))); } catch {}
+  }
+  const next = list.filter((d) => d.id !== req.params.id);
+  writeDrawings(next);
+  res.json({ ok: true, drawings: next });
+});
+
+/* ---------------- Live News Feed API (Cached HN + Tech) ---------------- */
+const newsCache = new Map();
+app.get('/api/news', async (req, res) => {
+  const cat = ['top', 'show', 'best'].includes(req.query.cat) ? req.query.cat : 'top';
+  const cached = newsCache.get(cat);
+  if (cached && Date.now() - cached.ts < 180000) {
+    return res.json({ ok: true, cat, items: cached.items });
+  }
+  try {
+    const endpoint = cat === 'show' ? 'showstories' : (cat === 'best' ? 'beststories' : 'topstories');
+    const idsResp = await fetch(`https://hacker-news.firebaseio.com/v0/${endpoint}.json`);
+    const ids = (await idsResp.json()).slice(0, 14);
+    const rawItems = await Promise.all(
+      ids.map((id) =>
+        fetch(`https://hacker-news.firebaseio.com/v0/item/${id}.json`)
+          .then((r) => r.json())
+          .catch(() => null)
+      )
+    );
+    const items = rawItems
+      .filter((x) => x && x.title)
+      .map((x) => {
+        let domain = 'news.ycombinator.com';
+        try { if (x.url) domain = new URL(x.url).hostname.replace(/^www\./, ''); } catch {}
+        return {
+          id: x.id,
+          title: x.title,
+          url: x.url || `https://news.ycombinator.com/item?id=${x.id}`,
+          hnUrl: `https://news.ycombinator.com/item?id=${x.id}`,
+          domain,
+          score: x.score || 0,
+          comments: x.descendants || 0,
+          by: x.by || '',
+          time: x.time || Math.floor(Date.now() / 1000)
+        };
+      });
+    newsCache.set(cat, { ts: Date.now(), items });
+    res.json({ ok: true, cat, items });
+  } catch (err) {
+    res.status(500).json({ ok: false, error: err.message, items: cached ? cached.items : [] });
+  }
 });
 
 app.post('/api/t5/cmd', (req, res) => {
@@ -851,14 +1007,21 @@ app.get('/mirror', (_req, res) => {
     <canvas id="preview" width="320" height="480"></canvas>
     <div class="status" id="status">READY • 320×480 STREAM</div>
   </div>
-  <video id="vid" autoplay playsinline muted style="display:none;"></video>
+  <video id="vid" autoplay playsinline muted style="position:fixed;left:-20px;top:-20px;width:4px;height:4px;opacity:0.001;pointer-events:none;"></video>
   <script>
     const wsProto = location.protocol === 'https:' ? 'wss:' : 'ws:';
-    const ws = new WebSocket(wsProto + '//' + location.host + '/mirror-ws');
+    let ws = null;
     const canvas = document.getElementById('preview');
     const ctx = canvas.getContext('2d');
     const vid = document.getElementById('vid');
-    let timer = null, stream = null, mQuality = 0.82, mFps = 24;
+    let timer = null, stream = null, mQuality = 0.82, mFps = 24, encoding = false;
+
+    function connectMirrorWs() {
+      ws = new WebSocket(wsProto + '//' + location.host + '/mirror-ws');
+      ws.onclose = () => { if (stream) setTimeout(connectMirrorWs, 1200); };
+    }
+    connectMirrorWs();
+
     async function syncCfg() {
       try {
         const d = await (await fetch('/api/stream/config')).json();
@@ -869,28 +1032,44 @@ app.get('/mirror', (_req, res) => {
       } catch {}
     }
     syncCfg();
+
+    function captureFrame() {
+      if (!stream || encoding || !ws || ws.readyState !== WebSocket.OPEN) return;
+      if (vid.readyState < 2 || !vid.videoWidth || !vid.videoHeight || ws.bufferedAmount > 65536) return;
+      ctx.fillStyle = '#000';
+      ctx.fillRect(0, 0, 320, 480);
+      const vw = vid.videoWidth, vh = vid.videoHeight;
+      const scale = Math.min(320 / vw, 480 / vh);
+      const dw = vw * scale, dh = vh * scale;
+      ctx.drawImage(vid, (320 - dw) / 2, (480 - dh) / 2, dw, dh);
+      encoding = true;
+      canvas.toBlob((blob) => {
+        encoding = false;
+        if (blob && blob.size > 120 && ws && ws.readyState === WebSocket.OPEN) {
+          ws.send(blob);
+        }
+      }, 'image/jpeg', mQuality);
+    }
+
     async function startMirror() {
       await syncCfg();
+      if (!ws || ws.readyState > 1) connectMirrorWs();
       try {
         stream = await navigator.mediaDevices.getDisplayMedia({ video: { frameRate: mFps }, audio: false });
         vid.srcObject = stream;
-        document.getElementById('status').textContent = 'STREAMING LIVE TO TUYA T5 (' + mFps + ' FPS / Q' + Math.round(mQuality*100) + ')';
+        await vid.play();
+        document.getElementById('status').textContent = 'STREAMING LIVE TO TUYA T5 (' + mFps + ' FPS / Q' + Math.round(mQuality * 100) + ')';
         stream.getVideoTracks()[0].onended = stopMirror;
-        timer = setInterval(() => {
-          if (ws.readyState !== WebSocket.OPEN || vid.readyState < 2 || ws.bufferedAmount > 65536) return;
-          ctx.fillStyle = '#000'; ctx.fillRect(0, 0, 320, 480);
-          const vw = vid.videoWidth || 320, vh = vid.videoHeight || 480;
-          const scale = Math.min(320 / vw, 480 / vh);
-          const dw = vw * scale, dh = vh * scale;
-          ctx.drawImage(vid, (320 - dw) / 2, (480 - dh) / 2, dw, dh);
-          ws.send(JSON.stringify({ type: 'mirror_frame', dataUrl: canvas.toDataURL('image/jpeg', mQuality) }));
-        }, Math.max(30, Math.round(1000 / mFps)));
+        clearInterval(timer);
+        timer = setInterval(captureFrame, Math.max(32, Math.round(1000 / mFps)));
+        setTimeout(captureFrame, 120);
       } catch (e) { document.getElementById('status').textContent = 'CANCELLED: ' + e.message; }
     }
     function stopMirror() {
       clearInterval(timer);
       if (stream) stream.getTracks().forEach(t => t.stop());
-      if (ws.readyState === WebSocket.OPEN) ws.send(JSON.stringify({ type: 'mirror_stop' }));
+      stream = null;
+      if (ws && ws.readyState === WebSocket.OPEN) ws.send(JSON.stringify({ type: 'mirror_stop' }));
       document.getElementById('status').textContent = 'STOPPED • RETURNED TO TUYA OS';
     }
   </script>
@@ -986,16 +1165,29 @@ wss.on('connection', (ws, req) => {
   }
 
   ws.on('message', async (raw, isBinary) => {
-    if (isBinary) return;
+    if (isBinary) {
+      if (isMirror && raw && raw.length > 100) {
+        mirrorModeActive = true;
+        clearTimeout(mirrorTimeout);
+        mirrorTimeout = setTimeout(() => { mirrorModeActive = false; }, 4500);
+        broadcastJpegToDisplays(raw, true);
+      }
+      return;
+    }
     try {
       const msg = JSON.parse(raw.toString());
 
       if (msg.type === 'mirror_frame' && typeof msg.dataUrl === 'string') {
-        mirrorModeActive = true;
-        clearTimeout(mirrorTimeout);
-        mirrorTimeout = setTimeout(() => { mirrorModeActive = false; }, 2000);
         const base64 = msg.dataUrl.split(',')[1];
-        if (base64) broadcastJpegToDisplays(Buffer.from(base64, 'base64'), true);
+        if (base64) {
+          const buf = Buffer.from(base64, 'base64');
+          if (buf.length > 100) {
+            mirrorModeActive = true;
+            clearTimeout(mirrorTimeout);
+            mirrorTimeout = setTimeout(() => { mirrorModeActive = false; }, 4500);
+            broadcastJpegToDisplays(buf, true);
+          }
+        }
         return;
       }
       if (msg.type === 'mirror_stop') {
@@ -1022,14 +1214,21 @@ wss.on('connection', (ws, req) => {
           dropFrames: msg.dropFrames ?? t5State.dropFrames,
           decMs: msg.decMs ?? t5State.decMs,
           hwDec: Boolean(msg.hwDec),
+          ledOn: msg.ledOn !== undefined ? Boolean(msg.ledOn) : t5State.ledOn,
           frameBytes: msg.frameBytes ?? t5State.frameBytes,
           lastSeen: Date.now()
         };
+      } else if (msg.type === 'led_state') {
+        t5State.ledOn = Boolean(msg.on);
+        t5State.lastSeen = Date.now();
       } else if (msg.type === 'ai_state') {
         t5State.aiState = msg.state || 'STANDBY';
         t5State.lastSeen = Date.now();
       } else if (msg.type === 'scan' && Array.isArray(msg.aps)) {
         scannedAps = msg.aps;
+        t5State.lastSeen = Date.now();
+      } else if (msg.type === 'ble_scan' && Array.isArray(msg.devices)) {
+        scannedBle = msg.devices;
         t5State.lastSeen = Date.now();
       } else if (msg.type === 'home_button') {
         await navigateActiveUrl(HOME_URL, LCD_WIDTH, LCD_HEIGHT);

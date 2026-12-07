@@ -5,6 +5,8 @@ bridge/.env
 .env
 shortcuts.json
 bridge/shortcuts.json
+bridge/drawings/
+bridge/stream-config.json
 
 # Firmware build & flash outputs
 firmware/.build/

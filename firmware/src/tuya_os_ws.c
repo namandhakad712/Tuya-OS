@@ -48,6 +48,7 @@ static MUTEX_HANDLE        sg_send_mutex    = NULL;
 static THREAD_HANDLE       sg_ws_thread     = NULL;
 static tuya_os_ws_cmd_cb_t sg_cmd_cb        = NULL;
 static uint8_t            *sg_rx_buf        = NULL;
+static bool                sg_led_on        = false;
 
 static void __load_target_from_kv(void)
 {
@@ -407,6 +408,7 @@ static void __send_hello(void)
     cJSON_AddNumberToObject(root, "decMs", (double)ds.last_dec_ms);
     cJSON_AddNumberToObject(root, "frameBytes", (double)ds.last_frame_bytes);
     cJSON_AddBoolToObject(root, "hwDec", ds.hw_dec);
+    cJSON_AddBoolToObject(root, "ledOn", sg_led_on);
     char *s = cJSON_PrintUnformatted(root);
     cJSON_Delete(root);
     if (s) {
@@ -745,4 +747,14 @@ void tuya_os_ws_send_ai_state(const char *state_str)
     snprintf(buf, sizeof(buf), "{\"type\":\"ai_state\",\"state\":\"%s\"}",
              state_str ? state_str : "STANDBY");
     tuya_os_ws_send_text(buf);
+}
+
+void tuya_os_ws_set_led_state(bool on)
+{
+    sg_led_on = on;
+    if (sg_connected) {
+        char buf[64];
+        snprintf(buf, sizeof(buf), "{\"type\":\"led_state\",\"on\":%s}", on ? "true" : "false");
+        tuya_os_ws_send_text(buf);
+    }
 }

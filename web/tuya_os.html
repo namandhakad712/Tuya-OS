@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Tuya OS — Halftone Editorial, VPS Mirror & Hybrid AI</title>
+  <title>Tuya OS — T5-AI Display</title>
 
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -12,137 +12,105 @@
 
   <style>
     :root {
-      --desk-bg: #E4E4DF;
-      --chassis-bg: #17171A;
-      --chassis-border: #2E2E34;
+      --desk-bg: #E6E6E1;
+      --chassis-bg: #161619;
+      --chassis-border: #2D2D33;
       --ios-spring: cubic-bezier(0.32, 0.72, 0, 1);
-      --ios-bounce: cubic-bezier(0.22, 1.28, 0.36, 1);
+      --ios-bounce: cubic-bezier(0.22, 1.24, 0.36, 1);
     }
 
     .theme-light {
-      --bg-canvas: #F7F7F4;
-      --bg-surface: rgba(255, 255, 255, 0.86);
+      --bg-canvas: #F6F6F3;
+      --bg-surface: rgba(255, 255, 255, 0.88);
       --bg-solid: #FFFFFF;
-      --bg-elevated: #EEEEEA;
-      --bg-glass: rgba(255, 255, 255, 0.78);
-      --border-hairline: rgba(17, 17, 19, 0.09);
+      --bg-elevated: #ECECE7;
+      --bg-glass: rgba(255, 255, 255, 0.80);
+      --border-hairline: rgba(17, 17, 20, 0.09);
       --text-primary: #111114;
-      --text-secondary: #5E5E68;
-      --text-muted: #8E8E98;
+      --text-secondary: #5B5B66;
+      --text-muted: #8B8B96;
       --accent: #2563EB;
-      --accent-secondary: #7C7FF6;
-      --accent-ochre: #B47B2B;
+      --accent-secondary: #6366F1;
+      --accent-ble: #10B981;
+      --accent-ochre: #D97706;
       --accent-fg: #FFFFFF;
-      --accent-soft: rgba(37, 99, 235, 0.10);
+      --accent-soft: rgba(37, 99, 235, 0.11);
       --status-ok: #16A34A;
       --dither-ink: #2563EB;
-      --dither-alt: #7C7FF6;
-      --shadow-glass: 0 8px 24px -6px rgba(17, 17, 20, 0.08);
+      --dither-alt: #6366F1;
+      --shadow-glass: 0 8px 22px -6px rgba(17, 17, 20, 0.08);
     }
 
     .theme-dark {
-      --bg-canvas: #070709;
-      --bg-surface: rgba(20, 20, 25, 0.84);
-      --bg-solid: #121216;
-      --bg-elevated: #1B1B22;
-      --bg-glass: rgba(22, 22, 28, 0.76);
+      --bg-canvas: #08080B;
+      --bg-surface: rgba(21, 21, 27, 0.86);
+      --bg-solid: #131318;
+      --bg-elevated: #1C1C24;
+      --bg-glass: rgba(22, 22, 28, 0.78);
       --border-hairline: rgba(255, 255, 255, 0.10);
-      --text-primary: #F5F5F7;
-      --text-secondary: #9898A4;
-      --text-muted: #5E5E6A;
+      --text-primary: #F4F4F6;
+      --text-secondary: #9898A6;
+      --text-muted: #626270;
       --accent: #6366F1;
-      --accent-secondary: #A855F7;
-      --accent-ochre: #EAB308;
+      --accent-secondary: #818CF8;
+      --accent-ble: #34D399;
+      --accent-ochre: #F59E0B;
       --accent-fg: #FFFFFF;
-      --accent-soft: rgba(99, 102, 241, 0.16);
+      --accent-soft: rgba(99, 102, 241, 0.17);
       --status-ok: #22C55E;
       --dither-ink: #818CF8;
-      --dither-alt: #C084FC;
-      --shadow-glass: 0 12px 30px -8px rgba(0, 0, 0, 0.55);
+      --dither-alt: #A855F7;
+      --shadow-glass: 0 12px 28px -8px rgba(0, 0, 0, 0.55);
     }
 
-    * {
-      box-sizing: border-box;
-      -webkit-tap-highlight-color: transparent;
-      user-select: none;
-    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; user-select: none; }
 
     html, body {
-      margin: 0;
-      padding: 0;
-      width: 100%;
-      height: 100%;
+      margin: 0; padding: 0; width: 100%; height: 100%;
       font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
       background-color: var(--desk-bg);
       color: var(--text-primary);
       overflow: hidden;
     }
 
-    .font-editorial {
-      font-family: 'Instrument Serif', Georgia, serif;
-      letter-spacing: -0.02em;
-    }
-
-    .font-mono-num {
-      font-family: 'JetBrains Mono', monospace;
-      font-variant-numeric: tabular-nums;
-    }
+    .font-editorial { font-family: 'Instrument Serif', Georgia, serif; letter-spacing: -0.02em; }
+    .font-mono-num { font-family: 'JetBrains Mono', monospace; font-variant-numeric: tabular-nums; }
 
     .desk-stage {
-      width: 100%;
-      height: 100%;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      padding: 10px;
-      background-image: radial-gradient(rgba(0, 0, 0, 0.09) 1px, transparent 1px);
+      width: 100%; height: 100%; display: flex; flex-direction: column;
+      align-items: center; justify-content: center; padding: 10px;
+      background-image: radial-gradient(rgba(0, 0, 0, 0.08) 1px, transparent 1px);
       background-size: 16px 16px;
     }
 
     .hardware-bezel {
-      position: relative;
-      padding: 13px 13px 16px 13px;
-      background: var(--chassis-bg);
-      border: 1px solid var(--chassis-border);
+      position: relative; padding: 13px 13px 16px 13px;
+      background: var(--chassis-bg); border: 1px solid var(--chassis-border);
       border-radius: 34px;
       box-shadow: 0 28px 60px -14px rgba(0, 0, 0, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.12);
-      display: flex;
-      flex-direction: column;
-      align-items: center;
+      display: flex; flex-direction: column; align-items: center;
     }
 
     .hw-side-btn {
-      position: absolute;
-      right: -5px;
-      width: 4px;
-      background: #36363E;
-      border-radius: 0 3px 3px 0;
-      cursor: pointer;
+      position: absolute; right: -5px; width: 4px; background: #36363E;
+      border-radius: 0 3px 3px 0; cursor: pointer;
       transition: transform 0.12s ease, background 0.15s ease;
     }
     .hw-side-btn:hover { background: #6366F1; }
     .hw-side-btn:active { transform: translateX(-2px); }
 
     #tuya-screen {
-      position: relative;
-      width: 320px;
-      height: 480px;
-      background-color: var(--bg-canvas);
-      color: var(--text-primary);
-      border-radius: 22px;
-      overflow: hidden;
-      display: flex;
-      flex-direction: column;
+      position: relative; width: 320px; height: 480px;
+      background-color: var(--bg-canvas); color: var(--text-primary);
+      border-radius: 22px; overflow: hidden; display: flex; flex-direction: column;
       border: 1px solid rgba(0, 0, 0, 0.5);
-      transition: background-color 300ms var(--ios-spring), color 300ms var(--ios-spring);
+      background-size: cover; background-position: center;
+      transition: background-color 280ms var(--ios-spring), color 280ms var(--ios-spring);
     }
 
     body.kiosk-mode .desk-stage { padding: 0; background: none; }
     body.kiosk-mode .hardware-bezel { padding: 0; border: none; border-radius: 0; box-shadow: none; background: transparent; width: 100vw; height: 100vh; }
-    body.kiosk-mode .bezel-meta,
-    body.kiosk-mode .hw-side-btn,
-    body.kiosk-mode .desk-toolbar { display: none !important; }
+    body.kiosk-mode .bezel-meta, body.kiosk-mode .hw-side-btn, body.kiosk-mode .desk-toolbar { display: none !important; }
     body.kiosk-mode #tuya-screen { width: 100vw; height: 100vh; border-radius: 0; border: none; }
 
     @media (max-width: 420px) {
@@ -153,243 +121,174 @@
     }
 
     #dynamic-island {
-      position: relative;
-      z-index: 60;
-      margin: 6px auto 2px auto;
-      width: 132px;
-      height: 24px;
-      border-radius: 999px;
-      background: #09090B;
-      color: #F4F4F6;
+      position: relative; z-index: 60; margin: 5px auto 2px auto;
+      width: 128px; height: 22px; border-radius: 999px;
+      background: #09090B; color: #F4F4F6;
       border: 1px solid rgba(255, 255, 255, 0.12);
-      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.28);
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 0 9px;
-      cursor: pointer;
-      overflow: hidden;
-      transition: width 360ms var(--ios-bounce), height 360ms var(--ios-bounce), border-radius 320ms var(--ios-spring), padding 260ms ease;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.28);
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0 9px; cursor: pointer; overflow: hidden;
+      transition: width 340ms var(--ios-bounce), height 340ms var(--ios-bounce), border-radius 300ms var(--ios-spring), padding 240ms ease;
     }
 
     #dynamic-island.expanded {
-      width: 296px;
-      height: 86px;
-      border-radius: 22px;
-      padding: 10px 14px;
-      align-items: flex-start;
-      flex-direction: column;
-      justify-content: space-between;
+      width: 296px; height: 82px; border-radius: 20px; padding: 10px 14px;
+      align-items: flex-start; flex-direction: column; justify-content: space-between;
     }
 
     .glass-card {
       background: var(--bg-surface);
-      backdrop-filter: blur(16px);
-      -webkit-backdrop-filter: blur(16px);
+      backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
       border: 1px solid var(--border-hairline);
-      border-radius: 18px;
-      box-shadow: var(--shadow-glass);
-      transition: transform 220ms var(--ios-spring), background-color 200ms ease, border-color 200ms ease;
+      border-radius: 16px; box-shadow: var(--shadow-glass);
+      transition: transform 200ms var(--ios-spring), background-color 200ms ease, border-color 200ms ease;
     }
 
     .ios-app-tile {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 5px;
-      cursor: pointer;
-      transition: transform 200ms var(--ios-spring);
+      display: flex; flex-direction: column; align-items: center; gap: 4px;
+      cursor: pointer; transition: transform 180ms var(--ios-spring);
     }
-    .ios-app-tile:active { transform: scale(0.88); }
+    .ios-app-tile:active { transform: scale(0.89); }
 
     .ios-squircle {
-      width: 56px;
-      height: 56px;
-      border-radius: 16px;
-      background: var(--bg-solid);
-      border: 1px solid var(--border-hairline);
-      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      position: relative;
-      overflow: hidden;
+      width: 54px; height: 54px; border-radius: 15px;
+      background: var(--bg-solid); border: 1px solid var(--border-hairline);
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.07);
+      display: flex; align-items: center; justify-content: center;
+      position: relative; overflow: hidden;
       transition: border-color 180ms ease, box-shadow 180ms ease;
     }
     .ios-app-tile:hover .ios-squircle {
-      border-color: var(--accent);
-      box-shadow: 0 6px 16px var(--accent-soft);
+      border-color: var(--accent); box-shadow: 0 6px 14px var(--accent-soft);
     }
-
     .squircle-dither-bg {
-      position: absolute;
-      inset: 0;
-      opacity: 0.14;
+      position: absolute; inset: 0; opacity: 0.12;
       background-image: radial-gradient(var(--accent) 1px, transparent 1px);
-      background-size: 4px 4px;
-      pointer-events: none;
+      background-size: 4px 4px; pointer-events: none;
     }
 
     .ios-dock {
-      background: var(--bg-glass);
-      backdrop-filter: blur(20px);
-      -webkit-backdrop-filter: blur(20px);
-      border: 1px solid var(--border-hairline);
-      border-radius: 22px;
-      padding: 7px 12px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
+      background: var(--bg-glass); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
+      border: 1px solid var(--border-hairline); border-radius: 20px;
+      padding: 6px 12px; display: flex; align-items: center; justify-content: space-between;
       box-shadow: var(--shadow-glass);
     }
 
     .dock-icon {
-      width: 44px;
-      height: 44px;
-      border-radius: 13px;
-      background: var(--bg-solid);
-      border: 1px solid var(--border-hairline);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      cursor: pointer;
-      transition: transform 200ms var(--ios-bounce), border-color 160ms ease;
+      width: 42px; height: 42px; border-radius: 12px;
+      background: var(--bg-solid); border: 1px solid var(--border-hairline);
+      display: flex; align-items: center; justify-content: center;
+      cursor: pointer; transition: transform 180ms var(--ios-bounce), border-color 150ms ease;
     }
-    .dock-icon:active { transform: scale(0.84) translateY(-3px); }
+    .dock-icon:active { transform: scale(0.86) translateY(-2px); }
     .dock-icon:hover { border-color: var(--accent); }
 
     .home-pager {
-      display: flex;
-      width: 200%;
-      height: 100%;
-      transition: transform 340ms var(--ios-spring);
-      will-change: transform;
+      display: flex; width: 200%; height: 100%;
+      transition: transform 340ms var(--ios-spring); will-change: transform;
     }
     .home-page {
-      width: 50%;
-      height: 100%;
-      padding: 4px 12px 6px 12px;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      flex-shrink: 0;
+      width: 50%; height: 100%; padding: 4px 12px 4px 12px;
+      display: flex; flex-direction: column; justify-content: space-between; flex-shrink: 0;
     }
 
     .app-view {
-      position: absolute;
-      inset: 0;
-      display: flex;
-      flex-direction: column;
-      opacity: 0;
-      pointer-events: none;
-      transform: scale(0.90) translateY(14px);
-      transition: opacity 260ms var(--ios-spring), transform 320ms var(--ios-spring);
+      position: absolute; inset: 0; display: flex; flex-direction: column;
+      opacity: 0; pointer-events: none;
+      transform: scale(0.92) translateY(12px);
+      transition: opacity 240ms var(--ios-spring), transform 280ms var(--ios-spring);
     }
-    .app-view.active {
-      opacity: 1;
-      pointer-events: auto;
-      transform: scale(1) translateY(0);
-    }
+    .app-view.active { opacity: 1; pointer-events: auto; transform: scale(1) translateY(0); }
 
     #control-center {
-      position: absolute;
-      inset: 0;
-      z-index: 70;
-      background: var(--bg-glass);
-      backdrop-filter: blur(22px);
-      -webkit-backdrop-filter: blur(22px);
-      padding: 34px 14px 16px 14px;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      opacity: 0;
-      pointer-events: none;
-      transform: translateY(-24px) scale(0.96);
-      transition: opacity 240ms var(--ios-spring), transform 300ms var(--ios-spring);
+      position: absolute; inset: 0; z-index: 70;
+      background: var(--bg-glass); backdrop-filter: blur(22px); -webkit-backdrop-filter: blur(22px);
+      padding: 30px 14px 14px 14px;
+      display: flex; flex-direction: column; justify-content: space-between;
+      opacity: 0; pointer-events: none; transform: translateY(-22px) scale(0.96);
+      transition: opacity 220ms var(--ios-spring), transform 280ms var(--ios-spring);
     }
-    #control-center.open {
-      opacity: 1;
-      pointer-events: auto;
-      transform: translateY(0) scale(1);
-    }
+    #control-center.open { opacity: 1; pointer-events: auto; transform: translateY(0) scale(1); }
 
     .pill-btn {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 5px;
-      border-radius: 999px;
-      font-size: 11px;
-      font-weight: 600;
+      display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+      border-radius: 999px; font-size: 11px; font-weight: 600;
       border: 1px solid var(--border-hairline);
-      background: var(--bg-solid);
-      color: var(--text-primary);
-      cursor: pointer;
-      transition: transform 150ms var(--ios-spring), background-color 150ms ease, border-color 150ms ease;
+      background: var(--bg-solid); color: var(--text-primary);
+      cursor: pointer; transition: transform 140ms var(--ios-spring), background-color 140ms ease, border-color 140ms ease;
     }
     .pill-btn:active { transform: scale(0.93); }
-    .pill-btn-accent {
-      background: var(--accent);
-      color: var(--accent-fg);
-      border-color: var(--accent);
+    .pill-btn-accent { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); }
+
+    .switch-pill {
+      width: 44px; height: 24px; border-radius: 999px;
+      background: var(--bg-elevated); border: 1px solid var(--border-hairline);
+      padding: 2px; position: relative; cursor: pointer;
+      transition: background-color 200ms ease, border-color 200ms ease;
     }
+    .switch-pill.on { background: #16A34A; border-color: #16A34A; }
+    .switch-thumb {
+      width: 18px; height: 18px; border-radius: 999px; background: #FFFFFF;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.28);
+      transform: translateX(0); transition: transform 200ms var(--ios-spring);
+    }
+    .switch-pill.on .switch-thumb { transform: translateX(20px); }
+
+    /* iPhone-style Top-to-Down Scroll Wheel Picker */
+    .wheel-frame {
+      position: relative; height: 138px; display: grid; grid-template-columns: repeat(3, 1fr);
+      gap: 4px; overflow: hidden; border-radius: 14px;
+      background: var(--bg-elevated); border: 1px solid var(--border-hairline);
+    }
+    .wheel-highlight {
+      position: absolute; left: 6px; right: 6px; top: 50%; height: 34px;
+      transform: translateY(-50%); border-radius: 9px; pointer-events: none; z-index: 2;
+      background: var(--accent-soft); border: 1px solid var(--accent);
+    }
+    .wheel-col {
+      position: relative; z-index: 3; height: 138px; overflow-y: auto;
+      scroll-snap-type: y mandatory; scrollbar-width: none; cursor: grab;
+      padding: 52px 0;
+    }
+    .wheel-col::-webkit-scrollbar { display: none; }
+    .wheel-item {
+      height: 34px; display: flex; align-items: center; justify-content: center;
+      scroll-snap-align: center; font-family: 'JetBrains Mono', monospace;
+      font-size: 18px; font-weight: 600; color: var(--text-muted);
+      transition: transform 120ms ease, color 120ms ease;
+    }
+    .wheel-item.selected { color: var(--text-primary); transform: scale(1.12); }
+
+    .wheel-fade-top, .wheel-fade-bot {
+      position: absolute; left: 0; right: 0; height: 36px; pointer-events: none; z-index: 4;
+    }
+    .wheel-fade-top { top: 0; background: linear-gradient(to bottom, var(--bg-elevated), transparent); }
+    .wheel-fade-bot { bottom: 0; background: linear-gradient(to top, var(--bg-elevated), transparent); }
 
     #virtual-keyboard {
-      position: absolute;
-      left: 0;
-      right: 0;
-      bottom: 0;
-      z-index: 80;
-      background: var(--bg-glass);
-      backdrop-filter: blur(20px);
-      -webkit-backdrop-filter: blur(20px);
+      position: absolute; left: 0; right: 0; bottom: 0; z-index: 80;
+      background: var(--bg-glass); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
       border-top: 1px solid var(--border-hairline);
-      padding: 6px 4px 10px 4px;
-      transform: translateY(105%);
-      transition: transform 260ms var(--ios-spring);
+      padding: 6px 4px 10px 4px; transform: translateY(105%);
+      transition: transform 250ms var(--ios-spring);
     }
     #virtual-keyboard.open { transform: translateY(0); }
 
     .kb-key {
-      height: 30px;
-      border-radius: 7px;
-      background: var(--bg-solid);
-      border: 1px solid var(--border-hairline);
-      color: var(--text-primary);
-      font-size: 12px;
-      font-weight: 500;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      cursor: pointer;
-      box-shadow: 0 1px 1px rgba(0,0,0,0.06);
+      height: 30px; border-radius: 7px; background: var(--bg-solid);
+      border: 1px solid var(--border-hairline); color: var(--text-primary);
+      font-size: 12px; font-weight: 500; display: flex; align-items: center; justify-content: center;
+      cursor: pointer; box-shadow: 0 1px 1px rgba(0,0,0,0.06);
       transition: transform 70ms ease, background-color 70ms ease;
     }
-    .kb-key:active {
-      background: var(--accent);
-      color: var(--accent-fg);
-      transform: scale(0.93);
-    }
-    .kb-key-fn {
-      background: var(--bg-elevated);
-      font-size: 10px;
-      font-weight: 600;
-      color: var(--text-secondary);
-    }
+    .kb-key:active { background: var(--accent); color: var(--accent-fg); transform: scale(0.93); }
+    .kb-key-fn { background: var(--bg-elevated); font-size: 10px; font-weight: 600; color: var(--text-secondary); }
 
-    .os-scroll::-webkit-scrollbar { width: 3px; }
+    .os-scroll::-webkit-scrollbar { width: 3px; height: 3px; }
     .os-scroll::-webkit-scrollbar-thumb { background: var(--border-hairline); border-radius: 99px; }
 
-    @keyframes eqPulse {
-      0%, 100% { height: 4px; }
-      50% { height: 13px; }
-    }
-    .eq-bar {
-      width: 2px;
-      height: 5px;
-      border-radius: 2px;
-      background: #818CF8;
-    }
+    @keyframes eqPulse { 0%, 100% { height: 4px; } 50% { height: 12px; } }
+    .eq-bar { width: 2px; height: 5px; border-radius: 2px; background: #818CF8; }
     .eq-active .eq-bar:nth-child(1) { animation: eqPulse 0.55s infinite ease-in-out; }
     .eq-active .eq-bar:nth-child(2) { animation: eqPulse 0.42s infinite ease-in-out 0.12s; }
     .eq-active .eq-bar:nth-child(3) { animation: eqPulse 0.60s infinite ease-in-out 0.24s; }
@@ -412,39 +311,36 @@
     </div>
 
     <div class="hardware-bezel">
-      <div class="hw-side-btn" style="top: 72px; height: 28px;" title="Home / Wake" onclick="goHome()"></div>
+      <div class="hw-side-btn" style="top: 72px; height: 28px;" title="Home" onclick="goHome()"></div>
       <div class="hw-side-btn" style="top: 114px; height: 28px;" title="Control Center" onclick="toggleControlCenter()"></div>
 
       <div class="bezel-meta w-full flex items-center justify-between px-3 pb-1.5 text-[9px] font-mono-num tracking-wider text-neutral-400">
-        <span>Tuya OS v2.5</span>
+        <span>Tuya OS</span>
         <div class="flex items-center gap-1.5">
           <span id="bezel-dot" class="w-1.5 h-1.5 rounded-full bg-amber-500"></span>
-          <span>ILI9488 • GT1151</span>
+          <span>320×480 • T5-AI</span>
         </div>
       </div>
 
-      <!-- 320 x 480 TUYA OS CAPACITIVE DISPLAY -->
+      <!-- 320 x 480 TUYA OS DISPLAY -->
       <main id="tuya-screen" class="theme-light">
 
-        <!-- 1. STATUS BAR + EXPANDABLE DYNAMIC ISLAND -->
+        <!-- 1. STATUS BAR + DYNAMIC ISLAND -->
         <div class="relative z-50 px-3 pt-1 flex items-center justify-between shrink-0">
-          <span id="sb-time" onclick="toggleControlCenter()" class="font-mono-num text-[11px] font-semibold cursor-pointer">
-            16:00
+          <span id="sb-time" onclick="toggleControlCenter()" class="font-mono-num text-[10px] font-semibold cursor-pointer">
+            12:00 PM
           </span>
 
           <div id="dynamic-island" onclick="toggleDynamicIsland()">
             <div id="di-compact" class="w-full flex items-center justify-between">
               <div class="flex items-center gap-1.5">
                 <span id="di-dot" class="w-2 h-2 rounded-full bg-amber-400"></span>
-                <span id="di-label" class="font-mono-num text-[9px] font-medium tracking-tight truncate max-w-[76px]">
+                <span id="di-label" class="font-mono-num text-[9px] font-medium tracking-tight truncate max-w-[74px]">
                   BRIDGE
                 </span>
               </div>
               <div id="di-eq" class="flex items-center gap-[2px] h-3">
-                <span class="eq-bar"></span>
-                <span class="eq-bar"></span>
-                <span class="eq-bar"></span>
-                <span class="eq-bar"></span>
+                <span class="eq-bar"></span><span class="eq-bar"></span><span class="eq-bar"></span><span class="eq-bar"></span>
               </div>
             </div>
 
@@ -454,21 +350,19 @@
                   <span id="di-exp-dot" class="w-2 h-2 rounded-full bg-amber-400"></span>
                   <span class="text-[11px] font-semibold text-white" id="di-exp-title">Tuya OS</span>
                 </div>
-                <span class="font-mono-num text-[9px] text-neutral-400" id="di-exp-badge">WAITING T5</span>
+                <span class="font-mono-num text-[9px] text-neutral-400" id="di-exp-badge">WAITING</span>
               </div>
               <div class="w-full flex items-center justify-between gap-2">
-                <span class="text-[10px] text-neutral-300 truncate" id="di-exp-sub">
-                  Waiting for T5 WebSocket
-                </span>
+                <span class="text-[10px] text-neutral-300 truncate" id="di-exp-sub">Waiting for T5 board</span>
                 <button onclick="event.stopPropagation(); launchApp('hw'); toggleDynamicIsland(false);"
-                  class="px-2.5 py-1 rounded-full bg-indigo-500 text-white text-[10px] font-semibold shrink-0">
-                  Wi-Fi / T5
+                  class="px-2.5 py-0.5 rounded-full bg-indigo-500 text-white text-[10px] font-semibold shrink-0">
+                  Device
                 </button>
               </div>
             </div>
           </div>
 
-          <div onclick="toggleControlCenter()" class="flex items-center gap-1.5 cursor-pointer py-1">
+          <div onclick="toggleControlCenter()" class="flex items-center gap-1.5 cursor-pointer py-1" title="Control Center">
             <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" style="color: var(--accent);">
               <path d="M5 12.55a11 11 0 0 1 14.08 0"/><path d="M1.42 9a16 16 0 0 1 21.16 0"/><path d="M8.53 16.11a6 6 0 0 1 6.95 0"/><line x1="12" y1="20" x2="12.01" y2="20"/>
             </svg>
@@ -478,158 +372,199 @@
         <!-- 2. MAIN WORKSPACE -->
         <div id="workspace" class="relative flex-1 overflow-hidden">
 
-          <!-- VIEW 0: HORIZONTAL SWIPEABLE HOME SCREEN -->
+          <!-- VIEW 0: HOME (2 SWIPEABLE PAGES) -->
           <div id="view-home" class="app-view active">
             <div class="flex-1 overflow-hidden relative" id="home-swipe-area">
               <div class="home-pager" id="home-pager">
 
-                <!-- HOME PAGE 1 -->
+                <!-- HOME PAGE 1: 12H CLOCK HERO + 6 CORE APPS -->
                 <div class="home-page">
-                  <div class="glass-card relative overflow-hidden h-[156px] p-3.5 flex flex-col justify-between">
+                  <div class="glass-card relative overflow-hidden h-[138px] p-3 flex flex-col justify-between">
                     <canvas id="hero-dither-canvas" class="absolute inset-0 w-full h-full block cursor-crosshair"></canvas>
 
                     <div class="relative z-10 flex items-center justify-between pointer-events-none">
-                      <span id="home-date" class="font-mono-num text-[9px] font-semibold uppercase tracking-widest px-2 py-0.5 rounded-full"
+                      <span id="home-date" class="font-mono-num text-[9px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded-full"
                         style="background: var(--bg-glass); color: var(--accent); border: 1px solid var(--border-hairline);">
-                        MON • 07 DEC
+                        MON • DEC 07
                       </span>
-                      <span class="font-mono-num text-[9px] px-2 py-0.5 rounded-full"
-                        style="background: var(--bg-glass); color: var(--text-secondary); border: 1px solid var(--border-hairline);">
-                        SWIPE → SHORTCUTS
+                      <span id="home-ampm" class="font-mono-num text-[9px] font-semibold px-2 py-0.5 rounded-full"
+                        style="background: var(--bg-glass); color: var(--text-primary); border: 1px solid var(--border-hairline);">
+                        PM
                       </span>
                     </div>
 
                     <div class="relative z-10 flex items-end justify-between pointer-events-none">
                       <div>
-                        <div id="home-clock" class="font-editorial text-[54px] leading-[0.88] font-normal" style="color: var(--text-primary);">
-                          16:00
+                        <div id="home-clock" class="font-editorial text-[50px] leading-[0.88] font-normal" style="color: var(--text-primary);">
+                          12:00
                         </div>
-                        <div id="home-hw-line" class="text-[10px] font-medium mt-1" style="color: var(--text-secondary);">
-                          T5: Waiting for board link
+                        <div id="home-hw-line" class="text-[10px] font-medium mt-1 truncate max-w-[215px]" style="color: var(--text-secondary);">
+                          T5: Waiting for board
                         </div>
                       </div>
-                      <div class="font-mono-num text-[11px] font-semibold px-2 py-1 rounded-xl"
+                      <div class="font-mono-num text-[10px] font-semibold px-2 py-1 rounded-xl"
                         style="background: var(--bg-glass); border: 1px solid var(--border-hairline);" id="home-sec-pill">
                         00s
                       </div>
                     </div>
                   </div>
 
-                  <div class="grid grid-cols-2 gap-y-2.5 gap-x-3 px-2 my-1">
+                  <!-- 3x2 App Grid -->
+                  <div class="grid grid-cols-3 gap-y-2.5 gap-x-2 px-1 my-auto">
                     <div onclick="launchApp('clock')" class="ios-app-tile">
                       <div class="ios-squircle">
                         <div class="squircle-dither-bg"></div>
-                        <svg class="w-6 h-6 relative z-10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" style="color: var(--accent);">
-                          <circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15.5 14"/>
+                        <svg class="w-6 h-6 relative z-10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" style="color: var(--accent);">
+                          <circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 1.5"/><path d="M5 3 2 6"/><path d="m22 6-3-3"/><path d="M10 2h4"/>
                         </svg>
                       </div>
-                      <span class="text-[11px] font-medium tracking-tight">Chrono</span>
+                      <span class="text-[10px] font-medium">Timer</span>
                     </div>
 
                     <div onclick="launchApp('radar')" class="ios-app-tile">
                       <div class="ios-squircle">
                         <div class="squircle-dither-bg"></div>
-                        <svg class="w-6 h-6 relative z-10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" style="color: var(--accent);">
-                          <circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/><line x1="12" y1="12" x2="18.5" y2="5.5"/>
+                        <svg class="w-6 h-6 relative z-10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" style="color: var(--accent);">
+                          <circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4.5"/><line x1="12" y1="12" x2="18.2" y2="5.8"/>
                         </svg>
                       </div>
-                      <span class="text-[11px] font-medium tracking-tight">RF Radar</span>
+                      <span class="text-[10px] font-medium">RF Radar</span>
                     </div>
 
                     <div onclick="launchApp('rabbit')" class="ios-app-tile">
                       <div class="ios-squircle">
                         <div class="squircle-dither-bg"></div>
-                        <svg class="w-6 h-6 relative z-10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" style="color: var(--accent);">
+                        <svg class="w-6 h-6 relative z-10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" style="color: var(--accent);">
                           <path d="M9 11V4a2 2 0 0 1 4 0v7"/><path d="M13 11V5a2 2 0 0 1 4 0v6"/><rect x="6" y="11" width="12" height="9" rx="4.5"/><circle cx="10" cy="15" r="0.9" fill="currentColor"/><circle cx="14" cy="15" r="0.9" fill="currentColor"/>
                         </svg>
                       </div>
-                      <span class="text-[11px] font-medium tracking-tight">Rabbit AI</span>
+                      <span class="text-[10px] font-medium">Assistant</span>
                     </div>
 
-                    <div onclick="launchApp('mirror')" class="ios-app-tile">
+                    <div onclick="launchApp('paint')" class="ios-app-tile">
                       <div class="ios-squircle">
                         <div class="squircle-dither-bg"></div>
-                        <svg class="w-6 h-6 relative z-10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" style="color: var(--accent);">
-                          <rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/>
+                        <svg class="w-6 h-6 relative z-10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" style="color: var(--accent);">
+                          <path d="m19 11-8-8-8.6 8.6a2 2 0 0 0 0 2.8l5.2 5.2c.8.8 2 .8 2.8 0L19 11Z"/><path d="m5 2 5 5"/><path d="M2 13h15"/><path d="M22 20a2 2 0 1 1-4 0c0-1.6 1.7-2.4 2-4 .3 1.6 2 2.4 2 4Z"/>
                         </svg>
                       </div>
-                      <span class="text-[11px] font-medium tracking-tight">VPS / Mirror</span>
+                      <span class="text-[10px] font-medium">Paint</span>
+                    </div>
+
+                    <div onclick="launchApp('photos')" class="ios-app-tile">
+                      <div class="ios-squircle">
+                        <div class="squircle-dither-bg"></div>
+                        <svg class="w-6 h-6 relative z-10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" style="color: var(--accent);">
+                          <rect x="3" y="3" width="18" height="18" rx="4"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.1-3.1a2 2 0 0 0-2.8 0L6 21"/>
+                        </svg>
+                      </div>
+                      <span class="text-[10px] font-medium">Photos</span>
+                    </div>
+
+                    <div onclick="launchApp('news')" class="ios-app-tile">
+                      <div class="ios-squircle">
+                        <div class="squircle-dither-bg"></div>
+                        <svg class="w-6 h-6 relative z-10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" style="color: var(--accent);">
+                          <path d="M4 22h16a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v16a2 2 0 0 1-2 2Zm0 0a2 2 0 0 1-2-2v-9c0-1.1.9-2 2-2h2"/><path d="M10 6h8"/><path d="M10 10h8"/><path d="M10 14h4"/>
+                        </svg>
+                      </div>
+                      <span class="text-[10px] font-medium">News</span>
                     </div>
                   </div>
                 </div>
 
-                <!-- HOME PAGE 2: DITHER STUDIO + PINNED URL SHORTCUTS + T5 WIFI/HW -->
+                <!-- HOME PAGE 2: UTILITIES + SAVED SHORTCUTS -->
                 <div class="home-page">
-                  <div onclick="launchApp('studio')" class="glass-card p-3 flex flex-col justify-between cursor-pointer relative overflow-hidden" style="height: 124px;">
-                    <div class="flex items-center justify-between relative z-10">
-                      <span class="font-mono-num text-[9px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded-full"
-                        style="background: var(--accent-soft); color: var(--accent);">
-                        BAYER DITHER ENGINE
-                      </span>
-                      <span class="font-mono-num text-[10px]" style="color: var(--text-secondary);">4 ARTWORKS →</span>
+                  <div class="grid grid-cols-4 gap-2 pt-1">
+                    <div onclick="launchApp('mirror')" class="ios-app-tile">
+                      <div class="ios-squircle !w-12 !h-12 !rounded-xl">
+                        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" style="color: var(--accent);">
+                          <rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/>
+                        </svg>
+                      </div>
+                      <span class="text-[9px] font-medium">Mirror</span>
                     </div>
-                    <div class="my-auto relative z-10">
-                      <div class="font-editorial text-[26px] leading-none">Quantized Halftone Gallery</div>
-                      <p class="text-[10px] mt-1 leading-snug" style="color: var(--text-secondary);">
-                        Tile Globe, Fluid Wave, Ochre Bust & Apex Shark in real-time Bayer matrices.
-                      </p>
+
+                    <div onclick="launchApp('hw')" class="ios-app-tile">
+                      <div class="ios-squircle !w-12 !h-12 !rounded-xl">
+                        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" style="color: var(--accent);">
+                          <rect x="4" y="4" width="16" height="16" rx="2"/><rect x="9" y="9" width="6" height="6"/><path d="M15 2v2M15 20v2M9 2v2M9 20v2M2 9h2M2 15h2M20 9h2M20 15h2"/>
+                        </svg>
+                      </div>
+                      <span class="text-[9px] font-medium">Device</span>
+                    </div>
+
+                    <div onclick="launchApp('studio')" class="ios-app-tile">
+                      <div class="ios-squircle !w-12 !h-12 !rounded-xl">
+                        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" style="color: var(--accent);">
+                          <circle cx="12" cy="12" r="9"/><path d="M2 12h20"/><path d="M12 3a14.5 14.5 0 0 0 0 18 14.5 14.5 0 0 0 0-18"/>
+                        </svg>
+                      </div>
+                      <span class="text-[9px] font-medium">Visuals</span>
+                    </div>
+
+                    <div onclick="launchApp('web')" class="ios-app-tile">
+                      <div class="ios-squircle !w-12 !h-12 !rounded-xl">
+                        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" style="color: var(--accent);">
+                          <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>
+                        </svg>
+                      </div>
+                      <span class="text-[9px] font-medium">Web</span>
                     </div>
                   </div>
 
-                  <!-- Pinned Saved Shortcuts -->
+                  <!-- Saved Shortcuts Card -->
                   <div class="glass-card p-2.5 flex-1 my-2 flex flex-col justify-between overflow-hidden">
                     <div class="flex items-center justify-between mb-1">
-                      <span class="font-mono-num text-[9px] font-semibold uppercase" style="color: var(--text-secondary);">SAVED SHORTCUTS</span>
-                      <button onclick="launchApp('mirror')" class="font-mono-num text-[9px] cursor-pointer" style="color: var(--accent);">+ ADD</button>
+                      <span class="font-mono-num text-[9px] font-semibold uppercase" style="color: var(--text-secondary);">Saved Shortcuts</span>
+                      <button onclick="launchApp('web')" class="font-mono-num text-[9px] font-semibold cursor-pointer" style="color: var(--accent);">+ Add</button>
                     </div>
                     <div id="home-shortcuts-list" class="space-y-1 overflow-y-auto os-scroll flex-1">
-                      <div class="text-[10px]" style="color: var(--text-muted);">No shortcuts yet — save any URL in VPS / Mirror or Web Apps.</div>
+                      <div class="text-[10px]" style="color: var(--text-muted);">No shortcuts saved yet.</div>
                     </div>
                   </div>
 
+                  <!-- Built-in HTML Applets Quick Row -->
                   <div class="grid grid-cols-2 gap-2">
-                    <div onclick="launchApp('hw')" class="glass-card p-2.5 cursor-pointer">
-                      <div class="font-mono-num text-[9px]" style="color: var(--accent);">LIVE HARDWARE</div>
-                      <div class="font-editorial text-[20px] leading-tight mt-0.5">T5 & Wi-Fi</div>
-                      <div class="text-[9px]" style="color: var(--text-secondary);">Scan / Switch Net</div>
-                    </div>
-
-                    <div onclick="launchApp('web')" class="glass-card p-2.5 cursor-pointer">
-                      <div class="font-mono-num text-[9px]" style="color: var(--accent);">ZERO REFLASH</div>
-                      <div class="font-editorial text-[20px] leading-tight mt-0.5">Web Apps</div>
-                      <div class="text-[9px]" style="color: var(--text-secondary);">Load & Pin URLs</div>
-                    </div>
+                    <button onclick="loadDemoHtmlApplet('matrix')" class="glass-card p-2.5 text-left cursor-pointer">
+                      <div class="font-mono-num text-[9px]" style="color: var(--accent);">LIVE MONITOR</div>
+                      <div class="text-[12px] font-semibold mt-0.5">T5 Telemetry</div>
+                    </button>
+                    <button onclick="loadDemoHtmlApplet('breathe')" class="glass-card p-2.5 text-left cursor-pointer">
+                      <div class="font-mono-num text-[9px]" style="color: var(--accent);">MINDFULNESS</div>
+                      <div class="text-[12px] font-semibold mt-0.5">Breath Pacer</div>
+                    </button>
                   </div>
                 </div>
 
               </div>
             </div>
 
-            <!-- Page Dots + Floating Glass Dock -->
-            <div class="px-3 pb-1.5 pt-1 flex flex-col items-center gap-2 shrink-0">
+            <!-- Page Dots + Dock -->
+            <div class="px-3 pb-1 pt-0.5 flex flex-col items-center gap-1.5 shrink-0">
               <div class="flex items-center gap-1.5">
                 <button onclick="setHomePage(0)" id="dot-page-0" class="w-4 h-1.5 rounded-full transition-all cursor-pointer" style="background: var(--accent);"></button>
                 <button onclick="setHomePage(1)" id="dot-page-1" class="w-1.5 h-1.5 rounded-full transition-all cursor-pointer" style="background: var(--text-muted);"></button>
               </div>
 
               <div class="ios-dock w-full">
-                <button onclick="launchApp('rabbit')" class="dock-icon" title="Rabbit AI">
-                  <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="color: var(--accent);">
+                <button onclick="launchApp('rabbit')" class="dock-icon" title="Assistant">
+                  <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" style="color: var(--accent);">
                     <path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="22"/>
                   </svg>
                 </button>
-                <button onclick="launchApp('mirror')" class="dock-icon" title="VPS Windows & Screen Mirror">
-                  <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="color: var(--text-primary);">
-                    <rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/>
+                <button onclick="launchApp('paint')" class="dock-icon" title="Paint">
+                  <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" style="color: var(--text-primary);">
+                    <path d="M12 19l7-7 3 3-7 7-3-3z"/><path d="M18 13l-1.5-7.5L2 2l3.5 14.5L13 18l5-5z"/>
                   </svg>
                 </button>
-                <button onclick="launchApp('hw')" class="dock-icon" title="T5 Wi-Fi & Hardware">
-                  <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="color: var(--text-primary);">
-                    <path d="M5 12.55a11 11 0 0 1 14.08 0"/><path d="M1.42 9a16 16 0 0 1 21.16 0"/><path d="M8.53 16.11a6 6 0 0 1 6.95 0"/><line x1="12" y1="20" x2="12.01" y2="20"/>
+                <button onclick="launchApp('photos')" class="dock-icon" title="Photos">
+                  <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" style="color: var(--text-primary);">
+                    <rect x="3" y="3" width="18" height="18" rx="4"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.1-3.1a2 2 0 0 0-2.8 0L6 21"/>
                   </svg>
                 </button>
                 <button onclick="toggleControlCenter()" class="dock-icon" title="Control Center">
-                  <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="color: var(--text-primary);">
+                  <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" style="color: var(--text-primary);">
                     <line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/>
                   </svg>
                 </button>
@@ -637,92 +572,175 @@
             </div>
           </div>
 
-          <!-- VIEW 1: CHRONO -->
+          <!-- VIEW 1: CLOCK, TOMATOTIMER POMODORO & IPHONE SCROLL TIMER -->
           <div id="view-clock" class="app-view p-3 justify-between">
-            <div class="flex items-center justify-between">
-              <span class="font-mono-num text-[10px] font-semibold uppercase tracking-widest" style="color: var(--text-secondary);">01 / CHRONO</span>
-              <div class="flex gap-1 p-0.5 rounded-full border" style="background: var(--bg-solid); border-color: var(--border-hairline);">
-                <button id="clock-tab-ambient" onclick="switchClockMode('ambient')" class="px-2.5 py-0.5 rounded-full text-[10px] font-semibold cursor-pointer" style="background: var(--accent); color: var(--accent-fg);">
-                  Editorial
+            <div class="flex items-center justify-between gap-1">
+              <button onclick="goHome()" class="pill-btn px-2 py-0.5 text-[10px]">
+                <svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="15 18 9 12 15 6"/></svg>
+                Back
+              </button>
+              <div class="flex gap-0.5 p-0.5 rounded-full border" style="background: var(--bg-solid); border-color: var(--border-hairline);">
+                <button id="clock-tab-ambient" onclick="switchClockMode('ambient')" class="px-2 py-0.5 rounded-full text-[10px] font-semibold cursor-pointer" style="background: var(--accent); color: var(--accent-fg);">
+                  Clock
                 </button>
-                <button id="clock-tab-pomo" onclick="switchClockMode('pomo')" class="px-2.5 py-0.5 rounded-full text-[10px] font-semibold cursor-pointer" style="color: var(--text-secondary);">
-                  Focus 25m
+                <button id="clock-tab-pomo" onclick="switchClockMode('pomo')" class="px-2 py-0.5 rounded-full text-[10px] font-semibold cursor-pointer" style="color: var(--text-secondary);">
+                  Pomodoro
+                </button>
+                <button id="clock-tab-custom" onclick="switchClockMode('custom')" class="px-2 py-0.5 rounded-full text-[10px] font-semibold cursor-pointer" style="color: var(--text-secondary);">
+                  Timer
                 </button>
               </div>
             </div>
 
-            <div id="clock-panel-ambient" class="glass-card flex-1 my-2.5 p-4 flex flex-col items-center justify-center text-center relative overflow-hidden">
+            <!-- 12h Clock Panel -->
+            <div id="clock-panel-ambient" class="glass-card flex-1 my-2 p-4 flex flex-col items-center justify-center text-center">
               <div id="chrono-day" class="font-mono-num text-[10px] font-semibold tracking-widest uppercase" style="color: var(--accent);">
                 MONDAY • DEC 07
               </div>
-              <div id="chrono-main-time" class="font-editorial text-[76px] leading-none my-2">16:00</div>
+              <div class="flex items-baseline gap-2 my-2">
+                <div id="chrono-main-time" class="font-editorial text-[68px] leading-none">12:00</div>
+                <span id="chrono-ampm" class="font-mono-num text-[14px] font-bold" style="color: var(--accent);">PM</span>
+              </div>
               <div class="flex items-center gap-2 font-mono-num text-[10px]" style="color: var(--text-secondary);">
-                <span id="chrono-sec-badge" class="px-2.5 py-0.5 rounded-full" style="background: var(--bg-elevated);">SEC 00</span>
-                <span id="chrono-tz">LOCAL</span>
+                <span id="chrono-sec-badge" class="px-2.5 py-0.5 rounded-full" style="background: var(--bg-elevated);">00s</span>
+                <span id="chrono-bridge-stat">0 FPS</span>
               </div>
             </div>
 
-            <div id="clock-panel-pomo" class="glass-card flex-1 my-2.5 p-4 hidden flex-col items-center justify-center text-center">
-              <span class="font-mono-num text-[10px] uppercase tracking-widest" style="color: var(--accent);">DEEP FOCUS SESSION</span>
-              <div id="pomo-display" class="font-editorial text-[68px] leading-none my-3">25:00</div>
-              <div class="flex gap-2">
-                <button id="pomo-toggle-btn" onclick="togglePomodoro()" class="pill-btn pill-btn-accent px-5 py-2">Start Focus</button>
-                <button onclick="resetPomodoro()" class="pill-btn px-4 py-2">Reset</button>
+            <!-- Stylish TomatoTimers-style Pomodoro Panel -->
+            <div id="clock-panel-pomo" class="glass-card flex-1 my-2 p-3 hidden flex-col items-center justify-between text-center">
+              <div class="w-full flex gap-1 p-1 rounded-xl" style="background: var(--bg-elevated);">
+                <button id="pomo-mode-work" onclick="setPomoMode('work')" class="flex-1 py-1 rounded-lg text-[10px] font-semibold cursor-pointer" style="background: var(--accent); color: #fff;">Pomodoro</button>
+                <button id="pomo-mode-short" onclick="setPomoMode('short')" class="flex-1 py-1 rounded-lg text-[10px] font-semibold cursor-pointer" style="color: var(--text-secondary);">Short Break</button>
+                <button id="pomo-mode-long" onclick="setPomoMode('long')" class="flex-1 py-1 rounded-lg text-[10px] font-semibold cursor-pointer" style="color: var(--text-secondary);">Long Break</button>
               </div>
-            </div>
 
-            <div class="glass-card px-3.5 py-2 flex items-center justify-between text-[10px] font-mono-num">
-              <span style="color: var(--text-secondary);">Bridge Stream</span>
-              <span id="chrono-bridge-stat" style="color: var(--accent);">0 FPS</span>
-            </div>
-          </div>
+              <div class="relative flex items-center justify-center my-1">
+                <svg class="w-[152px] h-[152px] -rotate-90" viewBox="0 0 120 120">
+                  <circle cx="60" cy="60" r="52" fill="none" stroke="var(--border-hairline)" stroke-width="6" />
+                  <circle id="pomo-ring" cx="60" cy="60" r="52" fill="none" stroke="var(--accent)" stroke-width="6"
+                    stroke-linecap="round" stroke-dasharray="326.7" stroke-dashoffset="0" style="transition: stroke-dashoffset 300ms linear;" />
+                </svg>
+                <div class="absolute inset-0 flex flex-col items-center justify-center">
+                  <div id="pomo-display" class="font-mono-num text-[34px] font-bold leading-none">25:00</div>
+                  <div id="pomo-cycle-label" class="font-mono-num text-[9px] mt-1.5" style="color: var(--text-secondary);">CYCLE 1 • 0 DONE</div>
+                </div>
+              </div>
 
-          <!-- VIEW 2: REAL T5 WI-FI RF RADAR (NO FAKE TARGETS) -->
-          <div id="view-radar" class="app-view p-3 justify-between">
-            <div class="flex items-center justify-between">
-              <span class="font-mono-num text-[10px] font-semibold uppercase tracking-widest" style="color: var(--text-secondary);">02 / LIVE RF RADAR</span>
               <div class="flex items-center gap-1.5">
-                <button onclick="cycleRadarRange()" id="radar-range-btn" class="pill-btn px-2.5 py-0.5 font-mono-num text-[10px]">25m</button>
-                <button onclick="triggerRealWifiScan()" class="pill-btn pill-btn-accent px-2.5 py-0.5 text-[10px]">Scan T5</button>
+                <button onclick="adjustPomoMinutes(-1)" class="pill-btn px-2.5 py-1.5 text-[10px]">-1m</button>
+                <button id="pomo-toggle-btn" onclick="togglePomodoro()" class="pill-btn pill-btn-accent px-5 py-1.5 text-[11px]">Start</button>
+                <button onclick="resetPomodoro()" class="pill-btn px-3 py-1.5 text-[10px]">Reset</button>
+                <button onclick="adjustPomoMinutes(1)" class="pill-btn px-2.5 py-1.5 text-[10px]">+1m</button>
               </div>
             </div>
 
-            <div class="glass-card my-2 relative overflow-hidden flex-1">
-              <canvas id="radar-canvas" class="w-full h-full block cursor-crosshair"></canvas>
-              <div class="absolute top-2.5 left-3 font-mono-num text-[9px] pointer-events-none" id="radar-count-badge" style="color: var(--text-secondary);">
-                0 APs
+            <!-- iPhone-style Top-to-Down Wheel Timer Panel -->
+            <div id="clock-panel-custom" class="glass-card flex-1 my-2 p-3 hidden flex-col justify-between">
+              <div class="flex items-center justify-between">
+                <span class="font-mono-num text-[10px] font-semibold uppercase" style="color: var(--text-secondary);">Custom Timer</span>
+                <div class="flex gap-1">
+                  <button onclick="setWheelPreset(0,1,0)" class="pill-btn px-2 py-0.5 text-[9px]">1m</button>
+                  <button onclick="setWheelPreset(0,5,0)" class="pill-btn px-2 py-0.5 text-[9px]">5m</button>
+                  <button onclick="setWheelPreset(0,10,0)" class="pill-btn px-2 py-0.5 text-[9px]">10m</button>
+                  <button onclick="setWheelPreset(0,30,0)" class="pill-btn px-2 py-0.5 text-[9px]">30m</button>
+                </div>
               </div>
-              <div class="absolute top-2.5 right-3 font-mono-num text-[9px] pointer-events-none" id="radar-source-badge" style="color: var(--accent);">
-                T5 OFFLINE
+
+              <!-- Picker View -->
+              <div id="custom-picker-wrap" class="space-y-1.5 my-auto">
+                <div class="grid grid-cols-3 text-center font-mono-num text-[9px] uppercase" style="color: var(--text-muted);">
+                  <span>Hours</span><span>Minutes</span><span>Seconds</span>
+                </div>
+                <div class="wheel-frame">
+                  <div class="wheel-highlight"></div>
+                  <div class="wheel-fade-top"></div>
+                  <div class="wheel-fade-bot"></div>
+                  <div id="wheel-hr" class="wheel-col"></div>
+                  <div id="wheel-min" class="wheel-col"></div>
+                  <div id="wheel-sec" class="wheel-col"></div>
+                </div>
+              </div>
+
+              <!-- Active Custom Countdown View -->
+              <div id="custom-run-wrap" class="hidden flex-col items-center justify-center my-auto text-center">
+                <div id="custom-display" class="font-mono-num text-[42px] font-bold leading-none">00:05:00</div>
+                <div class="w-full h-1.5 rounded-full overflow-hidden mt-3" style="background: var(--bg-elevated);">
+                  <div id="custom-bar" class="h-full" style="width: 100%; background: var(--accent); transition: width 250ms linear;"></div>
+                </div>
+              </div>
+
+              <div class="flex gap-2">
+                <button id="custom-start-btn" onclick="toggleCustomTimer()" class="pill-btn pill-btn-accent flex-1 py-2 text-[11px]">Start Timer</button>
+                <button onclick="resetCustomTimer()" class="pill-btn px-4 py-2 text-[11px]">Clear</button>
               </div>
             </div>
 
-            <div class="glass-card p-2.5 flex items-center justify-between">
-              <div class="min-w-0 pr-2">
-                <div class="font-mono-num text-[9px] uppercase" style="color: var(--text-secondary);">Selected AP</div>
-                <div id="radar-target-name" class="text-[12px] font-semibold truncate">Waiting for T5 Wi-Fi scan</div>
-                <div id="radar-target-meta" class="font-mono-num text-[10px]" style="color: var(--accent);">Connect T5 and tap Scan T5</div>
-              </div>
-              <div class="font-mono-num text-right text-[10px] shrink-0" style="color: var(--text-secondary);">
-                <div id="radar-target-ch">CH -</div>
-                <div id="radar-target-mac">--:--:--</div>
-              </div>
+            <div class="glass-card px-3 py-1.5 flex items-center justify-between text-[10px] font-mono-num">
+              <span style="color: var(--text-secondary);">Active Alerts</span>
+              <span id="timer-status-bar" style="color: var(--accent);">IDLE</span>
             </div>
           </div>
 
-          <!-- VIEW 3: TALKING RABBIT AI (GROQ + NATIVE TUYA AI, ZERO FAKE FALLBACKS) -->
+          <!-- VIEW 2: DUAL-BAND WI-FI + BLE RF RADAR -->
+          <div id="view-radar" class="app-view p-3 justify-between">
+            <div class="flex items-center justify-between gap-1">
+              <button onclick="goHome()" class="pill-btn px-2 py-0.5 text-[10px]">
+                <svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="15 18 9 12 15 6"/></svg>
+                Back
+              </button>
+              <div class="flex gap-0.5 p-0.5 rounded-full border" style="background: var(--bg-solid); border-color: var(--border-hairline);">
+                <button id="rf-band-all" onclick="setRadarBand('all')" class="px-2 py-0.5 rounded-full text-[9px] font-semibold cursor-pointer" style="background: var(--accent); color: #fff;">All</button>
+                <button id="rf-band-wifi" onclick="setRadarBand('wifi')" class="px-2 py-0.5 rounded-full text-[9px] font-semibold cursor-pointer" style="color: var(--text-secondary);">Wi-Fi</button>
+                <button id="rf-band-ble" onclick="setRadarBand('ble')" class="px-2 py-0.5 rounded-full text-[9px] font-semibold cursor-pointer" style="color: var(--text-secondary);">BLE</button>
+              </div>
+              <div class="flex items-center gap-1">
+                <button onclick="cycleRadarRange()" id="radar-range-btn" class="pill-btn px-2 py-0.5 font-mono-num text-[9px]">25m</button>
+                <button onclick="triggerRfScan()" class="pill-btn pill-btn-accent px-2.5 py-0.5 text-[9px]">Scan</button>
+              </div>
+            </div>
+
+            <div class="glass-card my-1.5 relative overflow-hidden" style="height: 186px;">
+              <canvas id="radar-canvas" class="w-full h-full block cursor-crosshair"></canvas>
+              <div class="absolute top-2 left-2.5 font-mono-num text-[9px] pointer-events-none" id="radar-count-badge" style="color: var(--text-secondary);">
+                0 AP • 0 BLE
+              </div>
+              <div class="absolute top-2 right-2.5 font-mono-num text-[9px] pointer-events-none" id="radar-source-badge" style="color: var(--accent);">
+                READY
+              </div>
+            </div>
+
+            <!-- Selected Node Details + Compact Scroll List -->
+            <div class="glass-card p-2 flex flex-col gap-1.5 flex-1 overflow-hidden">
+              <div class="flex items-center justify-between border-b pb-1.5" style="border-color: var(--border-hairline);">
+                <div class="min-w-0 pr-2">
+                  <div class="flex items-center gap-1.5">
+                    <span id="radar-target-kind" class="font-mono-num text-[8px] px-1.5 py-0.5 rounded bg-blue-500/15 text-blue-500 font-bold">RF</span>
+                    <span id="radar-target-name" class="text-[11px] font-semibold truncate">Tap Scan for Wi-Fi &amp; BLE</span>
+                  </div>
+                  <div id="radar-target-meta" class="font-mono-num text-[9px] mt-0.5" style="color: var(--text-secondary);">Signal strength &amp; distance</div>
+                </div>
+                <div class="font-mono-num text-right text-[9px] shrink-0" style="color: var(--text-secondary);">
+                  <div id="radar-target-ch">--</div>
+                  <div id="radar-target-mac">--:--:--</div>
+                </div>
+              </div>
+              <div id="radar-list" class="space-y-1 overflow-y-auto os-scroll flex-1"></div>
+            </div>
+          </div>
+
+          <!-- VIEW 3: VOICE / TEXT ASSISTANT -->
           <div id="view-rabbit" class="app-view p-3 justify-between">
             <div class="flex items-center justify-between gap-1">
-              <span class="font-mono-num text-[10px] font-semibold uppercase tracking-widest" style="color: var(--text-secondary);">03 / RABBIT AI</span>
+              <button onclick="goHome()" class="pill-btn px-2 py-0.5 text-[10px]">
+                <svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="15 18 9 12 15 6"/></svg>
+                Back
+              </button>
               <div class="flex items-center gap-1">
-                <button onclick="cycleAiEngine()" id="rabbit-engine-btn" class="pill-btn pill-btn-accent px-2 py-0.5 font-mono-num text-[9px]">
-                  GROQ
-                </button>
-                <button onclick="toggleRabbitRenderMode()" id="rabbit-style-btn" class="pill-btn px-2 py-0.5 font-mono-num text-[9px]">
-                  DITHER
-                </button>
+                <button onclick="cycleAiEngine()" id="rabbit-engine-btn" class="pill-btn pill-btn-accent px-2 py-0.5 font-mono-num text-[9px]">GROQ</button>
+                <button onclick="toggleRabbitRenderMode()" id="rabbit-style-btn" class="pill-btn px-2 py-0.5 font-mono-num text-[9px]">DITHER</button>
                 <select id="rabbit-model-select"
-                  class="text-[10px] font-mono-num px-1.5 py-0.5 rounded-full border outline-none max-w-[104px]"
+                  class="text-[9px] font-mono-num px-1.5 py-0.5 rounded-full border outline-none max-w-[96px]"
                   style="background: var(--bg-solid); border-color: var(--border-hairline); color: var(--text-primary);">
                   <option value="qwen/qwen3.8-27b">qwen3.8-27b</option>
                   <option value="openai/gpt-oss-120b">gpt-oss-120b</option>
@@ -732,31 +750,27 @@
               </div>
             </div>
 
-            <div class="glass-card my-2 relative overflow-hidden" style="height: 184px;">
+            <div class="glass-card my-2 relative overflow-hidden" style="height: 174px;">
               <canvas id="rabbit-canvas" class="w-full h-full block cursor-pointer" onclick="pokeRabbit()"></canvas>
               <div id="rabbit-mood-pill" class="absolute top-2.5 right-2.5 font-mono-num text-[9px] px-2 py-0.5 rounded-full uppercase"
-                style="background: var(--accent-soft); color: var(--accent);">
-                IDLE
-              </div>
-              <div class="absolute bottom-2 left-3 font-mono-num text-[9px]" id="rabbit-sub-badge" style="color: var(--text-muted);">
-                GROQ API • TYPE PROMPT
-              </div>
+                style="background: var(--accent-soft); color: var(--accent);">IDLE</div>
+              <div class="absolute bottom-2 left-3 font-mono-num text-[9px]" id="rabbit-sub-badge" style="color: var(--text-muted);">GROQ API</div>
             </div>
 
-            <div class="glass-card p-2.5 mb-2 min-h-[66px] max-h-[82px] overflow-y-auto os-scroll">
+            <div class="glass-card p-2.5 mb-2 min-h-[64px] max-h-[80px] overflow-y-auto os-scroll">
               <div id="rabbit-transcript" class="text-[11px] leading-snug" style="color: var(--text-primary);">
-                Groq AI ready (type below), or tap GROQ above to switch to Native Tuya AI Voice directly on the T5 mics & speaker.
+                Ask a question below, or press Tuya to talk via the onboard microphones.
               </div>
             </div>
 
             <div class="flex items-center gap-1.5">
-              <button onclick="triggerNativeTuyaWake()" class="pill-btn px-2.5 py-2 shrink-0" title="Wake Tuya AI on T5 Mics">
+              <button onclick="triggerNativeTuyaWake()" class="pill-btn px-2.5 py-2 shrink-0" title="Wake Tuya Voice">
                 <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
-                  <path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="22"/>
+                  <path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/>
                 </svg>
-                <span class="text-[10px]">Tuya</span>
+                <span class="text-[10px]">Mic</span>
               </button>
-              <input id="rabbit-text-input" type="text" placeholder="Ask Groq or Tuya AI..."
+              <input id="rabbit-text-input" type="text" placeholder="Message assistant..."
                 onfocus="openKeyboardFor(this, 'chat')"
                 class="flex-1 min-w-0 px-3 py-2 text-[11px] rounded-full border outline-none"
                 style="background: var(--bg-solid); border-color: var(--border-hairline); color: var(--text-primary);" />
@@ -764,46 +778,137 @@
             </div>
           </div>
 
-          <!-- VIEW 4: VPS WINDOWS / DEEPSEEK HARNESS & SAVED SHORTCUTS -->
+          <!-- VIEW 4: PAINT STUDIO (DRAW + PERSISTENT SAVE + GALLERY) -->
+          <div id="view-paint" class="app-view p-3 justify-between">
+            <div class="flex items-center justify-between gap-1">
+              <button onclick="goHome()" class="pill-btn px-2 py-0.5 text-[10px]">
+                <svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="15 18 9 12 15 6"/></svg>
+                Back
+              </button>
+              <span class="font-mono-num text-[10px] font-semibold uppercase" style="color: var(--text-secondary);">Paint</span>
+              <div class="flex items-center gap-1">
+                <button onclick="undoPaint()" class="pill-btn px-2 py-0.5 text-[9px]">Undo</button>
+                <button onclick="clearPaintCanvas()" class="pill-btn px-2 py-0.5 text-[9px]">Clear</button>
+                <button onclick="savePaintDrawing()" id="paint-save-btn" class="pill-btn pill-btn-accent px-2.5 py-0.5 text-[9px]">Save</button>
+              </div>
+            </div>
+
+            <div class="glass-card my-1.5 overflow-hidden relative" style="height: 258px;">
+              <canvas id="paint-canvas" class="w-full h-full block cursor-crosshair" style="touch-action:none;"></canvas>
+            </div>
+
+            <!-- Palette & Brush Bar -->
+            <div class="glass-card p-2 flex items-center justify-between gap-1">
+              <div id="paint-colors" class="flex items-center gap-1.5"></div>
+              <div class="flex items-center gap-1">
+                <button onclick="setPaintSize(2)" id="psz-2" class="pill-btn px-1.5 py-0.5 text-[9px]">S</button>
+                <button onclick="setPaintSize(5)" id="psz-5" class="pill-btn pill-btn-accent px-1.5 py-0.5 text-[9px]">M</button>
+                <button onclick="setPaintSize(10)" id="psz-10" class="pill-btn px-1.5 py-0.5 text-[9px]">L</button>
+                <button onclick="togglePaintEraser()" id="paint-eraser-btn" class="pill-btn px-2 py-0.5 text-[9px]">Erase</button>
+              </div>
+            </div>
+
+            <!-- Saved Drawings Tray -->
+            <div id="paint-saved-strip" class="flex items-center gap-1.5 mt-1.5 h-10 overflow-x-auto os-scroll">
+              <span class="text-[9px] font-mono-num" style="color: var(--text-muted);">Tap Save to store sketches</span>
+            </div>
+          </div>
+
+          <!-- VIEW 5: PHOTOS & SAVED ARTWORKS -->
+          <div id="view-photos" class="app-view p-3 justify-between">
+            <div class="flex items-center justify-between">
+              <button onclick="goHome()" class="pill-btn px-2 py-0.5 text-[10px]">
+                <svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="15 18 9 12 15 6"/></svg>
+                Back
+              </button>
+              <span class="font-mono-num text-[10px] font-semibold uppercase" style="color: var(--text-secondary);">Photos</span>
+              <button onclick="snapScreenPhoto()" class="pill-btn pill-btn-accent px-2.5 py-0.5 text-[9px]">+ Snap</button>
+            </div>
+
+            <div id="photos-grid-view" class="grid grid-cols-3 gap-1.5 my-2 overflow-y-auto os-scroll flex-1 content-start"></div>
+
+            <!-- Photo Detail Modal inside view-photos -->
+            <div id="photo-detail-view" class="hidden flex-col flex-1 my-2 justify-between">
+              <div class="glass-card flex-1 overflow-hidden flex items-center justify-center bg-black/90 p-1">
+                <img id="photo-detail-img" class="max-w-full max-h-full object-contain rounded-lg" alt="Preview" />
+              </div>
+              <div class="flex items-center justify-between gap-1.5 mt-2">
+                <button onclick="closePhotoDetail()" class="pill-btn px-3 py-1.5 text-[10px]">Grid</button>
+                <button onclick="setActivePhotoWallpaper()" class="pill-btn px-3 py-1.5 text-[10px]">Set Wallpaper</button>
+                <button id="photo-del-btn" onclick="deleteActivePhoto()" class="pill-btn px-3 py-1.5 text-[10px]" style="color:#ef4444;">Delete</button>
+              </div>
+            </div>
+
+            <div class="glass-card px-3 py-1.5 flex items-center justify-between font-mono-num text-[9px]" style="color: var(--text-secondary);">
+              <span id="photos-count-txt">0 items</span>
+              <button onclick="clearHomeWallpaper()" class="cursor-pointer font-semibold" style="color: var(--accent);">Reset Wallpaper</button>
+            </div>
+          </div>
+
+          <!-- VIEW 6: LIVE NEWS FEED -->
+          <div id="view-news" class="app-view p-3 justify-between">
+            <div class="flex items-center justify-between gap-1">
+              <button onclick="goHome()" class="pill-btn px-2 py-0.5 text-[10px]">
+                <svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="15 18 9 12 15 6"/></svg>
+                Back
+              </button>
+              <div class="flex gap-0.5 p-0.5 rounded-full border" style="background: var(--bg-solid); border-color: var(--border-hairline);">
+                <button id="news-cat-top" onclick="loadNewsFeed('top')" class="px-2 py-0.5 rounded-full text-[9px] font-semibold cursor-pointer" style="background: var(--accent); color: #fff;">Top</button>
+                <button id="news-cat-show" onclick="loadNewsFeed('show')" class="px-2 py-0.5 rounded-full text-[9px] font-semibold cursor-pointer" style="color: var(--text-secondary);">Show</button>
+                <button id="news-cat-best" onclick="loadNewsFeed('best')" class="px-2 py-0.5 rounded-full text-[9px] font-semibold cursor-pointer" style="color: var(--text-secondary);">Best</button>
+              </div>
+              <button onclick="loadNewsFeed(newsState.cat, true)" class="pill-btn px-2 py-0.5 text-[9px]">Refresh</button>
+            </div>
+
+            <div id="news-list" class="space-y-1.5 my-2 overflow-y-auto os-scroll flex-1 pr-0.5">
+              <div class="text-[11px] p-3 text-center" style="color: var(--text-muted);">Loading live stories...</div>
+            </div>
+
+            <div id="news-reader" class="hidden glass-card p-3 my-2 flex-1 flex-col justify-between">
+              <div class="space-y-2 overflow-y-auto os-scroll">
+                <div class="font-mono-num text-[9px]" style="color: var(--accent);" id="news-r-domain">domain</div>
+                <div class="text-[13px] font-semibold leading-snug" id="news-r-title">Story Title</div>
+                <div class="font-mono-num text-[10px]" style="color: var(--text-secondary);" id="news-r-meta">0 points • 0 comments</div>
+              </div>
+              <div class="flex gap-1.5 pt-2">
+                <button onclick="closeNewsReader()" class="pill-btn px-3 py-1.5 text-[10px]">Back to List</button>
+                <button onclick="openNewsStoryUrl()" class="pill-btn pill-btn-accent flex-1 py-1.5 text-[10px]">Open Page on T5</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- VIEW 7: MIRROR & URL LOADER -->
           <div id="view-mirror" class="app-view p-3 justify-between">
             <div class="flex items-center justify-between">
-              <span class="font-mono-num text-[10px] font-semibold uppercase tracking-widest" style="color: var(--text-secondary);">04 / VPS & MIRROR</span>
-              <span id="vps-scale-badge" class="font-mono-num text-[9px] px-2 py-0.5 rounded-full"
-                style="background: var(--accent-soft); color: var(--accent);">
-                320×480 FIT
-              </span>
+              <button onclick="goHome()" class="pill-btn px-2 py-0.5 text-[10px]">
+                <svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="15 18 9 12 15 6"/></svg>
+                Back
+              </button>
+              <span class="font-mono-num text-[10px] font-semibold uppercase" style="color: var(--text-secondary);">Mirror &amp; Web</span>
+              <span id="vps-scale-badge" class="font-mono-num text-[9px] px-2 py-0.5 rounded-full" style="background: var(--accent-soft); color: var(--accent);">320×480</span>
             </div>
 
             <div class="space-y-2 my-2 overflow-y-auto os-scroll flex-1 pr-0.5">
               <div class="glass-card p-2.5 space-y-1.5">
                 <div class="flex items-center justify-between">
-                  <span class="text-[11px] font-semibold">Launch & Pin VPS / App URL</span>
-                  <button onclick="saveCurrentShortcut('vps')" class="font-mono-num text-[9px] px-2 py-0.5 rounded-full cursor-pointer" style="background: var(--accent-soft); color: var(--accent);">
-                    + Pin Shortcut
-                  </button>
+                  <span class="text-[11px] font-semibold">Open &amp; Pin URL</span>
+                  <button onclick="saveCurrentShortcut('vps')" class="font-mono-num text-[9px] px-2 py-0.5 rounded-full cursor-pointer" style="background: var(--accent-soft); color: var(--accent);">+ Pin</button>
                 </div>
-                <input id="vps-name-input" type="text" placeholder="Shortcut label (e.g. DeepSeek VPS)"
-                  onfocus="openKeyboardFor(this, 'label')"
+                <input id="vps-name-input" type="text" placeholder="Label" onfocus="openKeyboardFor(this, 'label')"
                   class="w-full px-2.5 py-1 text-[10px] rounded-xl border outline-none"
                   style="background: var(--bg-elevated); border-color: var(--border-hairline); color: var(--text-primary);" />
-                <input id="vps-url-input" type="text" placeholder="https://your-vps-domain.com"
-                  onfocus="openKeyboardFor(this, 'vps')"
+                <input id="vps-url-input" type="text" placeholder="https://example.com" onfocus="openKeyboardFor(this, 'vps')"
                   class="w-full px-2.5 py-1.5 text-[10px] font-mono-num rounded-xl border outline-none"
                   style="background: var(--bg-elevated); border-color: var(--border-hairline); color: var(--text-primary);" />
                 <div class="flex gap-1.5">
-                  <button onclick="launchVpsUrl(320, 480)" class="pill-btn pill-btn-accent flex-1 py-1.5 text-[10px]">
-                    Mobile (320×480)
-                  </button>
-                  <button onclick="launchVpsUrl(640, 960)" class="pill-btn flex-1 py-1.5 text-[10px]">
-                    Windows Fit (640×960)
-                  </button>
+                  <button onclick="launchVpsUrl(320, 480)" class="pill-btn pill-btn-accent flex-1 py-1.5 text-[10px]">320×480 Fit</button>
+                  <button onclick="launchVpsUrl(640, 960)" class="pill-btn flex-1 py-1.5 text-[10px]">640×960 Desktop</button>
                 </div>
               </div>
 
-              <!-- Persistent Saved Shortcuts -->
               <div class="glass-card p-2.5 space-y-1.5">
                 <div class="flex items-center justify-between">
-                  <span class="font-mono-num text-[9px] uppercase" style="color: var(--text-secondary);">Saved Shortcuts (Persistent)</span>
+                  <span class="font-mono-num text-[9px] uppercase" style="color: var(--text-secondary);">Saved Shortcuts</span>
                   <span id="shortcut-count-vps" class="font-mono-num text-[9px]" style="color: var(--accent);">0</span>
                 </div>
                 <div id="vps-shortcuts-list" class="space-y-1.5"></div>
@@ -811,129 +916,134 @@
 
               <div class="glass-card p-2.5 space-y-1">
                 <div class="flex items-center justify-between">
-                  <span class="text-[11px] font-semibold">Screen Mirror Sender</span>
+                  <span class="text-[11px] font-semibold">Screen Mirror</span>
                   <span class="font-mono-num text-[9px]" style="color: var(--accent);">/mirror</span>
                 </div>
                 <p class="text-[10px] leading-snug" style="color: var(--text-secondary);">
-                  Open <span class="font-mono-num font-semibold" style="color: var(--text-primary);" id="mirror-hint-url">/mirror</span> on any PC/VPS browser → click <b>Start Screen Mirror</b>.
+                  Open <span class="font-mono-num font-semibold" style="color: var(--text-primary);" id="mirror-hint-url">/mirror</span> on your PC/phone browser and click Start Screen Mirror.
                 </p>
               </div>
             </div>
 
             <div class="glass-card px-3 py-1.5 font-mono-num text-[10px] truncate" style="color: var(--text-secondary);">
-              <span style="color: var(--accent);">●</span> <span id="vps-status-log">Ready to stream or pin URLs</span>
+              <span id="vps-status-log">Ready</span>
             </div>
           </div>
 
-          <!-- VIEW 5: LIVE T5 HARDWARE & WI-FI MANAGER (REAL DEVICE CONTROL) -->
+          <!-- VIEW 8: DEVICE HARDWARE & WI-FI -->
           <div id="view-hw" class="app-view p-3 justify-between">
             <div class="flex items-center justify-between">
-              <span class="font-mono-num text-[10px] font-semibold uppercase tracking-widest" style="color: var(--text-secondary);">05 / T5 & WI-FI</span>
-              <span id="hw-conn-badge" class="font-mono-num text-[9px] px-2 py-0.5 rounded-full"
-                style="background: var(--accent-soft); color: var(--accent);">
-                OFFLINE
-              </span>
+              <button onclick="goHome()" class="pill-btn px-2 py-0.5 text-[10px]">
+                <svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="15 18 9 12 15 6"/></svg>
+                Back
+              </button>
+              <span class="font-mono-num text-[10px] font-semibold uppercase" style="color: var(--text-secondary);">T5 Hardware</span>
+              <span id="hw-conn-badge" class="font-mono-num text-[9px] px-2 py-0.5 rounded-full" style="background: var(--accent-soft); color: var(--accent);">OFFLINE</span>
             </div>
 
             <div class="space-y-2 my-2 overflow-y-auto os-scroll flex-1 pr-0.5">
-              <!-- Live Wi-Fi Connect on Device -->
+              <!-- Visual LED Toggle + Telemetry -->
+              <div class="glass-card p-2.5 space-y-2">
+                <div class="flex items-center justify-between">
+                  <div class="flex items-center gap-2">
+                    <span id="led-dot" class="w-2.5 h-2.5 rounded-full bg-neutral-400"></span>
+                    <div>
+                      <div class="text-[11px] font-semibold">Board Status LED</div>
+                      <div id="led-state-txt" class="font-mono-num text-[9px]" style="color: var(--text-secondary);">GPIO 1 • OFF</div>
+                    </div>
+                  </div>
+                  <div id="led-switch" onclick="toggleLedState()" class="switch-pill" role="switch" aria-checked="false">
+                    <div class="switch-thumb"></div>
+                  </div>
+                </div>
+                <div class="grid grid-cols-2 gap-1 font-mono-num text-[9px] pt-1 border-t" style="border-color: var(--border-hairline); color: var(--text-secondary);">
+                  <div id="hw-ip-txt">IP: --</div>
+                  <div id="hw-fps-txt">FPS: --</div>
+                  <div id="hw-heap-txt">HEAP: --</div>
+                  <div id="hw-psram-txt">PSRAM: --</div>
+                </div>
+              </div>
+
+              <!-- Wi-Fi Connect -->
               <div class="glass-card p-2.5 space-y-1.5">
                 <div class="flex items-center justify-between">
-                  <span class="text-[11px] font-semibold">Connect T5 Wi-Fi (Saved to Flash)</span>
-                  <button onclick="triggerRealWifiScan()" class="pill-btn pill-btn-accent px-2.5 py-0.5 text-[9px]">Scan</button>
+                  <span class="text-[11px] font-semibold">Wi-Fi Network</span>
+                  <button onclick="triggerRfScan()" class="pill-btn pill-btn-accent px-2.5 py-0.5 text-[9px]">Scan</button>
                 </div>
-                <div id="wifi-scan-chips" class="flex flex-wrap gap-1 max-h-[54px] overflow-y-auto os-scroll">
-                  <span class="font-mono-num text-[9px]" style="color: var(--text-muted);">Tap Scan to list nearby 2.4GHz SSIDs</span>
+                <div id="wifi-scan-chips" class="flex flex-wrap gap-1 max-h-[50px] overflow-y-auto os-scroll">
+                  <span class="font-mono-num text-[9px]" style="color: var(--text-muted);">Tap Scan to list SSIDs</span>
                 </div>
-                <input id="wifi-ssid-input" type="text" placeholder="2.4 GHz Wi-Fi SSID"
-                  onfocus="openKeyboardFor(this, 'wifi')"
+                <input id="wifi-ssid-input" type="text" placeholder="2.4 GHz SSID" onfocus="openKeyboardFor(this, 'wifi')"
                   class="w-full px-2.5 py-1 text-[10px] font-mono-num rounded-xl border outline-none"
                   style="background: var(--bg-elevated); border-color: var(--border-hairline); color: var(--text-primary);" />
                 <div class="flex gap-1.5">
-                  <input id="wifi-pass-input" type="password" placeholder="Wi-Fi Password"
-                    onfocus="openKeyboardFor(this, 'wifi')"
+                  <input id="wifi-pass-input" type="password" placeholder="Password" onfocus="openKeyboardFor(this, 'wifi')"
                     class="flex-1 min-w-0 px-2.5 py-1 text-[10px] font-mono-num rounded-xl border outline-none"
                     style="background: var(--bg-elevated); border-color: var(--border-hairline); color: var(--text-primary);" />
                   <button onclick="connectT5Wifi()" class="pill-btn pill-btn-accent px-3 py-1 text-[10px]">Join</button>
                 </div>
               </div>
 
-              <!-- Cloud / Local Bridge URL Switcher -->
+              <!-- Bridge WS -->
               <div class="glass-card p-2.5 space-y-1.5">
-                <div class="flex items-center justify-between">
-                  <span class="text-[11px] font-semibold">Switch Bridge Server (ws:// or wss://)</span>
-                </div>
+                <div class="text-[11px] font-semibold">Bridge WebSocket URL</div>
                 <div class="flex gap-1.5">
-                  <input id="bridge-target-input" type="text" placeholder="wss://your-cloud-app.hf.space/ws"
-                    onfocus="openKeyboardFor(this, 'bridge')"
+                  <input id="bridge-target-input" type="text" placeholder="wss://domain/ws" onfocus="openKeyboardFor(this, 'bridge')"
                     class="flex-1 min-w-0 px-2.5 py-1 text-[10px] font-mono-num rounded-xl border outline-none"
                     style="background: var(--bg-elevated); border-color: var(--border-hairline); color: var(--text-primary);" />
                   <button onclick="setT5BridgeTarget()" class="pill-btn px-3 py-1 text-[10px]">Set</button>
                 </div>
               </div>
-
-              <!-- Real Hardware Telemetry & Quick Controls -->
-              <div class="glass-card p-2.5 space-y-1.5">
-                <div class="grid grid-cols-2 gap-1 font-mono-num text-[9px]" style="color: var(--text-secondary);">
-                  <div id="hw-ip-txt">IP: --</div>
-                  <div id="hw-fps-txt">FPS: --</div>
-                  <div id="hw-heap-txt">HEAP: --</div>
-                  <div id="hw-psram-txt">PSRAM: --</div>
-                </div>
-                <div class="grid grid-cols-3 gap-1.5 pt-1">
-                  <button onclick="sendT5Cmd({cmd:'led', on:true})" class="pill-btn py-1 text-[10px]">LED On</button>
-                  <button onclick="sendT5Cmd({cmd:'led', on:false})" class="pill-btn py-1 text-[10px]">LED Off</button>
-                  <button onclick="triggerNativeTuyaWake()" class="pill-btn pill-btn-accent py-1 text-[10px]">Tuya AI</button>
-                </div>
-              </div>
             </div>
 
             <div class="glass-card px-3 py-1.5 font-mono-num text-[10px] truncate" style="color: var(--text-secondary);">
-              <span style="color: var(--accent);">●</span> <span id="hw-status-log">T5 hardware telemetry</span>
+              <span id="hw-status-log">Ready</span>
             </div>
           </div>
 
-          <!-- VIEW 6: QUANTIZED BAYER DITHER STUDIO -->
+          <!-- VIEW 9: INTERACTIVE VISUALS -->
           <div id="view-studio" class="app-view p-3 justify-between">
             <div class="flex items-center justify-between">
-              <span class="font-mono-num text-[10px] font-semibold uppercase tracking-widest" style="color: var(--text-secondary);">06 / DITHER STUDIO</span>
-              <span id="studio-art-label" class="font-mono-num text-[9px] px-2 py-0.5 rounded-full"
-                style="background: var(--accent-soft); color: var(--accent);">
-                01 • TILE GLOBE
-              </span>
+              <button onclick="goHome()" class="pill-btn px-2 py-0.5 text-[10px]">
+                <svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="15 18 9 12 15 6"/></svg>
+                Back
+              </button>
+              <span id="studio-art-label" class="font-mono-num text-[9px] px-2 py-0.5 rounded-full" style="background: var(--accent-soft); color: var(--accent);">GLOBE</span>
             </div>
 
             <div class="glass-card my-2 flex-1 relative overflow-hidden">
               <canvas id="studio-canvas" class="w-full h-full block cursor-crosshair"></canvas>
               <div class="absolute bottom-2.5 left-3 right-3 flex items-center justify-between pointer-events-none">
-                <span class="font-editorial text-[20px] leading-none" id="studio-editorial-caption">Mapping Global Liquidity</span>
-                <span class="font-mono-num text-[9px]" style="color: var(--text-secondary);">DRAG TO RIPPLE</span>
+                <span class="font-medium text-[12px]" id="studio-editorial-caption">Rotating Sphere</span>
+                <span class="font-mono-num text-[9px]" style="color: var(--text-secondary);">Touch to ripple</span>
               </div>
             </div>
 
             <div class="grid grid-cols-4 gap-1.5">
               <button onclick="setStudioArtwork('globe')" id="art-btn-globe" class="pill-btn pill-btn-accent py-1.5 text-[10px]">Globe</button>
               <button onclick="setStudioArtwork('wave')" id="art-btn-wave" class="pill-btn py-1.5 text-[10px]">Wave</button>
-              <button onclick="setStudioArtwork('bust')" id="art-btn-bust" class="pill-btn py-1.5 text-[10px]">Bust</button>
-              <button onclick="setStudioArtwork('shark')" id="art-btn-shark" class="pill-btn py-1.5 text-[10px]">Shark</button>
+              <button onclick="setStudioArtwork('bust')" id="art-btn-bust" class="pill-btn py-1.5 text-[10px]">Orb</button>
+              <button onclick="setStudioArtwork('grid')" id="art-btn-grid" class="pill-btn py-1.5 text-[10px]">Grid</button>
             </div>
           </div>
 
-          <!-- VIEW 7: ZERO-REFLASH WEB MODULE LOADER + SHORTCUTS -->
+          <!-- VIEW 10: WEB MODULE & SHORTCUTS -->
           <div id="view-web" class="app-view p-3 justify-between">
             <div class="flex items-center justify-between">
-              <span class="font-mono-num text-[10px] font-semibold uppercase tracking-widest" style="color: var(--text-secondary);">07 / WEB MODULE</span>
-              <button onclick="saveCurrentShortcut('web')" class="pill-btn px-2.5 py-0.5 text-[10px]" style="color: var(--accent);">+ Pin URL</button>
+              <button onclick="goHome()" class="pill-btn px-2 py-0.5 text-[10px]">
+                <svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="15 18 9 12 15 6"/></svg>
+                Back
+              </button>
+              <span class="font-mono-num text-[10px] font-semibold uppercase" style="color: var(--text-secondary);">Web Apps</span>
+              <button onclick="saveCurrentShortcut('web')" class="pill-btn px-2.5 py-0.5 text-[10px]" style="color: var(--accent);">+ Pin</button>
             </div>
 
             <div class="space-y-1.5 my-2">
-              <input id="web-name-input" type="text" placeholder="Shortcut Name (optional)"
-                onfocus="openKeyboardFor(this, 'label')"
+              <input id="web-name-input" type="text" placeholder="Shortcut Name" onfocus="openKeyboardFor(this, 'label')"
                 class="w-full px-3 py-1 text-[10px] rounded-full border outline-none"
                 style="background: var(--bg-solid); border-color: var(--border-hairline); color: var(--text-primary);" />
               <div class="flex gap-1.5">
-                <input id="web-url-input" type="text" placeholder="https://your-app.vercel.app"
-                  onfocus="openKeyboardFor(this, 'url')"
+                <input id="web-url-input" type="text" placeholder="https://example.com" onfocus="openKeyboardFor(this, 'url')"
                   class="flex-1 min-w-0 px-3 py-1.5 text-[11px] font-mono-num rounded-full border outline-none"
                   style="background: var(--bg-solid); border-color: var(--border-hairline); color: var(--text-primary);" />
                 <button onclick="loadCustomUrl()" class="pill-btn pill-btn-accent px-3.5 py-1.5 text-[11px]">Go</button>
@@ -942,18 +1052,18 @@
 
             <div class="glass-card flex-1 relative overflow-hidden flex flex-col">
               <div id="web-presets-panel" class="p-3 space-y-2 overflow-y-auto os-scroll flex-1">
-                <div class="font-editorial text-[22px] leading-none">Saved Web Shortcuts</div>
+                <div class="text-[12px] font-semibold">Saved Shortcuts</div>
                 <div id="web-shortcuts-list" class="space-y-1.5"></div>
-                <div class="pt-1 border-t" style="border-color: var(--border-hairline);">
-                  <div class="font-mono-num text-[9px] mb-1.5 uppercase" style="color: var(--text-secondary);">Instant HTML Applets (/preview)</div>
+                <div class="pt-2 border-t" style="border-color: var(--border-hairline);">
+                  <div class="font-mono-num text-[9px] mb-1.5 uppercase" style="color: var(--text-secondary);">Built-in Modules</div>
                   <div class="space-y-1.5">
                     <button onclick="loadDemoHtmlApplet('matrix')" class="pill-btn w-full justify-between px-3 py-1.5 text-[10px]">
-                      <span>T5 Telemetry Matrix</span>
-                      <span class="font-mono-num text-[9px]" style="color: var(--accent);">HTML5</span>
+                      <span>T5 Telemetry Monitor</span>
+                      <span class="font-mono-num text-[9px]" style="color: var(--accent);">LIVE</span>
                     </button>
                     <button onclick="loadDemoHtmlApplet('breathe')" class="pill-btn w-full justify-between px-3 py-1.5 text-[10px]">
-                      <span>Halftone Breath Pacer</span>
-                      <span class="font-mono-num text-[9px]" style="color: var(--accent);">CANVAS</span>
+                      <span>Breath Pacer</span>
+                      <span class="font-mono-num text-[9px]" style="color: var(--accent);">FOCUS</span>
                     </button>
                   </div>
                 </div>
@@ -965,57 +1075,61 @@
 
         <!-- 3. HOME GESTURE BAR -->
         <footer id="home-gesture-bar" onclick="goHome()"
-          class="h-[22px] shrink-0 flex items-center justify-center cursor-pointer z-50">
+          class="h-[20px] shrink-0 flex items-center justify-center cursor-pointer z-50">
           <div class="w-28 h-1 rounded-full transition-all duration-200 hover:w-32"
-            style="background-color: var(--text-primary); opacity: 0.38;"></div>
+            style="background-color: var(--text-primary); opacity: 0.35;"></div>
         </footer>
 
-        <!-- 4. FROSTED CONTROL CENTER -->
+        <!-- 4. CONTROL CENTER -->
         <section id="control-center">
           <div class="flex items-center justify-between">
             <div>
-              <div class="font-editorial text-[26px] leading-none">Control Center</div>
-              <div class="font-mono-num text-[9px] mt-0.5" style="color: var(--text-secondary);" id="cc-hw-summary">TUYA T5-AI • BRIDGE</div>
+              <div class="text-[18px] font-bold leading-none">Control Center</div>
+              <div class="font-mono-num text-[9px] mt-1" style="color: var(--text-secondary);" id="cc-hw-summary">TUYA T5-AI</div>
             </div>
             <button onclick="toggleControlCenter()" class="pill-btn px-3 py-1 text-[11px]">Done</button>
           </div>
 
-          <div class="grid grid-cols-2 gap-2.5 my-2">
+          <div class="grid grid-cols-2 gap-2 my-2">
             <button onclick="toggleTheme()" class="glass-card p-3 flex items-center justify-between cursor-pointer">
               <div class="text-left">
-                <div class="text-[11px] font-semibold">Appearance</div>
-                <div id="cc-theme-sub" class="font-mono-num text-[9px]" style="color: var(--accent);">LIGHT GALLERY</div>
+                <div class="text-[11px] font-semibold">Theme</div>
+                <div id="cc-theme-sub" class="font-mono-num text-[9px]" style="color: var(--accent);">LIGHT</div>
               </div>
-              <span class="w-7 h-7 rounded-full flex items-center justify-center" style="background: var(--accent-soft); color: var(--accent);">◐</span>
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="color: var(--accent);">
+                <circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>
+              </svg>
             </button>
 
-            <button onclick="toggleControlCenter(); launchApp('hw');" class="glass-card p-3 flex items-center justify-between cursor-pointer">
+            <div class="glass-card p-3 flex items-center justify-between">
               <div class="text-left">
-                <div class="text-[11px] font-semibold">T5 Wi-Fi</div>
-                <div id="cc-wifi-sub" class="font-mono-num text-[9px]" style="color: var(--accent);">CONFIGURE</div>
+                <div class="text-[11px] font-semibold">Board LED</div>
+                <div id="cc-led-sub" class="font-mono-num text-[9px]" style="color: var(--text-secondary);">OFF</div>
               </div>
-              <span class="w-7 h-7 rounded-full flex items-center justify-center" style="background: var(--accent-soft); color: var(--accent);">⌘</span>
-            </button>
+              <div id="cc-led-switch" onclick="toggleLedState()" class="switch-pill" role="switch" aria-checked="false">
+                <div class="switch-thumb"></div>
+              </div>
+            </div>
           </div>
 
-          <!-- REAL Hardware PWM Backlight -->
+          <!-- Backlight -->
           <div class="glass-card p-3 space-y-1.5">
             <div class="flex justify-between font-mono-num text-[10px]">
-              <span style="color: var(--text-secondary);">ILI9488 PWM BACKLIGHT</span>
+              <span style="color: var(--text-secondary);">DISPLAY BRIGHTNESS</span>
               <span id="brightness-val">100%</span>
             </div>
             <input type="range" min="10" max="100" value="100" oninput="setBrightness(this.value)"
               class="w-full accent-blue-600 h-1.5 rounded-lg cursor-pointer" />
           </div>
 
-          <!-- Groq API Key Status / Update (Server-side .env or runtime) -->
+          <!-- Groq API Key -->
           <div class="glass-card p-3 space-y-1.5">
             <div class="flex justify-between items-center font-mono-num text-[10px]">
-              <span style="color: var(--text-secondary);">GROQ API KEY (NO OPENROUTER)</span>
+              <span style="color: var(--text-secondary);">GROQ API KEY</span>
               <span id="cc-key-badge" style="color: var(--accent);">CHECKING</span>
             </div>
             <div class="flex gap-1.5">
-              <input id="groq-key-input" type="password" placeholder="gsk_... (saved on bridge)"
+              <input id="groq-key-input" type="password" placeholder="gsk_..."
                 onfocus="openKeyboardFor(this, 'groq_key')"
                 class="flex-1 min-w-0 px-3 py-1.5 text-[11px] font-mono-num rounded-full border outline-none"
                 style="background: var(--bg-elevated); border-color: var(--border-hairline); color: var(--text-primary);" />
@@ -1024,10 +1138,10 @@
           </div>
         </section>
 
-        <!-- 5. BUILT-IN TOUCH QWERTY KEYBOARD -->
+        <!-- 5. ON-SCREEN TOUCH KEYBOARD -->
         <div id="virtual-keyboard">
           <div class="flex items-center justify-between px-1.5 pb-1.5 text-[10px]">
-            <span id="kb-target-label" class="font-mono-num" style="color: var(--text-secondary);">TOUCH KEYBOARD</span>
+            <span id="kb-target-label" class="font-mono-num" style="color: var(--text-secondary);">KEYBOARD</span>
             <div class="flex gap-1.5">
               <button onmousedown="event.preventDefault(); kbInsert('https://')" class="kb-key kb-key-fn px-2 !h-5">https://</button>
               <button onmousedown="event.preventDefault(); kbInsert('wss://')" class="kb-key kb-key-fn px-2 !h-5">wss://</button>
@@ -1047,9 +1161,10 @@
       soundFx: true,
       activeApp: 'home',
       homePage: 0,
-      aiEngine: 'groq', // 'groq' | 'tuya'
+      aiEngine: 'groq',
+      ledOn: false,
       shortcuts: [],
-      status: { connected: false, t5: {}, aps: [], groqConfigured: false, fps: 0 },
+      status: { connectedBoards: 0, t5: {}, aps: [], bleDevices: [], groqConfigured: false, fps: 0 },
       kbTargetInput: null,
       kbMode: 'text',
       kbShift: false,
@@ -1071,18 +1186,22 @@
       }
       document.getElementById('mirror-hint-url').textContent = `${location.origin}/mirror`;
       applyTheme(OS.theme);
+      restoreHomeWallpaper();
       renderKeyboard();
       updateAllClocks();
       setInterval(updateAllClocks, 1000);
 
       initHeroDitherCanvas();
+      initWheelPickers();
       initRadar();
       initRabbit();
+      initPaint();
       initStudioCanvas();
       setupHomeSwipe();
       setupBottomGesture();
 
       loadShortcuts();
+      loadPhotosGallery();
       pollStatus();
       setInterval(pollStatus, 2000);
     });
@@ -1104,10 +1223,15 @@
         gain.connect(audioCtx.destination);
         osc.start();
         osc.stop(audioCtx.currentTime + duration);
-      } catch (e) {}
+      } catch {}
     }
 
-    /* ---------------- Theme, Control Center & Dynamic Island ---------------- */
+    function playChime() {
+      playClickSound(660, 0.16, 0.07);
+      setTimeout(() => playClickSound(880, 0.25, 0.07), 160);
+    }
+
+    /* ---------------- Theme, LED Switch, Wallpaper, Control Center ---------------- */
     function applyTheme(mode) {
       OS.theme = mode;
       localStorage.setItem('tuya_os_theme', mode);
@@ -1115,7 +1239,7 @@
       screenEl.classList.add(`theme-${mode}`);
       const isDark = mode === 'dark';
       document.getElementById('desk-theme-txt').textContent = isDark ? 'Dark' : 'Light';
-      document.getElementById('cc-theme-sub').textContent = isDark ? 'OLED OBSIDIAN' : 'LIGHT GALLERY';
+      document.getElementById('cc-theme-sub').textContent = isDark ? 'DARK' : 'LIGHT';
     }
 
     function toggleTheme() {
@@ -1128,13 +1252,55 @@
       document.getElementById('control-center').classList.toggle('open');
     }
 
+    function syncLedVisual(on) {
+      OS.ledOn = Boolean(on);
+      ['led-switch', 'cc-led-switch'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) {
+          el.classList.toggle('on', OS.ledOn);
+          el.setAttribute('aria-checked', String(OS.ledOn));
+        }
+      });
+      const dot = document.getElementById('led-dot');
+      if (dot) {
+        dot.className = `w-2.5 h-2.5 rounded-full ${OS.ledOn ? 'bg-emerald-500 shadow-[0_0_8px_#22c55e]' : 'bg-neutral-400'}`;
+      }
+      const txt = document.getElementById('led-state-txt');
+      if (txt) txt.textContent = `GPIO 1 • ${OS.ledOn ? 'ON' : 'OFF'}`;
+      const cc = document.getElementById('cc-led-sub');
+      if (cc) cc.textContent = OS.ledOn ? 'ON' : 'OFF';
+    }
+
+    let ledManualLockUntil = 0;
+    async function toggleLedState() {
+      const next = !OS.ledOn;
+      ledManualLockUntil = Date.now() + 2500;
+      syncLedVisual(next);
+      playClickSound(next ? 780 : 520);
+      const r = await sendT5Cmd({ cmd: 'led', on: next });
+      document.getElementById('hw-status-log').textContent = r.sent
+        ? `LED switched ${next ? 'ON' : 'OFF'}`
+        : `LED ${next ? 'ON' : 'OFF'} (T5 offline)`;
+    }
+
     async function setBrightness(val) {
       document.getElementById('brightness-val').textContent = `${val}%`;
       await sendT5Cmd({ cmd: 'backlight', value: Number(val) });
     }
 
-    let diExpanded = false;
-    let diToastTimer = null;
+    function restoreHomeWallpaper() {
+      const wp = localStorage.getItem('tuya_os_wallpaper');
+      if (wp) screenEl.style.backgroundImage = `linear-gradient(rgba(8,8,11,0.42), rgba(8,8,11,0.42)), url("${wp}")`;
+      else screenEl.style.backgroundImage = '';
+    }
+
+    function clearHomeWallpaper() {
+      localStorage.removeItem('tuya_os_wallpaper');
+      restoreHomeWallpaper();
+      notifyDynamicIsland('Wallpaper Reset', 'Default surface restored', 'UI');
+    }
+
+    let diExpanded = false, diToastTimer = null;
     function toggleDynamicIsland(forceState = null) {
       playClickSound(680, 0.02);
       diExpanded = forceState !== null ? forceState : !diExpanded;
@@ -1167,21 +1333,20 @@
       const apiKey = document.getElementById('groq-key-input').value.trim();
       closeKeyboard();
       const res = await fetch('/api/groq/config', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ apiKey })
       });
       const data = await res.json();
       if (res.ok && data.configured) {
         document.getElementById('groq-key-input').value = '';
-        notifyDynamicIsland('Groq Configured', 'Live Groq LLM ready', 'GROQ OK');
+        notifyDynamicIsland('Groq Saved', 'API key active', 'OK');
         pollStatus();
       } else {
-        notifyDynamicIsland('Groq Key Error', data.error || 'Invalid key', 'ERR');
+        notifyDynamicIsland('Key Error', data.error || 'Invalid key', 'ERR');
       }
     }
 
-    /* ---------------- Navigation & Home Swiper ---------------- */
+    /* ---------------- Navigation & Home Swipe ---------------- */
     function launchApp(appId) {
       playClickSound(680, 0.022);
       closeKeyboard();
@@ -1193,10 +1358,15 @@
 
       if (appId === 'radar') {
         resizeCanvasById('radar-canvas');
-        if (OS.status.connected && (!OS.status.aps || OS.status.aps.length === 0)) triggerRealWifiScan();
+        if (OS.status.connectedBoards > 0 && OS.status.aps.length === 0 && OS.status.bleDevices.length === 0) {
+          triggerRfScan();
+        }
       }
       if (appId === 'rabbit') resizeCanvasById('rabbit-canvas');
       if (appId === 'studio') resizeCanvasById('studio-canvas');
+      if (appId === 'paint') initPaintSize();
+      if (appId === 'photos') loadPhotosGallery();
+      if (appId === 'news' && newsState.items.length === 0) loadNewsFeed('top');
     }
 
     function goHome() {
@@ -1247,16 +1417,17 @@
       if (!canvas) return;
       const rect = canvas.getBoundingClientRect();
       const dpr = window.devicePixelRatio || 1;
-      canvas.width = rect.width * dpr;
-      canvas.height = rect.height * dpr;
+      if (rect.width > 0 && rect.height > 0) {
+        canvas.width = rect.width * dpr;
+        canvas.height = rect.height * dpr;
+      }
     }
 
-    /* ---------------- Real T5 Telemetry, Wi-Fi & Hardware Commands ---------------- */
+    /* ---------------- Telemetry & Device Control ---------------- */
     async function sendT5Cmd(payload) {
       try {
         const res = await fetch('/api/t5/cmd', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify(payload)
         });
         return await res.json();
@@ -1279,40 +1450,38 @@
         document.getElementById('di-exp-dot').className = `w-2 h-2 rounded-full ${connected ? 'bg-emerald-400' : 'bg-amber-400'}`;
 
         if (!diExpanded) {
-          document.getElementById('di-label').textContent = connected ? (t5.aiState || 'T5 LIVE') : 'BRIDGE';
+          document.getElementById('di-label').textContent = connected ? (t5.aiState || 'ONLINE') : 'BRIDGE';
         }
-        document.getElementById('di-exp-badge').textContent = connected ? `${d.fps || 0} FPS` : 'NO T5';
-        document.getElementById('di-exp-sub').textContent = connected
-          ? `T5 ${t5.ip || ''} • ${t5.aiState || 'READY'}`
-          : 'No T5 board connected on WebSocket';
+        document.getElementById('di-exp-badge').textContent = connected ? `${d.fps || 0} FPS` : 'OFFLINE';
+        document.getElementById('di-exp-sub').textContent = connected ? `T5 ${t5.ip || ''} • ${t5.aiState || 'READY'}` : 'Waiting for T5 board';
 
         document.getElementById('home-hw-line').textContent = connected
-          ? `T5 ${t5.ip || ''} • ${d.fps || 0} FPS • ${t5.aiState || 'READY'}`
-          : 'T5 offline — connect in T5 & Wi-Fi';
-        document.getElementById('chrono-bridge-stat').textContent = `${d.fps || 0} FPS • ${connected ? 'T5 LINKED' : 'LOCAL'}`;
+          ? `T5 ${t5.ip || ''} • ${d.fps || 0} FPS • RTT ${t5.rttMs || 0}ms`
+          : 'T5 offline — connect in Device';
+        document.getElementById('chrono-bridge-stat').textContent = `${d.fps || 0} FPS • ${connected ? 'LINKED' : 'LOCAL'}`;
 
-        document.getElementById('hw-conn-badge').textContent = connected ? 'LINKED' : 'OFFLINE';
+        document.getElementById('hw-conn-badge').textContent = connected ? 'ONLINE' : 'OFFLINE';
         document.getElementById('hw-conn-badge').style.color = connected ? 'var(--status-ok)' : 'var(--accent)';
-        document.getElementById('cc-wifi-sub').textContent = connected ? (t5.ip || 'ONLINE') : 'CONFIGURE';
         document.getElementById('hw-ip-txt').textContent = `IP: ${t5.ip || '--'}`;
-        document.getElementById('hw-fps-txt').textContent = `FPS: ${d.fps || 0}`;
+        document.getElementById('hw-fps-txt').textContent = `FPS: ${t5.decFps || d.fps || 0} (${t5.decMs || 0}ms)`;
         document.getElementById('hw-heap-txt').textContent = `HEAP: ${t5.heap ? Math.round(t5.heap / 1024) + 'KB' : '--'}`;
-        document.getElementById('hw-psram-txt').textContent = `PSRAM: ${t5.psram ? Math.round(t5.psram / 1024) + 'KB' : '--'}`;
+        document.getElementById('hw-psram-txt').textContent = `PSRAM: ${t5.psram ? (t5.psram / 1048576).toFixed(1) + 'MB' : '--'}`;
+
+        if (Date.now() > ledManualLockUntil && typeof t5.ledOn === 'boolean') {
+          syncLedVisual(t5.ledOn);
+        }
 
         const gBadge = document.getElementById('cc-key-badge');
-        gBadge.textContent = d.groqConfigured ? 'GROQ READY' : 'KEY MISSING';
+        gBadge.textContent = d.groqConfigured ? 'READY' : 'MISSING';
         gBadge.style.color = d.groqConfigured ? 'var(--status-ok)' : 'var(--accent-ochre)';
 
-        if (Array.isArray(d.aps)) {
-          updateRealRadarTargets(d.aps);
-          renderWifiScanChips(d.aps);
-        }
+        updateRealRadarTargets(d.aps || [], d.bleDevices || []);
+        if (Array.isArray(d.aps) && d.aps.length > 0) renderWifiScanChips(d.aps);
       } catch {}
     }
 
     function renderWifiScanChips(aps) {
       const box = document.getElementById('wifi-scan-chips');
-      if (!aps || aps.length === 0) return;
       box.innerHTML = '';
       aps.slice(0, 8).forEach(ap => {
         const btn = document.createElement('button');
@@ -1326,14 +1495,14 @@
       });
     }
 
-    async function triggerRealWifiScan() {
+    async function triggerRfScan() {
       playClickSound(740);
       document.getElementById('radar-source-badge').textContent = 'SCANNING...';
-      document.getElementById('hw-status-log').textContent = 'Triggering real Wi-Fi scan on T5...';
-      const r = await sendT5Cmd({ cmd: 'wifi_scan' });
+      document.getElementById('hw-status-log').textContent = 'Scanning Wi-Fi + BLE on T5...';
+      const r = await sendT5Cmd({ cmd: 'rf_scan' });
       if (!r.sent) {
         document.getElementById('radar-source-badge').textContent = 'T5 OFFLINE';
-        document.getElementById('hw-status-log').textContent = 'T5 board not connected over WebSocket';
+        document.getElementById('hw-status-log').textContent = 'T5 not connected over WebSocket';
       }
     }
 
@@ -1342,21 +1511,21 @@
       const pass = document.getElementById('wifi-pass-input').value;
       closeKeyboard();
       if (!ssid) return;
-      document.getElementById('hw-status-log').textContent = `Sending Wi-Fi "${ssid}" to T5 flash...`;
+      document.getElementById('hw-status-log').textContent = `Joining "${ssid}"...`;
       await sendT5Cmd({ cmd: 'wifi_connect', ssid, pass });
-      notifyDynamicIsland('Wi-Fi Sent', `Connecting T5 to ${ssid}`, 'WI-FI');
+      notifyDynamicIsland('Wi-Fi Updated', ssid, 'WI-FI');
     }
 
     async function setT5BridgeTarget() {
       const url = document.getElementById('bridge-target-input').value.trim();
       closeKeyboard();
       if (!url) return;
-      document.getElementById('hw-status-log').textContent = `Switching T5 bridge -> ${url}`;
+      document.getElementById('hw-status-log').textContent = `Bridge -> ${url}`;
       await sendT5Cmd({ cmd: 'bridge_set', url });
-      notifyDynamicIsland('Bridge Saved', url, 'WS');
+      notifyDynamicIsland('Bridge Updated', url, 'WS');
     }
 
-    /* ---------------- Persistent Saved URL Shortcuts ---------------- */
+    /* ---------------- Persistent Shortcuts ---------------- */
     async function loadShortcuts() {
       try {
         const res = await fetch('/api/shortcuts');
@@ -1374,29 +1543,16 @@
     }
 
     async function saveCurrentShortcut(source) {
-      let url = source === 'vps'
-        ? document.getElementById('vps-url-input').value.trim()
-        : document.getElementById('web-url-input').value.trim();
-      let name = source === 'vps'
-        ? document.getElementById('vps-name-input').value.trim()
-        : document.getElementById('web-name-input').value.trim();
-
-      if (!url) {
-        notifyDynamicIsland('Enter URL', 'Type a URL before pinning', 'URL');
-        return;
-      }
+      let url = source === 'vps' ? document.getElementById('vps-url-input').value.trim() : document.getElementById('web-url-input').value.trim();
+      let name = source === 'vps' ? document.getElementById('vps-name-input').value.trim() : document.getElementById('web-name-input').value.trim();
+      if (!url) { notifyDynamicIsland('Enter URL', 'Type a URL before saving', 'URL'); return; }
       if (!/^https?:\/\//i.test(url)) url = 'https://' + url;
-      if (!name) {
-        try { name = new URL(url).hostname; } catch { name = url.slice(0, 18); }
-      }
-      const width = source === 'vps' ? 640 : 320;
-      const height = source === 'vps' ? 960 : 480;
-
+      if (!name) { try { name = new URL(url).hostname; } catch { name = url.slice(0, 18); } }
+      const width = source === 'vps' ? 640 : 320, height = source === 'vps' ? 960 : 480;
       closeKeyboard();
       try {
         const res = await fetch('/api/shortcuts', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ name, url, width, height })
         });
         if (res.ok) {
@@ -1404,7 +1560,7 @@
           OS.shortcuts = d.shortcuts || [];
           localStorage.setItem('tuya_os_shortcuts', JSON.stringify(OS.shortcuts));
           renderShortcuts();
-          notifyDynamicIsland('Shortcut Saved', name, 'PINNED');
+          notifyDynamicIsland('Shortcut Pinned', name, 'SAVED');
         }
       } catch {}
     }
@@ -1427,83 +1583,57 @@
       const webBox = document.getElementById('web-shortcuts-list');
       const homeBox = document.getElementById('home-shortcuts-list');
       document.getElementById('shortcut-count-vps').textContent = String(OS.shortcuts.length);
-
       const emptyMsg = '<div class="text-[10px]" style="color:var(--text-muted);">No saved shortcuts yet.</div>';
       if (OS.shortcuts.length === 0) {
-        vpsBox.innerHTML = emptyMsg;
-        webBox.innerHTML = emptyMsg;
-        homeBox.innerHTML = emptyMsg;
+        vpsBox.innerHTML = emptyMsg; webBox.innerHTML = emptyMsg; homeBox.innerHTML = emptyMsg;
         return;
       }
-
       const buildItem = (s, compact) => {
         const row = document.createElement('div');
         row.className = 'flex items-center justify-between gap-1.5 px-2.5 py-1.5 rounded-xl border cursor-pointer';
         row.style.cssText = 'background: var(--bg-solid); border-color: var(--border-hairline);';
-        row.onclick = () => launchShortcut(s);
-
+        row.onclick = () => launchVpsUrl(s.width || 320, s.height || 480, s.url);
         const left = document.createElement('div');
         left.className = 'min-w-0 flex-1';
         left.innerHTML = `<div class="text-[10px] font-semibold truncate">${escapeHtml(s.name)}</div>` +
           (compact ? '' : `<div class="font-mono-num text-[8px] truncate" style="color:var(--text-secondary);">${escapeHtml(s.url)}</div>`);
-
         const right = document.createElement('div');
         right.className = 'flex items-center gap-1 shrink-0';
         right.innerHTML = `<span class="font-mono-num text-[8px] px-1.5 py-0.5 rounded-md" style="background:var(--accent-soft);color:var(--accent);">${s.width}×${s.height}</span>`;
-
         if (!compact) {
           const del = document.createElement('button');
-          del.textContent = '×';
-          del.className = 'px-1.5 text-[12px] font-bold cursor-pointer';
+          del.textContent = '×'; del.className = 'px-1.5 text-[12px] font-bold cursor-pointer';
           del.style.color = 'var(--text-muted)';
           del.onclick = (e) => deleteShortcut(s.id, e);
           right.appendChild(del);
         }
-
-        row.appendChild(left);
-        row.appendChild(right);
+        row.appendChild(left); row.appendChild(right);
         return row;
       };
-
-      vpsBox.innerHTML = '';
-      webBox.innerHTML = '';
-      homeBox.innerHTML = '';
+      vpsBox.innerHTML = ''; webBox.innerHTML = ''; homeBox.innerHTML = '';
       OS.shortcuts.forEach((s, idx) => {
         vpsBox.appendChild(buildItem(s, false));
         webBox.appendChild(buildItem(s, false));
-        if (idx < 3) homeBox.appendChild(buildItem(s, true));
+        if (idx < 4) homeBox.appendChild(buildItem(s, true));
       });
     }
 
-    async function launchShortcut(s) {
-      playClickSound(720);
-      await launchVpsUrl(s.width || 320, s.height || 480, s.url);
-    }
-
-    /* ---------------- VPS / Web Loader ---------------- */
     async function launchVpsUrl(width = 320, height = 480, overrideUrl = null) {
       let url = overrideUrl || document.getElementById('vps-url-input').value.trim();
       const statusLog = document.getElementById('vps-status-log');
-      if (!url) {
-        notifyDynamicIsland('Enter VPS URL', 'Paste a URL or tap a shortcut', 'URL');
-        return;
-      }
+      if (!url) { notifyDynamicIsland('Enter URL', 'Type a URL first', 'URL'); return; }
       if (!/^https?:\/\//i.test(url)) url = 'https://' + url;
       if (!overrideUrl) document.getElementById('vps-url-input').value = url;
       closeKeyboard();
-
       document.getElementById('vps-scale-badge').textContent = `${width}×${height}`;
       statusLog.textContent = `Loading ${url}...`;
-
       const res = await fetch('/api/load-url', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ url, width, height })
       });
       const data = await res.json();
       if (res.ok && data.ok) {
-        statusLog.textContent = `Live: ${data.activeUrl}`;
-        notifyDynamicIsland('Stream Live', `${width}×${height} active`, 'LIVE');
+        statusLog.textContent = `Loaded: ${data.activeUrl}`;
       } else {
         statusLog.textContent = `Error: ${data.error || 'Failed to load URL'}`;
       }
@@ -1511,135 +1641,125 @@
 
     async function loadCustomUrl() {
       let url = document.getElementById('web-url-input').value.trim();
-      if (!url) {
-        notifyDynamicIsland('Enter URL', 'Paste a live URL first', 'URL');
-        return;
-      }
+      if (!url) { notifyDynamicIsland('Enter URL', 'Paste a URL first', 'URL'); return; }
       await launchVpsUrl(320, 480, url);
     }
 
     async function loadDemoHtmlApplet(type) {
       playClickSound(680);
       closeKeyboard();
+      const backBar = `<div style="display:flex;align-items:center;justify-content:space-between;padding:8px 12px;border-bottom:1px solid rgba(128,128,128,0.2);font-family:system-ui,sans-serif;"><button onclick="location.href='/tuya_os.html?kiosk=1'" style="background:rgba(128,128,128,0.16);color:inherit;border:none;border-radius:999px;padding:5px 12px;font-size:11px;font-weight:600;cursor:pointer;">&larr; Back to OS</button><span style="font-family:monospace;font-size:10px;opacity:0.65;">${type === 'matrix' ? 'TELEMETRY' : 'BREATH PACER'}</span></div>`;
       const html = type === 'matrix'
-        ? `<!DOCTYPE html><html><body style="margin:0;width:320px;height:480px;background:#070709;color:#818cf8;font-family:monospace;padding:16px;font-size:11px;box-sizing:border-box;"><div style="color:#22c55e;font-weight:bold;margin-bottom:8px;">// LIVE HTML5 MODULE</div><div>RUNTIME: Chromium CDP -> T5</div><div id="tick" style="margin-top:12px;color:#f4f4f6;">UPTIME: 0s</div><script>let s=0;setInterval(()=>{s++;document.getElementById('tick').textContent='UPTIME: '+s+'s';},1000);<\/script></body></html>`
-        : `<!DOCTYPE html><html><body style="margin:0;width:320px;height:480px;background:#f7f7f4;color:#111114;font-family:Georgia,serif;display:flex;flex-direction:column;align-items:center;justify-content:center;"><div id="orb" style="width:86px;height:86px;border-radius:24px;border:2px solid #2563eb;background:rgba(37,99,235,0.12);transition:transform 4s cubic-bezier(0.32,0.72,0,1);"></div><div id="lbl" style="margin-top:18px;font-size:22px;">Inhale Slowly</div><script>const orb=document.getElementById('orb'),lbl=document.getElementById('lbl');let grow=true;setInterval(()=>{orb.style.transform=grow?'scale(1.42) rotate(45deg)':'scale(0.88) rotate(0deg)';lbl.textContent=grow?'Inhale (4s)':'Exhale (4s)';grow=!grow;},4000);<\/script></body></html>`;
+        ? `<!DOCTYPE html><html><body style="margin:0;width:320px;height:480px;background:#080b12;color:#eef2ff;font-family:-apple-system,sans-serif;display:flex;flex-direction:column;">${backBar}<div style="padding:14px;display:grid;grid-template-columns:1fr 1fr;gap:8px;flex:1;align-content:start;font-family:monospace;"><div style="grid-column:span 2;background:#111623;border:1px solid #252f47;border-radius:12px;padding:12px;"><div style="font-size:10px;color:#8b9bb8;">CONNECTED BOARD</div><div id="ip" style="font-size:16px;font-weight:700;margin-top:4px;color:#22c55e;">Checking...</div></div><div style="background:#111623;border:1px solid #252f47;border-radius:12px;padding:10px;"><div style="font-size:9px;color:#8b9bb8;">BRIDGE TX</div><div id="tx" style="font-size:18px;font-weight:700;margin-top:2px;">--</div></div><div style="background:#111623;border:1px solid #252f47;border-radius:12px;padding:10px;"><div style="font-size:9px;color:#8b9bb8;">T5 DECODE</div><div id="dec" style="font-size:18px;font-weight:700;margin-top:2px;">--</div></div><div style="background:#111623;border:1px solid #252f47;border-radius:12px;padding:10px;"><div style="font-size:9px;color:#8b9bb8;">RTT LATENCY</div><div id="rtt" style="font-size:16px;font-weight:700;margin-top:2px;">--</div></div><div style="background:#111623;border:1px solid #252f47;border-radius:12px;padding:10px;"><div style="font-size:9px;color:#8b9bb8;">PSRAM FREE</div><div id="psram" style="font-size:16px;font-weight:700;margin-top:2px;">--</div></div><div style="grid-column:span 2;background:#111623;border:1px solid #252f47;border-radius:12px;padding:10px;font-size:11px;color:#93c5fd;" id="codec">Codec: --</div></div><script>async function tick(){try{const d=await(await fetch('/api/status')).json();document.getElementById('ip').textContent=d.connectedBoards?d.t5.ip+' (Online)':'Offline';document.getElementById('tx').textContent=d.stream.txFps+' FPS';document.getElementById('dec').textContent=(d.t5.decFps||0)+' FPS';document.getElementById('rtt').textContent=(d.t5.rttMs||0)+' ms';document.getElementById('psram').textContent=((d.t5.psram||0)/1048576).toFixed(2)+' MB';document.getElementById('codec').textContent='Codec: '+(d.stream.lastCodec||'--')+' • '+(d.t5.decMs||0)+' ms';}catch{}}tick();setInterval(tick,1000);<\/script></body></html>`
+        : `<!DOCTYPE html><html><body style="margin:0;width:320px;height:480px;background:#f6f6f3;color:#111114;font-family:-apple-system,sans-serif;display:flex;flex-direction:column;">${backBar}<div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:20px;text-align:center;"><div id="orb" style="width:104px;height:104px;border-radius:999px;border:3px solid #2563eb;background:rgba(37,99,235,0.12);transition:transform 4s cubic-bezier(0.32,0.72,0,1), background 0.8s;"></div><div id="lbl" style="margin-top:24px;font-size:24px;font-weight:600;">Inhale</div><div id="sub" style="margin-top:6px;font-family:monospace;font-size:12px;color:#5b5b66;">4s in • 4s hold • 6s out</div><div id="cyc" style="margin-top:16px;font-family:monospace;font-size:11px;color:#2563eb;">Cycle 1</div></div><script>const orb=document.getElementById('orb'),lbl=document.getElementById('lbl'),cyc=document.getElementById('cyc');let step=0,cycles=1;const phases=[{t:'Inhale',s:1.45,d:4000,bg:'rgba(37,99,235,0.18)'},{t:'Hold',s:1.45,d:4000,bg:'rgba(16,185,129,0.16)'},{t:'Exhale',s:0.85,d:6000,bg:'rgba(99,102,241,0.10)'}];function next(){const p=phases[step];lbl.textContent=p.t;orb.style.transition='transform '+p.d+'ms cubic-bezier(0.32,0.72,0,1), background 600ms';orb.style.transform='scale('+p.s+')';orb.style.background=p.bg;setTimeout(()=>{step=(step+1)%3;if(step===0){cycles++;cyc.textContent='Cycle '+cycles;}next();},p.d);}next();<\/script></body></html>`;
 
       await fetch('/preview', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ html })
       });
     }
 
-    /* ---------------- Hero Dither Canvas ---------------- */
-    function initHeroDitherCanvas() {
-      const canvas = document.getElementById('hero-dither-canvas');
-      resizeCanvasById('hero-dither-canvas');
-      let pointer = { x: -999, y: -999, active: false };
-      const updatePointer = (cx, cy) => {
-        const r = canvas.getBoundingClientRect();
-        pointer = { x: cx - r.left, y: cy - r.top, active: true };
-      };
-      canvas.addEventListener('mousemove', (e) => updatePointer(e.clientX, e.clientY));
-      canvas.addEventListener('mouseleave', () => { pointer.active = false; });
-      canvas.addEventListener('touchmove', (e) => updatePointer(e.touches[0].clientX, e.touches[0].clientY), { passive: true });
-      canvas.addEventListener('touchend', () => { pointer.active = false; });
-
-      let t = 0;
-      function drawHeroMatrix() {
-        if (OS.activeApp === 'home' && OS.homePage === 0) {
-          const dpr = window.devicePixelRatio || 1;
-          const ctx = canvas.getContext('2d');
-          const w = canvas.width / dpr;
-          const h = canvas.height / dpr;
-          ctx.save();
-          ctx.scale(dpr, dpr);
-          ctx.clearRect(0, 0, w, h);
-          const styles = getComputedStyle(screenEl);
-          const ink = styles.getPropertyValue('--dither-ink').trim();
-          const alt = styles.getPropertyValue('--dither-alt').trim();
-          const step = 7;
-          t += 0.035;
-          for (let gy = 0; gy < Math.ceil(h / step); gy++) {
-            for (let gx = 0; gx < Math.ceil(w / step); gx++) {
-              const px = gx * step, py = gy * step;
-              let lum = 0.45 + 0.35 * Math.sin(gx * 0.14 + t) * Math.cos(gy * 0.18 - t * 0.7);
-              if (pointer.active) {
-                const dist = Math.hypot(px - pointer.x, py - pointer.y);
-                if (dist < 65) lum += (1 - dist / 65) * 0.55 * Math.cos(dist * 0.22 - t * 3);
-              }
-              const bayer = BAYER_4X4[gy & 3][gx & 3];
-              if (lum > bayer + 0.15) {
-                const tileSize = Math.min(step - 1.5, Math.max(2, (lum - bayer) * 6.5));
-                ctx.fillStyle = (gx + gy) % 3 === 0 ? alt : ink;
-                ctx.globalAlpha = OS.theme === 'light' ? 0.26 : 0.34;
-                ctx.fillRect(px + (step - tileSize) / 2, py + (step - tileSize) / 2, tileSize, tileSize);
-              }
-            }
-          }
-          ctx.restore();
-        }
-        requestAnimationFrame(drawHeroMatrix);
-      }
-      requestAnimationFrame(drawHeroMatrix);
-    }
-
-    /* ---------------- Chrono Clock & Pomodoro ---------------- */
+    /* ---------------- 12-Hour Clock ---------------- */
     function updateAllClocks() {
       const now = new Date();
-      const hh = String(now.getHours()).padStart(2, '0');
+      let h = now.getHours();
+      const ampm = h >= 12 ? 'PM' : 'AM';
+      h = h % 12 || 12;
       const mm = String(now.getMinutes()).padStart(2, '0');
       const ss = String(now.getSeconds()).padStart(2, '0');
       const days = ['SUN', 'MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT'];
       const months = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'];
 
-      document.getElementById('sb-time').textContent = `${hh}:${mm}`;
-      document.getElementById('home-clock').textContent = `${hh}:${mm}`;
-      document.getElementById('home-date').textContent = `${days[now.getDay()]} • ${String(now.getDate()).padStart(2, '0')} ${months[now.getMonth()]}`;
+      document.getElementById('sb-time').textContent = `${h}:${mm} ${ampm}`;
+      document.getElementById('home-clock').textContent = `${h}:${mm}`;
+      document.getElementById('home-ampm').textContent = ampm;
+      document.getElementById('home-date').textContent = `${days[now.getDay()]} • ${months[now.getMonth()]} ${String(now.getDate()).padStart(2, '0')}`;
       document.getElementById('home-sec-pill').textContent = `${ss}s`;
-      document.getElementById('chrono-main-time').textContent = `${hh}:${mm}`;
+      document.getElementById('chrono-main-time').textContent = `${h}:${mm}`;
+      document.getElementById('chrono-ampm').textContent = ampm;
       document.getElementById('chrono-day').textContent = `${days[now.getDay()]} • ${months[now.getMonth()]} ${String(now.getDate()).padStart(2, '0')}`;
-      document.getElementById('chrono-sec-badge').textContent = `SEC ${ss}`;
+      document.getElementById('chrono-sec-badge').textContent = `${ss}s`;
     }
 
+    /* ---------------- TomatoTimers Pomodoro + iPhone Wheel Timer ---------------- */
     function switchClockMode(mode) {
       playClickSound(580);
-      const isEd = mode === 'ambient';
-      document.getElementById('clock-panel-ambient').classList.toggle('hidden', !isEd);
-      document.getElementById('clock-panel-ambient').classList.toggle('flex', isEd);
-      document.getElementById('clock-panel-pomo').classList.toggle('hidden', isEd);
-      document.getElementById('clock-panel-pomo').classList.toggle('flex', !isEd);
-      const tabA = document.getElementById('clock-tab-ambient');
-      const tabP = document.getElementById('clock-tab-pomo');
-      tabA.style.background = isEd ? 'var(--accent)' : 'transparent';
-      tabA.style.color = isEd ? 'var(--accent-fg)' : 'var(--text-secondary)';
-      tabP.style.background = !isEd ? 'var(--accent)' : 'transparent';
-      tabP.style.color = !isEd ? 'var(--accent-fg)' : 'var(--text-secondary)';
+      const panels = {
+        ambient: document.getElementById('clock-panel-ambient'),
+        pomo: document.getElementById('clock-panel-pomo'),
+        custom: document.getElementById('clock-panel-custom')
+      };
+      const tabs = {
+        ambient: document.getElementById('clock-tab-ambient'),
+        pomo: document.getElementById('clock-tab-pomo'),
+        custom: document.getElementById('clock-tab-custom')
+      };
+      Object.keys(panels).forEach(k => {
+        const active = k === mode;
+        panels[k].classList.toggle('hidden', !active);
+        panels[k].classList.toggle('flex', active);
+        tabs[k].style.background = active ? 'var(--accent)' : 'transparent';
+        tabs[k].style.color = active ? 'var(--accent-fg)' : 'var(--text-secondary)';
+      });
     }
 
-    let pomoSeconds = 25 * 60, pomoInterval = null;
+    const POMO_MODES = { work: 25 * 60, short: 5 * 60, long: 15 * 60 };
+    let pomoMode = 'work', pomoTotal = POMO_MODES.work, pomoLeft = POMO_MODES.work, pomoInt = null, pomoDone = 0;
+
+    function updatePomoUi() {
+      const m = String(Math.floor(pomoLeft / 60)).padStart(2, '0');
+      const s = String(pomoLeft % 60).padStart(2, '0');
+      document.getElementById('pomo-display').textContent = `${m}:${s}`;
+      const circ = 326.7;
+      const frac = pomoTotal > 0 ? (1 - pomoLeft / pomoTotal) : 0;
+      document.getElementById('pomo-ring').setAttribute('stroke-dashoffset', String((circ * frac).toFixed(1)));
+      document.getElementById('pomo-cycle-label').textContent = `CYCLE ${pomoDone + 1} • ${pomoDone} DONE`;
+    }
+
+    function setPomoMode(mode) {
+      playClickSound(600);
+      clearInterval(pomoInt); pomoInt = null;
+      pomoMode = mode;
+      pomoTotal = POMO_MODES[mode];
+      pomoLeft = pomoTotal;
+      document.getElementById('pomo-toggle-btn').textContent = 'Start';
+      ['work', 'short', 'long'].forEach(k => {
+        const b = document.getElementById(`pomo-mode-${k}`);
+        b.style.background = k === mode ? 'var(--accent)' : 'transparent';
+        b.style.color = k === mode ? '#fff' : 'var(--text-secondary)';
+      });
+      updatePomoUi();
+    }
+
+    function adjustPomoMinutes(delta) {
+      playClickSound(620);
+      pomoLeft = Math.max(60, Math.min(90 * 60, pomoLeft + delta * 60));
+      pomoTotal = Math.max(pomoTotal, pomoLeft);
+      updatePomoUi();
+    }
+
     function togglePomodoro() {
       playClickSound(640);
       const btn = document.getElementById('pomo-toggle-btn');
-      if (pomoInterval) {
-        clearInterval(pomoInterval);
-        pomoInterval = null;
+      if (pomoInt) {
+        clearInterval(pomoInt); pomoInt = null;
         btn.textContent = 'Resume';
+        document.getElementById('timer-status-bar').textContent = 'PAUSED';
       } else {
         btn.textContent = 'Pause';
-        notifyDynamicIsland('Focus Timer', '25m Deep Work running', 'ACTIVE');
-        pomoInterval = setInterval(() => {
-          if (pomoSeconds > 0) {
-            pomoSeconds--;
-            document.getElementById('pomo-display').textContent =
-              `${String(Math.floor(pomoSeconds / 60)).padStart(2, '0')}:${String(pomoSeconds % 60).padStart(2, '0')}`;
+        document.getElementById('timer-status-bar').textContent = `${pomoMode.toUpperCase()} RUNNING`;
+        pomoInt = setInterval(() => {
+          if (pomoLeft > 0) {
+            pomoLeft--;
+            updatePomoUi();
           } else {
-            clearInterval(pomoInterval);
-            pomoInterval = null;
-            btn.textContent = 'Start Focus';
-            playClickSound(880, 0.25, 0.08);
-            notifyDynamicIsland('Focus Done!', 'Session complete', 'DONE');
+            clearInterval(pomoInt); pomoInt = null;
+            btn.textContent = 'Start';
+            if (pomoMode === 'work') pomoDone++;
+            updatePomoUi();
+            playChime();
+            document.getElementById('timer-status-bar').textContent = 'COMPLETE';
+            notifyDynamicIsland('Pomodoro Done', `${pomoMode} finished`, 'DONE');
           }
         }, 1000);
       }
@@ -1647,34 +1767,166 @@
 
     function resetPomodoro() {
       playClickSound(460);
-      clearInterval(pomoInterval);
-      pomoInterval = null;
-      pomoSeconds = 25 * 60;
-      document.getElementById('pomo-display').textContent = '25:00';
-      document.getElementById('pomo-toggle-btn').textContent = 'Start Focus';
+      clearInterval(pomoInt); pomoInt = null;
+      pomoLeft = pomoTotal = POMO_MODES[pomoMode];
+      document.getElementById('pomo-toggle-btn').textContent = 'Start';
+      document.getElementById('timer-status-bar').textContent = 'IDLE';
+      updatePomoUi();
     }
 
-    /* ---------------- Real T5 Wi-Fi RF Radar ---------------- */
-    const radarState = {
-      angle: 0,
-      rangeIdx: 1,
-      ranges: [10, 25, 60],
-      selectedIdx: 0,
-      targets: []
-    };
+    /* iPhone Scroll-Snap Vertical Wheel Timer */
+    const wheelVal = { hr: 0, min: 5, sec: 0 };
+    let customInt = null, customTotal = 0, customLeft = 0;
 
-    function updateRealRadarTargets(aps) {
-      radarState.targets = aps.map((ap, i) => ({
+    function buildWheelColumn(id, maxVal, key) {
+      const col = document.getElementById(id);
+      col.innerHTML = '';
+      for (let i = 0; i <= maxVal; i++) {
+        const div = document.createElement('div');
+        div.className = 'wheel-item';
+        div.textContent = String(i).padStart(2, '0');
+        div.onclick = () => { col.scrollTo({ top: i * 34, behavior: 'smooth' }); };
+        col.appendChild(div);
+      }
+      const updateSel = () => {
+        const idx = Math.max(0, Math.min(maxVal, Math.round(col.scrollTop / 34)));
+        wheelVal[key] = idx;
+        Array.from(col.children).forEach((el, j) => el.classList.toggle('selected', j === idx));
+      };
+      col.addEventListener('scroll', updateSel, { passive: true });
+      let dragY = null, dragTop = 0;
+      col.addEventListener('mousedown', (e) => { dragY = e.clientY; dragTop = col.scrollTop; col.style.cursor = 'grabbing'; });
+      window.addEventListener('mousemove', (e) => { if (dragY !== null) col.scrollTop = dragTop - (e.clientY - dragY); });
+      window.addEventListener('mouseup', () => { if (dragY !== null) { dragY = null; col.style.cursor = 'grab'; } });
+      col.scrollTop = wheelVal[key] * 34;
+      updateSel();
+    }
+
+    function initWheelPickers() {
+      buildWheelColumn('wheel-hr', 12, 'hr');
+      buildWheelColumn('wheel-min', 59, 'min');
+      buildWheelColumn('wheel-sec', 59, 'sec');
+    }
+
+    function setWheelPreset(h, m, s) {
+      playClickSound(640);
+      if (customInt) resetCustomTimer();
+      document.getElementById('wheel-hr').scrollTo({ top: h * 34, behavior: 'smooth' });
+      document.getElementById('wheel-min').scrollTo({ top: m * 34, behavior: 'smooth' });
+      document.getElementById('wheel-sec').scrollTo({ top: s * 34, behavior: 'smooth' });
+    }
+
+    function fmtHms(sec) {
+      const h = String(Math.floor(sec / 3600)).padStart(2, '0');
+      const m = String(Math.floor((sec % 3600) / 60)).padStart(2, '0');
+      const s = String(sec % 60).padStart(2, '0');
+      return `${h}:${m}:${s}`;
+    }
+
+    function toggleCustomTimer() {
+      playClickSound(660);
+      const btn = document.getElementById('custom-start-btn');
+      const picker = document.getElementById('custom-picker-wrap');
+      const runner = document.getElementById('custom-run-wrap');
+
+      if (customInt) {
+        clearInterval(customInt); customInt = null;
+        btn.textContent = 'Resume';
+        document.getElementById('timer-status-bar').textContent = 'TIMER PAUSED';
+        return;
+      }
+
+      if (customLeft <= 0) {
+        customTotal = customLeft = wheelVal.hr * 3600 + wheelVal.min * 60 + wheelVal.sec;
+        if (customTotal <= 0) { notifyDynamicIsland('Set Duration', 'Scroll H:M:S wheels first', 'TIMER'); return; }
+      }
+      picker.classList.add('hidden');
+      runner.classList.remove('hidden');
+      runner.classList.add('flex');
+      document.getElementById('custom-display').textContent = fmtHms(customLeft);
+      document.getElementById('custom-bar').style.width = `${(customLeft / customTotal) * 100}%`;
+      btn.textContent = 'Pause';
+      document.getElementById('timer-status-bar').textContent = `TIMER ${fmtHms(customLeft)}`;
+
+      customInt = setInterval(() => {
+        if (customLeft > 0) {
+          customLeft--;
+          document.getElementById('custom-display').textContent = fmtHms(customLeft);
+          document.getElementById('custom-bar').style.width = `${(customLeft / customTotal) * 100}%`;
+          document.getElementById('timer-status-bar').textContent = `TIMER ${fmtHms(customLeft)}`;
+        } else {
+          clearInterval(customInt); customInt = null;
+          btn.textContent = 'Start Timer';
+          playChime();
+          notifyDynamicIsland('Timer Done', 'Custom countdown ended', 'DONE');
+          document.getElementById('timer-status-bar').textContent = 'DONE';
+        }
+      }, 1000);
+    }
+
+    function resetCustomTimer() {
+      playClickSound(480);
+      clearInterval(customInt); customInt = null; customLeft = 0; customTotal = 0;
+      document.getElementById('custom-picker-wrap').classList.remove('hidden');
+      document.getElementById('custom-run-wrap').classList.add('hidden');
+      document.getElementById('custom-run-wrap').classList.remove('flex');
+      document.getElementById('custom-start-btn').textContent = 'Start Timer';
+      document.getElementById('timer-status-bar').textContent = 'IDLE';
+    }
+
+    /* ---------------- Live Wi-Fi + BLE Dual-Band RF Radar ---------------- */
+    const radarState = { angle: 0, rangeIdx: 1, ranges: [10, 25, 60], band: 'all', selectedKey: '', targets: [] };
+
+    function setRadarBand(band) {
+      playClickSound(600);
+      radarState.band = band;
+      ['all', 'wifi', 'ble'].forEach(b => {
+        const el = document.getElementById(`rf-band-${b}`);
+        el.style.background = b === band ? 'var(--accent)' : 'transparent';
+        el.style.color = b === band ? '#fff' : 'var(--text-secondary)';
+      });
+      renderRadarList();
+    }
+
+    function updateRealRadarTargets(aps, bleDevs) {
+      const wifiList = (aps || []).map((ap, i) => ({
+        key: `w:${ap.bssid || i}`,
+        kind: 'WI-FI',
         name: ap.ssid || '(Hidden SSID)',
         rssi: Number(ap.rssi || -75),
-        ch: ap.channel || '-',
+        extra: `CH ${ap.channel || '-'}`,
         dist: Number(Math.pow(10, (-40 - Number(ap.rssi || -75)) / 24).toFixed(1)),
-        angle: (i * 2.39996) % (Math.PI * 2),
+        angle: ((i * 2.39996) + 0.3) % (Math.PI * 2),
         mac: ap.bssid || '--:--:--'
       }));
-      document.getElementById('radar-count-badge').textContent = `${radarState.targets.length} LIVE APs`;
-      document.getElementById('radar-source-badge').textContent = radarState.targets.length ? 'T5 SCAN OK' : 'NO SCAN YET';
-      if (radarState.targets.length > 0) updateRadarInspector();
+      const bleList = (bleDevs || []).map((b, i) => ({
+        key: `b:${b.mac || i}`,
+        kind: 'BLE',
+        name: b.name || 'BLE Device',
+        rssi: Number(b.rssi || -78),
+        extra: b.vendor || b.addrType || 'BLE',
+        dist: Number(Math.pow(10, (-55 - Number(b.rssi || -78)) / 22).toFixed(1)),
+        angle: ((i * 2.39996) + 1.4) % (Math.PI * 2),
+        mac: b.mac || '--:--:--'
+      }));
+      radarState.targets = [...wifiList, ...bleList];
+      document.getElementById('radar-count-badge').textContent = `${wifiList.length} Wi-Fi • ${bleList.length} BLE`;
+      if (wifiList.length || bleList.length) {
+        document.getElementById('radar-source-badge').textContent = 'LIVE';
+      } else if (OS.status.connectedBoards > 0) {
+        document.getElementById('radar-source-badge').textContent = 'TAP SCAN';
+      } else {
+        document.getElementById('radar-source-badge').textContent = 'T5 OFFLINE';
+      }
+      if (!radarState.selectedKey && radarState.targets.length > 0) radarState.selectedKey = radarState.targets[0].key;
+      updateRadarInspector();
+      renderRadarList();
+    }
+
+    function filteredRadarTargets() {
+      if (radarState.band === 'wifi') return radarState.targets.filter(t => t.kind === 'WI-FI');
+      if (radarState.band === 'ble') return radarState.targets.filter(t => t.kind === 'BLE');
+      return radarState.targets;
     }
 
     function cycleRadarRange() {
@@ -1684,38 +1936,63 @@
     }
 
     function updateRadarInspector() {
-      const t = radarState.targets[radarState.selectedIdx] || radarState.targets[0];
+      const list = filteredRadarTargets();
+      const t = list.find(x => x.key === radarState.selectedKey) || list[0];
       if (!t) return;
+      const kEl = document.getElementById('radar-target-kind');
+      kEl.textContent = t.kind;
+      kEl.style.color = t.kind === 'BLE' ? '#10b981' : '#3b82f6';
+      kEl.style.background = t.kind === 'BLE' ? 'rgba(16,185,129,0.16)' : 'rgba(59,130,246,0.16)';
       document.getElementById('radar-target-name').textContent = t.name;
       document.getElementById('radar-target-meta').textContent = `RSSI ${t.rssi} dBm • ~${t.dist}m`;
-      document.getElementById('radar-target-ch').textContent = `CH ${t.ch}`;
+      document.getElementById('radar-target-ch').textContent = t.extra;
       document.getElementById('radar-target-mac').textContent = t.mac;
+    }
+
+    function renderRadarList() {
+      const box = document.getElementById('radar-list');
+      const list = filteredRadarTargets();
+      if (list.length === 0) {
+        box.innerHTML = `<div class="text-[10px] py-2 text-center" style="color:var(--text-muted);">No ${radarState.band.toUpperCase()} devices captured yet. Tap Scan.</div>`;
+        return;
+      }
+      box.innerHTML = '';
+      list.slice(0, 16).forEach(t => {
+        const isSel = t.key === radarState.selectedKey;
+        const row = document.createElement('div');
+        row.className = 'flex items-center justify-between px-2 py-1 rounded-lg border cursor-pointer text-[10px]';
+        row.style.cssText = `background:${isSel ? 'var(--accent-soft)' : 'var(--bg-solid)'};border-color:${isSel ? 'var(--accent)' : 'var(--border-hairline)'};`;
+        row.onclick = () => { radarState.selectedKey = t.key; updateRadarInspector(); renderRadarList(); playClickSound(700); };
+        const badgeCol = t.kind === 'BLE' ? '#10b981' : '#3b82f6';
+        row.innerHTML = `
+          <div class="flex items-center gap-1.5 min-w-0">
+            <span class="w-1.5 h-1.5 rounded-full shrink-0" style="background:${badgeCol};"></span>
+            <span class="font-medium truncate">${escapeHtml(t.name)}</span>
+          </div>
+          <div class="font-mono-num text-[9px] shrink-0 ml-1" style="color:var(--text-secondary);">
+            ${t.rssi} dBm • ${t.extra}
+          </div>`;
+        box.appendChild(row);
+      });
     }
 
     function initRadar() {
       const canvas = document.getElementById('radar-canvas');
       resizeCanvasById('radar-canvas');
-
       canvas.addEventListener('click', (e) => {
-        if (radarState.targets.length === 0) return;
+        const list = filteredRadarTargets();
+        if (list.length === 0) return;
         const rect = canvas.getBoundingClientRect();
         const clickX = e.clientX - rect.left, clickY = e.clientY - rect.top;
-        const cx = rect.width / 2, cy = rect.height / 2, maxR = Math.min(cx, cy) - 18;
+        const cx = rect.width / 2, cy = rect.height / 2, maxR = Math.min(cx, cy) - 14;
         const currentRange = radarState.ranges[radarState.rangeIdx];
-
-        let closest = -1, minDist = 28;
-        radarState.targets.forEach((t, idx) => {
+        let best = null, minDist = 26;
+        list.forEach(t => {
           const normR = Math.min(0.92, t.dist / currentRange) * maxR;
-          const bx = cx + Math.cos(t.angle) * normR;
-          const by = cy + Math.sin(t.angle) * normR;
-          const d = Math.hypot(clickX - bx, clickY - by);
-          if (d < minDist) { minDist = d; closest = idx; }
+          const d = Math.hypot(clickX - (cx + Math.cos(t.angle) * normR), clickY - (cy + Math.sin(t.angle) * normR));
+          if (d < minDist) { minDist = d; best = t.key; }
         });
-        if (closest !== -1) {
-          playClickSound(740);
-          radarState.selectedIdx = closest;
-          updateRadarInspector();
-        }
+        if (best) { radarState.selectedKey = best; updateRadarInspector(); renderRadarList(); playClickSound(740); }
       });
 
       function drawRadar() {
@@ -1723,52 +2000,34 @@
           const dpr = window.devicePixelRatio || 1;
           const ctx = canvas.getContext('2d');
           const w = canvas.width / dpr, h = canvas.height / dpr;
-          ctx.save();
-          ctx.scale(dpr, dpr);
-          ctx.clearRect(0, 0, w, h);
-
-          const cx = w / 2, cy = h / 2, maxR = Math.min(cx, cy) - 18;
+          ctx.save(); ctx.scale(dpr, dpr); ctx.clearRect(0, 0, w, h);
+          const cx = w / 2, cy = h / 2, maxR = Math.min(cx, cy) - 14;
           const styles = getComputedStyle(screenEl);
           const accent = styles.getPropertyValue('--accent').trim();
+          const bleCol = styles.getPropertyValue('--accent-ble').trim();
           const borderCol = styles.getPropertyValue('--border-hairline').trim();
 
-          ctx.strokeStyle = borderCol;
-          ctx.lineWidth = 1;
-          [0.35, 0.7, 1].forEach(frac => {
-            ctx.beginPath(); ctx.arc(cx, cy, maxR * frac, 0, Math.PI * 2); ctx.stroke();
-          });
+          ctx.strokeStyle = borderCol; ctx.lineWidth = 1;
+          [0.33, 0.66, 1].forEach(f => { ctx.beginPath(); ctx.arc(cx, cy, maxR * f, 0, Math.PI * 2); ctx.stroke(); });
 
-          radarState.angle = (radarState.angle + 0.028) % (Math.PI * 2);
-          ctx.save();
-          ctx.translate(cx, cy);
-          ctx.rotate(radarState.angle);
-          ctx.fillStyle = accent;
-          ctx.globalAlpha = 0.12;
-          ctx.beginPath(); ctx.moveTo(0, 0); ctx.arc(0, 0, maxR, -0.38, 0); ctx.closePath(); ctx.fill();
-          ctx.globalAlpha = 0.85;
-          ctx.strokeStyle = accent;
-          ctx.lineWidth = 1.5;
+          radarState.angle = (radarState.angle + 0.03) % (Math.PI * 2);
+          ctx.save(); ctx.translate(cx, cy); ctx.rotate(radarState.angle);
+          ctx.fillStyle = accent; ctx.globalAlpha = 0.12;
+          ctx.beginPath(); ctx.moveTo(0, 0); ctx.arc(0, 0, maxR, -0.4, 0); ctx.closePath(); ctx.fill();
+          ctx.globalAlpha = 0.85; ctx.strokeStyle = accent; ctx.lineWidth = 1.5;
           ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(maxR, 0); ctx.stroke();
           ctx.restore();
 
           const currentRange = radarState.ranges[radarState.rangeIdx];
-          radarState.targets.forEach((t, idx) => {
+          filteredRadarTargets().forEach(t => {
             const normR = Math.min(0.92, t.dist / currentRange) * maxR;
-            const bx = cx + Math.cos(t.angle) * normR;
-            const by = cy + Math.sin(t.angle) * normR;
-            const isSel = idx === radarState.selectedIdx;
-
-            ctx.strokeStyle = accent;
-            ctx.globalAlpha = isSel ? 0.65 : 0.25;
-            ctx.lineWidth = isSel ? 1.4 : 0.9;
-            ctx.beginPath();
-            ctx.moveTo(cx, cy);
-            ctx.lineTo(bx, by);
-            ctx.stroke();
-
-            ctx.globalAlpha = 1;
-            ctx.fillStyle = accent;
-            ctx.beginPath(); ctx.arc(bx, by, isSel ? 5 : 3.5, 0, Math.PI * 2); ctx.fill();
+            const bx = cx + Math.cos(t.angle) * normR, by = cy + Math.sin(t.angle) * normR;
+            const isSel = t.key === radarState.selectedKey;
+            const col = t.kind === 'BLE' ? bleCol : accent;
+            ctx.strokeStyle = col; ctx.globalAlpha = isSel ? 0.7 : 0.22; ctx.lineWidth = isSel ? 1.4 : 0.8;
+            ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(bx, by); ctx.stroke();
+            ctx.globalAlpha = 1; ctx.fillStyle = col;
+            ctx.beginPath(); ctx.arc(bx, by, isSel ? 4.8 : 3.2, 0, Math.PI * 2); ctx.fill();
           });
           ctx.restore();
         }
@@ -1777,114 +2036,73 @@
       requestAnimationFrame(drawRadar);
     }
 
-    /* ---------------- Rabbit AI (Groq + Native Tuya AI, Zero Fake Fallbacks) ---------------- */
+    /* ---------------- Assistant (Groq + Tuya Voice) ---------------- */
     const rabbitState = { mood: 'idle', renderDither: true, mouthOpen: 0, blinkTimer: 0, isBlinking: false, phase: 0, pokeBounce: 0 };
-
     function cycleAiEngine() {
       playClickSound(640);
       OS.aiEngine = OS.aiEngine === 'groq' ? 'tuya' : 'groq';
       document.getElementById('rabbit-engine-btn').textContent = OS.aiEngine === 'groq' ? 'GROQ' : 'TUYA AI';
-      document.getElementById('rabbit-sub-badge').textContent = OS.aiEngine === 'groq'
-        ? 'GROQ API • TYPE PROMPT'
-        : 'NATIVE TUYA AI • T5 MIC/SPK';
+      document.getElementById('rabbit-sub-badge').textContent = OS.aiEngine === 'groq' ? 'GROQ API' : 'NATIVE TUYA MIC';
     }
-
     function toggleRabbitRenderMode() {
       playClickSound(620);
       rabbitState.renderDither = !rabbitState.renderDither;
       document.getElementById('rabbit-style-btn').textContent = rabbitState.renderDither ? 'DITHER' : 'VECTOR';
     }
-
-    function pokeRabbit() {
-      playClickSound(760, 0.03);
-      rabbitState.pokeBounce = 1.0;
-    }
-
+    function pokeRabbit() { playClickSound(760, 0.03); rabbitState.pokeBounce = 1.0; }
     function setRabbitMood(mood) {
       rabbitState.mood = mood;
       document.getElementById('rabbit-mood-pill').textContent = mood.toUpperCase();
       document.getElementById('di-eq').classList.toggle('eq-active', mood === 'speaking' || mood === 'listening');
     }
-
     async function triggerNativeTuyaWake() {
-      playClickSound(760);
-      setRabbitMood('listening');
+      playClickSound(760); setRabbitMood('listening');
       const r = await sendT5Cmd({ cmd: 'ai_wake' });
-      document.getElementById('rabbit-transcript').textContent = r.sent
-        ? 'Tuya AI woken on T5 board — speak directly into the T5 dual mics!'
-        : 'Error: T5 board is not connected over WebSocket.';
+      document.getElementById('rabbit-transcript').textContent = r.sent ? 'Listening on T5 microphones...' : 'T5 offline.';
       setTimeout(() => setRabbitMood('idle'), 2000);
     }
-
     async function sendRabbitPrompt() {
       const inputEl = document.getElementById('rabbit-text-input');
       const prompt = inputEl.value.trim();
       if (!prompt) return;
-      inputEl.value = '';
-      closeKeyboard();
-      setRabbitMood('thinking');
+      inputEl.value = ''; closeKeyboard(); setRabbitMood('thinking');
       const transcriptEl = document.getElementById('rabbit-transcript');
-      transcriptEl.textContent = OS.aiEngine === 'tuya' ? 'Sending to Tuya AI Agent...' : 'Querying Groq...';
-
+      transcriptEl.textContent = 'Thinking...';
       if (OS.aiEngine === 'tuya') {
         const r = await sendT5Cmd({ cmd: 'ai_text', text: prompt });
-        if (r.sent) {
-          transcriptEl.textContent = `Sent to T5 Native Tuya AI ("${prompt}"). Answer plays on T5 speaker.`;
-          setRabbitMood('speaking');
-          setTimeout(() => setRabbitMood('idle'), 2200);
-        } else {
-          transcriptEl.textContent = 'Error: T5 board is not connected.';
-          setRabbitMood('idle');
-        }
+        transcriptEl.textContent = r.sent ? `Sent "${prompt}" to T5 speaker.` : 'T5 offline.';
+        setRabbitMood(r.sent ? 'speaking' : 'idle');
+        setTimeout(() => setRabbitMood('idle'), 2000);
         return;
       }
-
       const model = document.getElementById('rabbit-model-select').value;
       try {
         const res = await fetch('/api/groq/chat', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ prompt, model })
         });
         const data = await res.json();
-        if (!res.ok) {
-          transcriptEl.textContent = `Error: ${data.error || 'Groq request failed'}`;
-          setRabbitMood('idle');
-          return;
-        }
-        transcriptEl.textContent = data.text || '(Empty response)';
+        if (!res.ok) { transcriptEl.textContent = `Error: ${data.error || 'Failed'}`; setRabbitMood('idle'); return; }
+        transcriptEl.textContent = data.text || '(Empty)';
         speakRabbitReply(data.text || '');
-      } catch (err) {
-        transcriptEl.textContent = `Network error: ${err.message}`;
-        setRabbitMood('idle');
-      }
+      } catch (err) { transcriptEl.textContent = `Network error: ${err.message}`; setRabbitMood('idle'); }
     }
-
     function speakRabbitReply(text) {
       setRabbitMood('speaking');
       if ('speechSynthesis' in window && text) {
         window.speechSynthesis.cancel();
-        const utter = new SpeechSynthesisUtterance(text);
-        utter.rate = 1.06;
-        utter.onend = () => setRabbitMood('idle');
-        utter.onerror = () => setRabbitMood('idle');
-        window.speechSynthesis.speak(utter);
-      } else {
-        setTimeout(() => setRabbitMood('idle'), Math.min(3500, Math.max(1000, text.length * 55)));
-      }
+        const u = new SpeechSynthesisUtterance(text); u.rate = 1.06;
+        u.onend = () => setRabbitMood('idle'); u.onerror = () => setRabbitMood('idle');
+        window.speechSynthesis.speak(u);
+      } else setTimeout(() => setRabbitMood('idle'), 2000);
     }
-
     function initRabbit() {
       const canvas = document.getElementById('rabbit-canvas');
       resizeCanvasById('rabbit-canvas');
-      const offCanvas = document.createElement('canvas');
-      offCanvas.width = 140; offCanvas.height = 100;
+      const offCanvas = document.createElement('canvas'); offCanvas.width = 140; offCanvas.height = 100;
       const offCtx = offCanvas.getContext('2d');
-
       function drawRabbitShape(ctx, cx, cy, bobY, earTilt, mouthOpen, isBlinking, accent, ink, fill) {
-        ctx.save();
-        ctx.translate(cx, cy + bobY);
-        ctx.strokeStyle = ink; ctx.lineWidth = 2.6; ctx.lineCap = 'round';
+        ctx.save(); ctx.translate(cx, cy + bobY); ctx.strokeStyle = ink; ctx.lineWidth = 2.6; ctx.lineCap = 'round';
         [-1, 1].forEach(dir => {
           ctx.save(); ctx.translate(dir * 20, -24); ctx.rotate(dir * (0.14 - earTilt));
           ctx.fillStyle = fill; ctx.beginPath(); ctx.roundRect(-10, -44, 20, 48, 10); ctx.fill(); ctx.stroke();
@@ -1899,7 +2117,6 @@
         else { ctx.beginPath(); ctx.moveTo(-7, 16); ctx.quadraticCurveTo(0, 20, 7, 16); ctx.stroke(); }
         ctx.restore();
       }
-
       function renderRabbit() {
         if (OS.activeApp === 'rabbit') {
           const dpr = window.devicePixelRatio || 1;
@@ -1907,46 +2124,30 @@
           const w = canvas.width / dpr, h = canvas.height / dpr;
           ctx.save(); ctx.scale(dpr, dpr); ctx.clearRect(0, 0, w, h);
           const styles = getComputedStyle(screenEl);
-          const ink = styles.getPropertyValue('--text-primary').trim();
-          const accent = styles.getPropertyValue('--accent').trim();
-          const alt = styles.getPropertyValue('--accent-secondary').trim();
-          const elev = styles.getPropertyValue('--bg-elevated').trim();
-
-          rabbitState.phase += rabbitState.mood === 'thinking' ? 0.14 : 0.045;
-          rabbitState.pokeBounce *= 0.88;
+          const ink = styles.getPropertyValue('--text-primary').trim(), accent = styles.getPropertyValue('--accent').trim();
+          const alt = styles.getPropertyValue('--accent-secondary').trim(), elev = styles.getPropertyValue('--bg-elevated').trim();
+          rabbitState.phase += rabbitState.mood === 'thinking' ? 0.14 : 0.045; rabbitState.pokeBounce *= 0.88;
           const bobY = Math.sin(rabbitState.phase) * 2.5 - rabbitState.pokeBounce * 8;
           const earTilt = Math.sin(rabbitState.phase * 0.9) * (rabbitState.mood === 'speaking' ? 0.14 : 0.05) + rabbitState.pokeBounce * 0.25;
-
           rabbitState.blinkTimer++;
-          if (rabbitState.blinkTimer > 155) {
-            rabbitState.isBlinking = true;
-            if (rabbitState.blinkTimer > 165) { rabbitState.isBlinking = false; rabbitState.blinkTimer = 0; }
-          }
+          if (rabbitState.blinkTimer > 155) { rabbitState.isBlinking = true; if (rabbitState.blinkTimer > 165) { rabbitState.isBlinking = false; rabbitState.blinkTimer = 0; } }
           rabbitState.mouthOpen = rabbitState.mood === 'speaking' ? Math.abs(Math.sin(Date.now() * 0.019)) * 9 + 2 : rabbitState.mouthOpen * 0.78;
-
           if (rabbitState.renderDither) {
             offCtx.clearRect(0, 0, 140, 100);
             drawRabbitShape(offCtx, 70, 56, bobY * 0.6, earTilt, rabbitState.mouthOpen * 0.7, rabbitState.isBlinking, '#000000', '#000000', '#777777');
-            const imgData = offCtx.getImageData(0, 0, 140, 100).data;
-            const cellW = w / 70, cellH = h / 50;
-            for (let gy = 0; gy < 50; gy++) {
-              for (let gx = 0; gx < 70; gx++) {
-                const idx = ((gy * 2) * 140 + (gx * 2)) * 4;
-                const alpha = imgData[idx + 3] / 255;
-                if (alpha > 0.1) {
-                  const density = alpha * (1 - (imgData[idx] / 255) * 0.65);
-                  const bayer = BAYER_4X4[gy & 3][gx & 3];
-                  if (density > bayer * 0.75) {
-                    const sz = Math.min(cellW - 0.8, Math.max(2, density * cellW * 0.95));
-                    ctx.fillStyle = density > 0.78 ? ink : ((gx + gy) % 2 === 0 ? accent : alt);
-                    ctx.fillRect(gx * cellW + (cellW - sz) / 2, gy * cellH + (cellH - sz) / 2, sz, sz);
-                  }
+            const imgData = offCtx.getImageData(0, 0, 140, 100).data, cellW = w / 70, cellH = h / 50;
+            for (let gy = 0; gy < 50; gy++) for (let gx = 0; gx < 70; gx++) {
+              const idx = ((gy * 2) * 140 + (gx * 2)) * 4, alpha = imgData[idx + 3] / 255;
+              if (alpha > 0.1) {
+                const density = alpha * (1 - (imgData[idx] / 255) * 0.65);
+                if (density > BAYER_4X4[gy & 3][gx & 3] * 0.75) {
+                  const sz = Math.min(cellW - 0.8, Math.max(2, density * cellW * 0.95));
+                  ctx.fillStyle = density > 0.78 ? ink : ((gx + gy) % 2 === 0 ? accent : alt);
+                  ctx.fillRect(gx * cellW + (cellW - sz) / 2, gy * cellH + (cellH - sz) / 2, sz, sz);
                 }
               }
             }
-          } else {
-            drawRabbitShape(ctx, w / 2, h / 2 + 22, bobY, earTilt, rabbitState.mouthOpen, rabbitState.isBlinking, accent, ink, elev);
-          }
+          } else drawRabbitShape(ctx, w / 2, h / 2 + 20, bobY, earTilt, rabbitState.mouthOpen, rabbitState.isBlinking, accent, ink, elev);
           ctx.restore();
         }
         requestAnimationFrame(renderRabbit);
@@ -1954,20 +2155,333 @@
       requestAnimationFrame(renderRabbit);
     }
 
-    /* ---------------- Bayer Dither Studio ---------------- */
+    /* ---------------- Paint Studio + Persistent Save ---------------- */
+    const PAINT_SWATCHES = ['#111114', '#ffffff', '#2563eb', '#16a34a', '#d97706', '#e11d48', '#7c3aed'];
+    const paintState = { color: '#111114', size: 5, eraser: false, drawing: false, history: [], inited: false };
+
+    function initPaint() {
+      const box = document.getElementById('paint-colors');
+      PAINT_SWATCHES.forEach(c => {
+        const b = document.createElement('button');
+        b.className = 'w-5 h-5 rounded-full border cursor-pointer shrink-0';
+        b.style.cssText = `background:${c};border-color:${c === '#ffffff' ? '#cbd5e1' : c};`;
+        b.onclick = () => { paintState.eraser = false; paintState.color = c; document.getElementById('paint-eraser-btn').classList.remove('pill-btn-accent'); playClickSound(640); };
+        box.appendChild(b);
+      });
+
+      const canvas = document.getElementById('paint-canvas');
+      const ctx = canvas.getContext('2d');
+      const getPos = (e) => {
+        const r = canvas.getBoundingClientRect();
+        const pt = e.touches ? e.touches[0] : e;
+        return { x: pt.clientX - r.left, y: pt.clientY - r.top };
+      };
+      const startStroke = (e) => {
+        e.preventDefault();
+        initPaintSize();
+        paintState.drawing = true;
+        paintState.history.push(canvas.toDataURL());
+        if (paintState.history.length > 16) paintState.history.shift();
+        const p = getPos(e);
+        ctx.beginPath();
+        ctx.moveTo(p.x, p.y);
+      };
+      const moveStroke = (e) => {
+        if (!paintState.drawing) return;
+        e.preventDefault();
+        const p = getPos(e);
+        ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+        ctx.strokeStyle = paintState.eraser ? '#ffffff' : paintState.color;
+        ctx.lineWidth = paintState.eraser ? paintState.size * 2.2 : paintState.size;
+        ctx.lineTo(p.x, p.y);
+        ctx.stroke();
+      };
+      const endStroke = () => { paintState.drawing = false; ctx.closePath(); };
+
+      canvas.addEventListener('mousedown', startStroke);
+      canvas.addEventListener('mousemove', moveStroke);
+      window.addEventListener('mouseup', endStroke);
+      canvas.addEventListener('touchstart', startStroke, { passive: false });
+      canvas.addEventListener('touchmove', moveStroke, { passive: false });
+      window.addEventListener('touchend', endStroke);
+    }
+
+    function initPaintSize() {
+      const canvas = document.getElementById('paint-canvas');
+      if (paintState.inited) return;
+      const r = canvas.getBoundingClientRect();
+      if (r.width <= 0 || r.height <= 0) return;
+      canvas.width = Math.round(r.width);
+      canvas.height = Math.round(r.height);
+      const ctx = canvas.getContext('2d');
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      paintState.inited = true;
+    }
+
+    function setPaintSize(sz) {
+      paintState.size = sz;
+      [2, 5, 10].forEach(s => document.getElementById(`psz-${s}`).classList.toggle('pill-btn-accent', s === sz));
+    }
+
+    function togglePaintEraser() {
+      paintState.eraser = !paintState.eraser;
+      document.getElementById('paint-eraser-btn').classList.toggle('pill-btn-accent', paintState.eraser);
+    }
+
+    function undoPaint() {
+      if (paintState.history.length === 0) return;
+      const canvas = document.getElementById('paint-canvas');
+      const img = new Image();
+      img.onload = () => { canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height); };
+      img.src = paintState.history.pop();
+    }
+
+    function clearPaintCanvas() {
+      const canvas = document.getElementById('paint-canvas');
+      paintState.history.push(canvas.toDataURL());
+      const ctx = canvas.getContext('2d');
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+    }
+
+    async function savePaintDrawing() {
+      initPaintSize();
+      const canvas = document.getElementById('paint-canvas');
+      const dataUrl = canvas.toDataURL('image/png');
+      const btn = document.getElementById('paint-save-btn');
+      btn.textContent = '...';
+      try {
+        const res = await fetch('/api/drawings', {
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ dataUrl, kind: 'drawing' })
+        });
+        const d = await res.json();
+        if (res.ok && d.ok) {
+          notifyDynamicIsland('Drawing Saved', d.item.name, 'SAVED');
+          renderPaintStrip(d.drawings || []);
+          renderPhotosGrid(d.drawings || []);
+        }
+      } catch {}
+      btn.textContent = 'Save';
+    }
+
+    function renderPaintStrip(list) {
+      const strip = document.getElementById('paint-saved-strip');
+      const sketches = (list || []).filter(x => x.kind === 'drawing');
+      if (sketches.length === 0) {
+        strip.innerHTML = '<span class="text-[9px] font-mono-num" style="color:var(--text-muted);">Tap Save to store sketches</span>';
+        return;
+      }
+      strip.innerHTML = '';
+      sketches.slice(0, 10).forEach(item => {
+        const thumb = document.createElement('img');
+        thumb.src = item.url;
+        thumb.title = item.name;
+        thumb.className = 'w-9 h-9 rounded-lg border object-cover cursor-pointer shrink-0 bg-white';
+        thumb.style.borderColor = 'var(--border-hairline)';
+        thumb.onclick = () => {
+          initPaintSize();
+          const canvas = document.getElementById('paint-canvas');
+          const img = new Image();
+          img.onload = () => { canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height); };
+          img.src = item.url;
+        };
+        strip.appendChild(thumb);
+      });
+    }
+
+    /* ---------------- Photos App ---------------- */
+    let photosList = [], activePhoto = null;
+    async function loadPhotosGallery() {
+      try {
+        const d = await (await fetch('/api/drawings')).json();
+        photosList = d.drawings || [];
+        renderPaintStrip(photosList);
+        renderPhotosGrid(photosList);
+      } catch {}
+    }
+
+    async function snapScreenPhoto() {
+      playClickSound(760);
+      try {
+        const res = await fetch('/api/photos/snap', { method: 'POST' });
+        const d = await res.json();
+        if (res.ok && d.ok) {
+          photosList = d.drawings || [];
+          renderPhotosGrid(photosList);
+          notifyDynamicIsland('Snapshot Saved', d.item.name, 'PHOTO');
+        }
+      } catch {}
+    }
+
+    function renderPhotosGrid(list) {
+      const grid = document.getElementById('photos-grid-view');
+      document.getElementById('photos-count-txt').textContent = `${list.length} item${list.length === 1 ? '' : 's'}`;
+      if (list.length === 0) {
+        grid.innerHTML = `<div class="col-span-3 glass-card p-4 text-center text-[11px]" style="color:var(--text-muted);">No saved drawings or snapshots yet.<br/>Use Paint or tap + Snap.</div>`;
+        return;
+      }
+      grid.innerHTML = '';
+      list.forEach(item => {
+        const card = document.createElement('div');
+        card.className = 'aspect-square rounded-xl overflow-hidden border cursor-pointer relative bg-black';
+        card.style.borderColor = 'var(--border-hairline)';
+        card.innerHTML = `<img src="${item.url}" class="w-full h-full object-cover" alt="${escapeHtml(item.name)}" />` +
+          `<span class="absolute bottom-1 left-1 right-1 text-[8px] font-mono-num px-1 rounded bg-black/60 text-white truncate">${escapeHtml(item.name)}</span>`;
+        card.onclick = () => openPhotoDetail(item);
+        grid.appendChild(card);
+      });
+    }
+
+    function openPhotoDetail(item) {
+      activePhoto = item;
+      document.getElementById('photo-detail-img').src = item.url;
+      document.getElementById('photos-grid-view').classList.add('hidden');
+      document.getElementById('photo-detail-view').classList.remove('hidden');
+      document.getElementById('photo-detail-view').classList.add('flex');
+    }
+
+    function closePhotoDetail() {
+      document.getElementById('photo-detail-view').classList.add('hidden');
+      document.getElementById('photo-detail-view').classList.remove('flex');
+      document.getElementById('photos-grid-view').classList.remove('hidden');
+    }
+
+    function setActivePhotoWallpaper() {
+      if (!activePhoto) return;
+      localStorage.setItem('tuya_os_wallpaper', activePhoto.url);
+      restoreHomeWallpaper();
+      notifyDynamicIsland('Wallpaper Set', activePhoto.name, 'UI');
+    }
+
+    async function deleteActivePhoto() {
+      if (!activePhoto) return;
+      await fetch(`/api/drawings/${encodeURIComponent(activePhoto.id)}`, { method: 'DELETE' });
+      closePhotoDetail();
+      await loadPhotosGallery();
+    }
+
+    /* ---------------- News App ---------------- */
+    const newsState = { cat: 'top', items: [], active: null };
+
+    async function loadNewsFeed(cat = 'top', force = false) {
+      newsState.cat = cat;
+      ['top', 'show', 'best'].forEach(c => {
+        const b = document.getElementById(`news-cat-${c}`);
+        b.style.background = c === cat ? 'var(--accent)' : 'transparent';
+        b.style.color = c === cat ? '#fff' : 'var(--text-secondary)';
+      });
+      closeNewsReader();
+      const box = document.getElementById('news-list');
+      box.innerHTML = `<div class="text-[11px] p-4 text-center" style="color:var(--text-muted);">Loading ${cat} stories...</div>`;
+      try {
+        const d = await (await fetch(`/api/news?cat=${cat}${force ? '&t=' + Date.now() : ''}`)).json();
+        newsState.items = d.items || [];
+        renderNewsList();
+      } catch (e) {
+        box.innerHTML = `<div class="text-[11px] p-3 text-center" style="color:#ef4444;">Failed to load feed</div>`;
+      }
+    }
+
+    function renderNewsList() {
+      const box = document.getElementById('news-list');
+      if (newsState.items.length === 0) {
+        box.innerHTML = `<div class="text-[11px] p-3 text-center" style="color:var(--text-muted);">No stories available.</div>`;
+        return;
+      }
+      box.innerHTML = '';
+      newsState.items.forEach((it, idx) => {
+        const card = document.createElement('div');
+        card.className = 'glass-card p-2.5 cursor-pointer space-y-1';
+        card.innerHTML = `
+          <div class="flex items-center justify-between font-mono-num text-[9px]" style="color:var(--accent);">
+            <span>#${idx + 1} • ${escapeHtml(it.domain)}</span>
+            <span style="color:var(--text-secondary);">${it.score} pts</span>
+          </div>
+          <div class="text-[11px] font-semibold leading-snug line-clamp-2">${escapeHtml(it.title)}</div>`;
+        card.onclick = () => openNewsReader(it);
+        box.appendChild(card);
+      });
+    }
+
+    function openNewsReader(it) {
+      newsState.active = it;
+      document.getElementById('news-r-domain').textContent = it.domain;
+      document.getElementById('news-r-title').textContent = it.title;
+      document.getElementById('news-r-meta').textContent = `${it.score} points • ${it.comments} comments • by ${it.by || 'user'}`;
+      document.getElementById('news-list').classList.add('hidden');
+      document.getElementById('news-reader').classList.remove('hidden');
+      document.getElementById('news-reader').classList.add('flex');
+    }
+
+    function closeNewsReader() {
+      document.getElementById('news-reader').classList.add('hidden');
+      document.getElementById('news-reader').classList.remove('flex');
+      document.getElementById('news-list').classList.remove('hidden');
+    }
+
+    function openNewsStoryUrl() {
+      if (!newsState.active) return;
+      launchVpsUrl(320, 480, newsState.active.url);
+    }
+
+    /* ---------------- Interactive Visuals Canvas & Hero Matrix ---------------- */
+    function initHeroDitherCanvas() {
+      const canvas = document.getElementById('hero-dither-canvas');
+      resizeCanvasById('hero-dither-canvas');
+      let pointer = { x: -999, y: -999, active: false };
+      const updatePointer = (cx, cy) => { const r = canvas.getBoundingClientRect(); pointer = { x: cx - r.left, y: cy - r.top, active: true }; };
+      canvas.addEventListener('mousemove', (e) => updatePointer(e.clientX, e.clientY));
+      canvas.addEventListener('mouseleave', () => { pointer.active = false; });
+      canvas.addEventListener('touchmove', (e) => updatePointer(e.touches[0].clientX, e.touches[0].clientY), { passive: true });
+      canvas.addEventListener('touchend', () => { pointer.active = false; });
+
+      let t = 0;
+      function drawHeroMatrix() {
+        if (OS.activeApp === 'home' && OS.homePage === 0) {
+          const dpr = window.devicePixelRatio || 1;
+          const ctx = canvas.getContext('2d');
+          const w = canvas.width / dpr, h = canvas.height / dpr;
+          ctx.save(); ctx.scale(dpr, dpr); ctx.clearRect(0, 0, w, h);
+          const styles = getComputedStyle(screenEl);
+          const ink = styles.getPropertyValue('--dither-ink').trim(), alt = styles.getPropertyValue('--dither-alt').trim();
+          const step = 7; t += 0.032;
+          for (let gy = 0; gy < Math.ceil(h / step); gy++) for (let gx = 0; gx < Math.ceil(w / step); gx++) {
+            const px = gx * step, py = gy * step;
+            let lum = 0.44 + 0.34 * Math.sin(gx * 0.14 + t) * Math.cos(gy * 0.18 - t * 0.7);
+            if (pointer.active) {
+              const dist = Math.hypot(px - pointer.x, py - pointer.y);
+              if (dist < 62) lum += (1 - dist / 62) * 0.52 * Math.cos(dist * 0.22 - t * 3);
+            }
+            const bayer = BAYER_4X4[gy & 3][gx & 3];
+            if (lum > bayer + 0.15) {
+              const tileSize = Math.min(step - 1.5, Math.max(2, (lum - bayer) * 6.2));
+              ctx.fillStyle = (gx + gy) % 3 === 0 ? alt : ink;
+              ctx.globalAlpha = OS.theme === 'light' ? 0.24 : 0.32;
+              ctx.fillRect(px + (step - tileSize) / 2, py + (step - tileSize) / 2, tileSize, tileSize);
+            }
+          }
+          ctx.restore();
+        }
+        requestAnimationFrame(drawHeroMatrix);
+      }
+      requestAnimationFrame(drawHeroMatrix);
+    }
+
     const studioState = { art: 'globe', rot: 0, pointer: { x: -999, y: -999, active: false } };
     const ART_CAPTIONS = {
-      globe: { badge: '01 • TILE GLOBE', title: 'Mapping Global Liquidity' },
-      wave:  { badge: '02 • FLUID MESH', title: 'See Moves Before Headlines' },
-      bust:  { badge: '03 • OCHRE BAYER', title: 'Classical Quantized Form' },
-      shark: { badge: '04 • 1-BIT MONO', title: 'Deterministic Apex Signal' }
+      globe: { badge: 'GLOBE', title: 'Rotating Sphere' },
+      wave:  { badge: 'WAVE',  title: 'Wave Field' },
+      bust:  { badge: 'ORB',   title: 'Light Sphere' },
+      grid:  { badge: 'GRID',  title: 'Pulse Matrix' }
     };
     function setStudioArtwork(artId) {
       playClickSound(640);
       studioState.art = artId;
       document.getElementById('studio-art-label').textContent = ART_CAPTIONS[artId].badge;
       document.getElementById('studio-editorial-caption').textContent = ART_CAPTIONS[artId].title;
-      ['globe', 'wave', 'bust', 'shark'].forEach(id => document.getElementById(`art-btn-${id}`).classList.toggle('pill-btn-accent', id === artId));
+      ['globe', 'wave', 'bust', 'grid'].forEach(id => document.getElementById(`art-btn-${id}`).classList.toggle('pill-btn-accent', id === artId));
     }
     function initStudioCanvas() {
       const canvas = document.getElementById('studio-canvas');
@@ -1985,51 +2499,39 @@
           const w = canvas.width / dpr, h = canvas.height / dpr;
           ctx.save(); ctx.scale(dpr, dpr); ctx.clearRect(0, 0, w, h);
           const styles = getComputedStyle(screenEl);
-          const ink = styles.getPropertyValue('--text-primary').trim();
-          const accent = styles.getPropertyValue('--accent').trim();
-          const alt = styles.getPropertyValue('--accent-secondary').trim();
+          const accent = styles.getPropertyValue('--accent').trim(), alt = styles.getPropertyValue('--accent-secondary').trim();
           const ochre = styles.getPropertyValue('--accent-ochre').trim();
           studioState.rot += 0.024;
           const step = 6, cols = Math.floor(w / step), rows = Math.floor(h / step), cx = cols / 2, cy = rows / 2 - 2;
-          for (let gy = 0; gy < rows; gy++) {
-            for (let gx = 0; gx < cols; gx++) {
-              const px = gx * step, py = gy * step;
-              let lum = 0, color = accent;
-              const dx = (gx - cx) / (cols * 0.36), dy = (gy - cy) / (rows * 0.36);
-              if (studioState.art === 'globe') {
-                const r2 = dx * dx + dy * dy;
-                if (r2 < 1.0) {
-                  const z = Math.sqrt(1.0 - r2), lon = Math.atan2(dx, z) + studioState.rot, lat = Math.asin(dy);
-                  const continent = Math.sin(lon * 2.4) * Math.cos(lat * 2.8) + 0.45 * Math.cos(lon * 5 - lat * 3);
-                  lum = continent > -0.05 ? 0.55 + z * 0.45 : 0.16 * z;
-                  color = continent > 0.35 ? accent : alt;
-                }
-              } else if (studioState.art === 'wave') {
-                lum = 0.48 + Math.sin(dx * 3.2 + studioState.rot * 1.4) * Math.cos(dy * 2.8 - studioState.rot) * 0.44;
-                color = (gx + gy) % 2 === 0 ? alt : accent;
-              } else if (studioState.art === 'bust') {
-                const head = (dx * dx) / 0.24 + ((dy + 0.16) * (dy + 0.16)) / 0.34;
-                const shoulders = (dx * dx) / 0.68 + ((dy - 0.52) * (dy - 0.52)) / 0.24;
-                if (head < 1.0 || (shoulders < 1.0 && dy > 0.22)) {
-                  lum = 0.55 + 0.4 * Math.sin(dx * 4 + studioState.rot * 0.5) * Math.cos(dy * 3);
-                  color = ochre;
-                }
-              } else if (studioState.art === 'shark') {
-                const body = (dx * dx) / 0.78 + ((dy - dx * 0.18) * (dy - dx * 0.18)) / 0.11;
-                const dorsal = Math.abs(dx + 0.05) < 0.16 && dy < -0.12 && dy > -0.46 + Math.abs(dx + 0.05) * 1.6;
-                const tail = dx > 0.58 && Math.abs(dy + 0.08) < (dx - 0.55) * 1.45;
-                if (body < 1.0 || dorsal || tail) { lum = dy < -0.02 ? 0.88 : 0.34; color = ink; }
+          for (let gy = 0; gy < rows; gy++) for (let gx = 0; gx < cols; gx++) {
+            const px = gx * step, py = gy * step;
+            let lum = 0, color = accent;
+            const dx = (gx - cx) / (cols * 0.36), dy = (gy - cy) / (rows * 0.36);
+            if (studioState.art === 'globe') {
+              const r2 = dx * dx + dy * dy;
+              if (r2 < 1.0) {
+                const z = Math.sqrt(1.0 - r2), lon = Math.atan2(dx, z) + studioState.rot, lat = Math.asin(dy);
+                const c = Math.sin(lon * 2.4) * Math.cos(lat * 2.8) + 0.45 * Math.cos(lon * 5 - lat * 3);
+                lum = c > -0.05 ? 0.55 + z * 0.45 : 0.16 * z; color = c > 0.35 ? accent : alt;
               }
-              if (studioState.pointer.active) {
-                const pDist = Math.hypot(px - studioState.pointer.x, py - studioState.pointer.y);
-                if (pDist < 54) lum += (1 - pDist / 54) * 0.55 * Math.sin(pDist * 0.3 - studioState.rot * 4);
-              }
-              const bayer = BAYER_4X4[gy & 3][gx & 3];
-              if (lum > bayer + 0.08) {
-                const tile = Math.min(step - 1.1, Math.max(2, (lum - bayer) * 5.8));
-                ctx.fillStyle = color;
-                ctx.fillRect(px + (step - tile) / 2, py + (step - tile) / 2, tile, tile);
-              }
+            } else if (studioState.art === 'wave') {
+              lum = 0.48 + Math.sin(dx * 3.2 + studioState.rot * 1.4) * Math.cos(dy * 2.8 - studioState.rot) * 0.44;
+              color = (gx + gy) % 2 === 0 ? alt : accent;
+            } else if (studioState.art === 'bust') {
+              const r2 = dx * dx + dy * dy;
+              if (r2 < 1.0) { lum = 0.28 + 0.72 * Math.max(0, 1 - Math.hypot(dx + 0.25, dy + 0.25)); color = ochre; }
+            } else if (studioState.art === 'grid') {
+              const dist = Math.hypot(dx, dy);
+              lum = 0.45 + 0.45 * Math.sin(dist * 7.5 - studioState.rot * 3); color = accent;
+            }
+            if (studioState.pointer.active) {
+              const pDist = Math.hypot(px - studioState.pointer.x, py - studioState.pointer.y);
+              if (pDist < 54) lum += (1 - pDist / 54) * 0.55 * Math.sin(pDist * 0.3 - studioState.rot * 4);
+            }
+            const bayer = BAYER_4X4[gy & 3][gx & 3];
+            if (lum > bayer + 0.08) {
+              const tile = Math.min(step - 1.1, Math.max(2, (lum - bayer) * 5.8));
+              ctx.fillStyle = color; ctx.fillRect(px + (step - tile) / 2, py + (step - tile) / 2, tile, tile);
             }
           }
           ctx.restore();
@@ -2039,7 +2541,7 @@
       requestAnimationFrame(drawStudio);
     }
 
-    /* ---------------- Built-in Touch QWERTY Keyboard ---------------- */
+    /* ---------------- On-Screen QWERTY Keyboard ---------------- */
     const KB_ALPHA = [
       ['q', 'w', 'e', 'r', 't', 'y', 'u', 'i', 'o', 'p'],
       ['a', 's', 'd', 'f', 'g', 'h', 'j', 'k', 'l'],
@@ -2065,8 +2567,8 @@
           btn.type = 'button';
           let label = (!OS.kbSymbols && key.length === 1 && OS.kbShift) ? key.toUpperCase() : key;
           let extraClass = 'flex-1';
-          if (key === 'SHIFT') { label = '⇧'; extraClass = 'w-9 kb-key-fn'; }
-          else if (key === 'DEL') { label = '⌫'; extraClass = 'w-9 kb-key-fn'; }
+          if (key === 'SHIFT') { label = 'Shift'; extraClass = 'w-10 kb-key-fn'; }
+          else if (key === 'DEL') { label = 'Del'; extraClass = 'w-10 kb-key-fn'; }
           else if (key === '123' || key === 'ABC') { extraClass = 'w-11 kb-key-fn'; }
           else if (key === 'SPACE') { label = 'space'; extraClass = 'flex-[3]'; }
           else if (key === 'GO') { label = 'Go'; extraClass = 'w-12 pill-btn-accent !rounded-[7px]'; }
@@ -2081,23 +2583,19 @@
     }
 
     function openKeyboardFor(inputEl, mode = 'text') {
-      OS.kbTargetInput = inputEl;
-      OS.kbMode = mode;
+      OS.kbTargetInput = inputEl; OS.kbMode = mode;
       document.getElementById('kb-target-label').textContent = mode.toUpperCase();
       document.getElementById('virtual-keyboard').classList.add('open');
     }
-
     function closeKeyboard() {
       document.getElementById('virtual-keyboard').classList.remove('open');
       if (OS.kbTargetInput) OS.kbTargetInput.blur();
     }
-
     function kbInsert(str) {
       if (!OS.kbTargetInput) return;
       playClickSound(580, 0.015);
       OS.kbTargetInput.value += str;
     }
-
     function handleKeyPress(key) {
       playClickSound(600, 0.015);
       if (key === 'SHIFT') { OS.kbShift = !OS.kbShift; renderKeyboard(); return; }

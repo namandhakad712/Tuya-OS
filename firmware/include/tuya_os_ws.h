@@ -67,6 +67,11 @@ void tuya_os_ws_send_touch(const char *action, int32_t x, int32_t y);
 void tuya_os_ws_send_ai_state(const char *state_str);
 
 /**
+ * @brief Update cached onboard LED state and notify the bridge if connected.
+ */
+void tuya_os_ws_set_led_state(bool on);
+
+/**
  * @brief Send a raw JSON text message over WebSocket.
  */
 OPERATE_RET tuya_os_ws_send_text(const char *json_str);
