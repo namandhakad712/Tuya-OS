@@ -835,6 +835,11 @@
         if (!cfgLoaded && d.config) { applyConfigToUi(d.config); cfgLoaded = true; }
 
         const online = d.connectedBoards > 0;
+        const badge = document.getElementById('stream-badge');
+        if (badge) {
+          badge.textContent = !online ? 'T5 OFFLINE' : (d.t5BrowserMode ? 'CLOUD BROWSER' : 'NATIVE LVGL OS');
+          badge.style.color = !online ? 'var(--warn)' : (d.t5BrowserMode ? 'var(--ok)' : 'var(--muted)');
+        }
         document.getElementById('conn-dot').classList.toggle('on', online);
         document.getElementById('hdr-t5').textContent = online ? `${d.t5.ip} (${d.connectedBoards})` : 'Offline';
         document.getElementById('hdr-dec').textContent = online ? (d.t5.hwDec ? 'RLE+DMA2D' : 'JPEG') : '--';
