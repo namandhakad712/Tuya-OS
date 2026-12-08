@@ -2,6 +2,9 @@
 
 Interactive `320×480` smart display OS and Playwright-powered cloud browser bridge for the **Tuya T5AI** (`TUYA_T5AI_BOARD`), pairing DMA2D-accelerated RLE/JPEG streaming and NimBLE/Wi-Fi telemetry with a responsive mobile-grade web desktop and live control dashboard.
 
+**Interactive Documentation & Architecture Site (GitHub Pages):**
+[https://namandhakad712.github.io/Tuya-OS/](https://namandhakad712.github.io/Tuya-OS/) — covers the visual dataflow diagram, MCU vs bridge split, button controls, and beginner FAQ (`docs/index.html`).
+
 ---
 
 ## Interface & Dashboard Previews

@@ -1,0 +1,937 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tuya OS — How a Microcontroller Runs a Cloud Phone UI &amp; Browser</title>
+  <meta name="description" content="Architecture guide, visual dataflow diagrams, live T5AI screen previews, and beginner FAQ for Tuya OS." />
+  <style>
+    :root {
+      --canvas: #f8fafc;
+      --paper: #ffffff;
+      --chassis: #0b1220;
+      --chassis-2: #121c30;
+      --ink: #0f172a;
+      --muted: #475569;
+      --line: #e2e8f0;
+      --line-dark: #23314d;
+      --signal: #2563eb;
+      --signal-soft: #eff6ff;
+      --trace: #d97706;
+      --ok: #16a34a;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    *:focus-visible { outline: 2px solid var(--signal); outline-offset: 2px; }
+
+    body {
+      margin: 0;
+      background: var(--canvas);
+      color: var(--ink);
+      font-family: var(--sans);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    a { color: var(--signal); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+
+    /* Top Navigation */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(248, 250, 252, 0.92);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--line);
+    }
+    .topbar-inner {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 12px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      font-size: 15px;
+      color: var(--ink);
+    }
+    .brand-mark {
+      width: 28px;
+      height: 28px;
+      border-radius: 7px;
+      background: var(--chassis);
+      color: #fff;
+      display: grid;
+      place-items: center;
+      font-family: var(--mono);
+      font-size: 12px;
+      font-weight: 700;
+    }
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      flex-wrap: wrap;
+      font-size: 14px;
+      font-weight: 500;
+    }
+    .nav-links a { color: var(--muted); }
+    .nav-links a:hover { color: var(--ink); text-decoration: none; }
+    .nav-cta {
+      background: var(--ink);
+      color: #fff !important;
+      padding: 7px 13px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 600;
+    }
+    .nav-cta:hover { background: var(--signal); }
+
+    /* Shared Containers */
+    .wrap {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 0 20px;
+    }
+    section { padding: 56px 0; border-bottom: 1px solid var(--line); }
+    section:last-of-type { border-bottom: none; }
+
+    h1 {
+      font-size: clamp(30px, 4.2vw, 46px);
+      line-height: 1.12;
+      letter-spacing: -0.025em;
+      margin: 0 0 16px;
+      max-width: 18ch;
+    }
+    h2 {
+      font-size: clamp(22px, 2.8vw, 30px);
+      line-height: 1.2;
+      letter-spacing: -0.02em;
+      margin: 0 0 10px;
+    }
+    h3 { font-size: 17px; margin: 0 0 8px; }
+    p.lead {
+      font-size: 17px;
+      color: var(--muted);
+      max-width: 62ch;
+      margin: 0 0 24px;
+    }
+    .prose { max-width: 68ch; color: var(--muted); font-size: 15px; }
+
+    /* Hero Split */
+    .hero {
+      padding: 52px 0 60px;
+      background:
+        linear-gradient(to right, rgba(37, 99, 235, 0.04) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(37, 99, 235, 0.04) 1px, transparent 1px);
+      background-size: 28px 28px;
+    }
+    .hero-grid {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 36px;
+      align-items: center;
+    }
+    @media (max-width: 900px) {
+      .hero-grid { grid-template-columns: 1fr; }
+    }
+    .hero-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 24px; }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 16px;
+      border-radius: 9px;
+      font-size: 14px;
+      font-weight: 600;
+      border: 1px solid var(--line);
+      background: var(--paper);
+      color: var(--ink);
+      cursor: pointer;
+    }
+    .btn:hover { border-color: var(--signal); text-decoration: none; }
+    .btn.primary { background: var(--signal); border-color: var(--signal); color: #fff; }
+    .btn.primary:hover { background: #1d4ed8; }
+
+    .spec-strip {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+      max-width: 560px;
+    }
+    @media (max-width: 540px) { .spec-strip { grid-template-columns: 1fr; } }
+    .spec-cell {
+      background: var(--paper);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 10px 12px;
+    }
+    .spec-k { font-size: 12px; color: var(--muted); }
+    .spec-v { font-family: var(--mono); font-size: 15px; font-weight: 700; margin-top: 2px; }
+
+    /* Hardware Device Mockup */
+    .device-stage {
+      background: var(--chassis);
+      border: 1px solid var(--line-dark);
+      border-radius: 24px;
+      padding: 20px;
+      color: #f8fafc;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+      box-shadow: 0 24px 54px rgba(15, 23, 42, 0.16);
+    }
+    .screen-frame {
+      background: #04070d;
+      border: 2px solid #2a3958;
+      border-radius: 16px;
+      padding: 8px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      width: 100%;
+      max-width: 310px;
+      min-height: 360px;
+    }
+    .screen-frame img {
+      max-width: 100%;
+      max-height: 390px;
+      border-radius: 10px;
+      display: block;
+      object-fit: contain;
+    }
+    .screen-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 6px;
+    }
+    .screen-tab {
+      background: var(--chassis-2);
+      color: #cbd5e1;
+      border: 1px solid var(--line-dark);
+      border-radius: 999px;
+      padding: 5px 11px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .screen-tab[aria-pressed="true"] {
+      background: var(--signal);
+      border-color: var(--signal);
+      color: #fff;
+    }
+    .screen-caption {
+      font-family: var(--mono);
+      font-size: 12px;
+      color: #94a3b8;
+      text-align: center;
+    }
+
+    /* Interactive Architecture Pipeline */
+    .diagram-chassis {
+      background: var(--chassis);
+      border: 1px solid var(--line-dark);
+      border-radius: 18px;
+      padding: 22px;
+      color: #f1f5f9;
+      margin-top: 24px;
+    }
+    .pipe-nodes {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 10px;
+      align-items: stretch;
+    }
+    @media (max-width: 900px) {
+      .pipe-nodes { grid-template-columns: 1fr; }
+    }
+    .pipe-node {
+      background: var(--chassis-2);
+      border: 1px solid var(--line-dark);
+      border-radius: 12px;
+      padding: 14px;
+      text-align: left;
+      color: #e2e8f0;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      transition: border-color 150ms ease, transform 150ms ease;
+    }
+    .pipe-node:hover { border-color: #60a5fa; }
+    .pipe-node[aria-selected="true"] {
+      border-color: #3b82f6;
+      background: rgba(37, 99, 235, 0.18);
+      box-shadow: 0 0 0 1px #3b82f6;
+    }
+    .pipe-tag {
+      font-family: var(--mono);
+      font-size: 11px;
+      color: #93c5fd;
+    }
+    .pipe-node.hw .pipe-tag { color: #fbbf24; }
+    .pipe-title { font-weight: 700; font-size: 14px; color: #fff; }
+    .pipe-sub { font-size: 12px; color: #94a3b8; }
+
+    .pipe-inspector {
+      margin-top: 16px;
+      background: #060a13;
+      border: 1px solid var(--line-dark);
+      border-radius: 12px;
+      padding: 18px;
+      display: grid;
+      grid-template-columns: 1.3fr 1fr;
+      gap: 20px;
+      align-items: start;
+    }
+    @media (max-width: 780px) { .pipe-inspector { grid-template-columns: 1fr; } }
+    .packet-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-family: var(--mono);
+      font-size: 12px;
+    }
+    .packet-table th, .packet-table td {
+      border: 1px solid var(--line-dark);
+      padding: 7px 10px;
+      text-align: left;
+    }
+    .packet-table th { background: var(--chassis-2); color: #93c5fd; }
+
+    /* Two-column Comparison & Memory Reality */
+    .split-cards {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 18px;
+      margin-top: 22px;
+    }
+    @media (max-width: 780px) { .split-cards { grid-template-columns: 1fr; } }
+    .card {
+      background: var(--paper);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 20px;
+    }
+    .badge-chip {
+      display: inline-block;
+      font-family: var(--mono);
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: var(--signal-soft);
+      color: var(--signal);
+      margin-bottom: 10px;
+    }
+    .badge-chip.hw { background: #fef3c7; color: #b45309; }
+    ul.clean { margin: 10px 0 0; padding-left: 18px; color: var(--muted); font-size: 14px; }
+    ul.clean li { margin-bottom: 6px; }
+
+    /* Visual SVG Flowchart Container */
+    .flow-wrap {
+      margin-top: 22px;
+      background: var(--paper);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 18px;
+      overflow-x: auto;
+    }
+
+    /* Button Mapping & Hardware Guide */
+    .btn-map-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+      margin-top: 18px;
+    }
+    @media (max-width: 760px) { .btn-map-grid { grid-template-columns: 1fr; } }
+    .mono-inline {
+      font-family: var(--mono);
+      font-size: 13px;
+      background: #f1f5f9;
+      border: 1px solid var(--line);
+      padding: 1px 6px;
+      border-radius: 5px;
+    }
+
+    /* Dashboard Preview */
+    .dash-frame {
+      margin-top: 20px;
+      background: var(--chassis);
+      border: 1px solid var(--line-dark);
+      border-radius: 16px;
+      padding: 12px;
+      overflow: hidden;
+    }
+    .dash-frame img {
+      width: 100%;
+      height: auto;
+      display: block;
+      border-radius: 10px;
+    }
+
+    /* FAQ Accordion */
+    .faq-list {
+      margin-top: 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      max-width: 900px;
+    }
+    details.faq-item {
+      background: var(--paper);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 4px 18px;
+    }
+    details.faq-item[open] {
+      border-color: #93c5fd;
+      box-shadow: 0 6px 20px rgba(37, 99, 235, 0.06);
+    }
+    details.faq-item summary {
+      list-style: none;
+      cursor: pointer;
+      padding: 14px 0;
+      font-weight: 600;
+      font-size: 15px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+    details.faq-item summary::-webkit-details-marker { display: none; }
+    details.faq-item summary::after {
+      content: "+";
+      font-family: var(--mono);
+      font-size: 18px;
+      color: var(--signal);
+      flex-shrink: 0;
+    }
+    details.faq-item[open] summary::after { content: "-"; }
+    .faq-body {
+      padding: 0 0 16px;
+      color: var(--muted);
+      font-size: 14px;
+      max-width: 70ch;
+      border-top: 1px solid var(--line);
+      padding-top: 12px;
+    }
+    .faq-body code {
+      font-family: var(--mono);
+      font-size: 12.5px;
+      background: #f1f5f9;
+      padding: 1px 5px;
+      border-radius: 4px;
+      color: var(--ink);
+    }
+
+    pre.code-block {
+      background: var(--chassis);
+      color: #e2e8f0;
+      padding: 14px 16px;
+      border-radius: 10px;
+      font-family: var(--mono);
+      font-size: 12.5px;
+      overflow-x: auto;
+      margin: 12px 0 0;
+    }
+
+    footer {
+      padding: 36px 20px 48px;
+      background: var(--paper);
+      border-top: 1px solid var(--line);
+      font-size: 13px;
+      color: var(--muted);
+    }
+    .footer-inner {
+      max-width: 1180px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 16px;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      * { transition: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a href="#top" class="brand">
+        <span class="brand-mark">T5</span>
+        <span>Tuya OS Architecture &amp; Guide</span>
+      </a>
+      <nav class="nav-links" aria-label="Primary sections">
+        <a href="#how-it-works">How It Works</a>
+        <a href="#mcu-vs-bridge">MCU vs Bridge</a>
+        <a href="#flow">Data Flow</a>
+        <a href="#hardware">Buttons &amp; Flash</a>
+        <a href="#faq">Noob FAQ</a>
+        <a class="nav-cta" href="https://github.com/namandhakad712/Tuya-OS/releases/tag/v1.1.0">Download v1.1.0</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="top">
+    <!-- HERO -->
+    <section class="hero">
+      <div class="wrap hero-grid">
+        <div>
+          <h1>Full Chromium web UI on a 5 MB RAM microcontroller</h1>
+          <p class="lead">
+            Tuya OS turns the Tuya T5AI board (<span class="mono-inline">320×480</span> LCD, touch, mic, speaker, Wi-Fi, BLE) into a wireless, hardware-accelerated display terminal. Chromium and React/HTML apps run off-chip on a lightweight Node bridge while the MCU handles pixels, touch input, button interrupts, and RF scanning.
+          </p>
+          <div class="hero-actions">
+            <a class="btn primary" href="#how-it-works">Explore Data Pipeline</a>
+            <a class="btn" href="#faq">Read Beginner FAQ</a>
+            <a class="btn" href="https://github.com/namandhakad712/Tuya-OS">GitHub Repository</a>
+          </div>
+          <div class="spec-strip">
+            <div class="spec-cell">
+              <div class="spec-k">Target Display</div>
+              <div class="spec-v">320×480 / 480×320</div>
+            </div>
+            <div class="spec-cell">
+              <div class="spec-k">Stream Payload</div>
+              <div class="spec-v">0x02 RLE + JPEG</div>
+            </div>
+            <div class="spec-cell">
+              <div class="spec-k">Flash Baud Rate</div>
+              <div class="spec-v">921600 bps</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="device-stage" aria-label="Interactive Tuya OS Screen Preview">
+          <div class="screen-frame">
+            <img id="hero-shot" src="./screenshots/os_home.png" alt="Tuya OS Home screen running on 320x480 display" />
+          </div>
+          <div class="screen-tabs" role="group" aria-label="Switch Tuya OS app screen preview">
+            <button class="screen-tab" data-src="./screenshots/os_home.png" data-cap="Home Grid • 12h/24h IST Clock & Dock" aria-pressed="true">Home</button>
+            <button class="screen-tab" data-src="./screenshots/os_calendar.png" data-cap="Calendar • Month view & local reminders" aria-pressed="false">Calendar</button>
+            <button class="screen-tab" data-src="./screenshots/os_timer_wheel.png" data-cap="Wheel Timer • Top-to-down scroll columns" aria-pressed="false">Wheel Timer</button>
+            <button class="screen-tab" data-src="./screenshots/os_pomodoro.png" data-cap="Pomodoro • Cycle timer ring" aria-pressed="false">Pomodoro</button>
+            <button class="screen-tab" data-src="./screenshots/google_mobile.png" data-cap="Google • Auto 390×585 viewport + Shadow DOM pill" aria-pressed="false">Google</button>
+            <button class="screen-tab" data-src="./screenshots/os_rf_radar.png" data-cap="RF Radar • Live Wi-Fi AP & NimBLE BLE scan" aria-pressed="false">RF Radar</button>
+            <button class="screen-tab" data-src="./screenshots/os_landscape.png" data-cap="Landscape • User Button 90° rotated 480×320" aria-pressed="false">Landscape</button>
+          </div>
+          <div id="hero-cap" class="screen-caption">Home Grid • 12h/24h IST Clock &amp; Dock</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- INTERACTIVE PIPELINE -->
+    <section id="how-it-works">
+      <div class="wrap">
+        <h2>Interactive Architecture Pipeline</h2>
+        <p class="lead">
+          Select any stage below to see what happens inside each component, why the MCU does not parse HTML, and what bytes move over the WebSocket link.
+        </p>
+
+        <div class="diagram-chassis">
+          <div class="pipe-nodes" role="tablist" aria-label="Tuya OS Pipeline Stages">
+            <button class="pipe-node hw" role="tab" aria-selected="true" data-stage="t5">
+              <span class="pipe-tag">STAGE 1 • ON-CHIP C</span>
+              <span class="pipe-title">T5AI Board</span>
+              <span class="pipe-sub">DMA2D + Touch + NimBLE</span>
+            </button>
+            <button class="pipe-node" role="tab" aria-selected="false" data-stage="ws">
+              <span class="pipe-tag">STAGE 2 • WSS</span>
+              <span class="pipe-title">Binary Stream</span>
+              <span class="pipe-sub">0x01 JPEG / 0x02 RLE</span>
+            </button>
+            <button class="pipe-node" role="tab" aria-selected="false" data-stage="bridge">
+              <span class="pipe-tag">STAGE 3 • NODE.JS</span>
+              <span class="pipe-title">Stream Bridge</span>
+              <span class="pipe-sub">Playwright + sharp Tile</span>
+            </button>
+            <button class="pipe-node" role="tab" aria-selected="false" data-stage="browser">
+              <span class="pipe-tag">STAGE 4 • CHROMIUM</span>
+              <span class="pipe-title">Phone Viewport</span>
+              <span class="pipe-sub">Shadow DOM Nav Overlay</span>
+            </button>
+            <button class="pipe-node" role="tab" aria-selected="false" data-stage="dash">
+              <span class="pipe-tag">STAGE 5 • CONTROL</span>
+              <span class="pipe-title">Live Dashboard</span>
+              <span class="pipe-sub">FPS, Clock, URL, Wi-Fi</span>
+            </button>
+          </div>
+
+          <div class="pipe-inspector" aria-live="polite">
+            <div>
+              <div id="insp-badge" class="pipe-tag">ON-CHIP FIRMWARE • TUYA_T5AI_BOARD</div>
+              <h3 id="insp-title" style="color:#fff; font-size:20px; margin:6px 0 10px;">T5AI Hardware Terminal</h3>
+              <p id="insp-desc" style="color:#cbd5e1; font-size:14px; margin:0 0 12px;">
+                The T5AI keeps ~5.6 MB free PSRAM and ~130 KB free SRAM heap during streaming. Instead of running a multi-hundred-megabyte browser engine locally, FreeRTOS tasks decode incoming tile frames into PSRAM, copy pixels via DMA2D (`tal_dma2d_memcpy`) onto the SPI/QSPI LCD, sample touch every 20 ms, scan Wi-Fi/BLE beacons, and dispatch physical button interrupts.
+              </p>
+              <div id="insp-files" style="font-family:var(--mono); font-size:12px; color:#93c5fd;">
+                Files: firmware/src/tuya_app_main.c, tuya_os_display.c, tuya_os_ws.c, tuya_os_ble.c
+              </div>
+            </div>
+            <div>
+              <table class="packet-table">
+                <thead>
+                  <tr><th>Property</th><th>Detail</th></tr>
+                </thead>
+                <tbody id="insp-rows">
+                  <tr><td>Display Target</td><td>320×480 RGB565 (0°/90°/180°/270°)</td></tr>
+                  <tr><td>BLE Scanner</td><td>NimBLE GAP observer (zero disconnect)</td></tr>
+                  <tr><td>User Button</td><td>1x Rotate • 2x Home • Hold Voice AI</td></tr>
+                  <tr><td>Touch Rate</td><td>>= 4 px² delta or 20 ms interval</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- WHY SPLIT ARCHITECTURE -->
+    <section id="mcu-vs-bridge">
+      <div class="wrap">
+        <h2>Why a Microcontroller Uses a Cloud Browser Bridge</h2>
+        <p class="lead">
+          Modern websites (Google Search, React UIs, Tailwind gradients, custom web apps) expect hundreds of megabytes of RAM and V8 JavaScript engines. Microcontrollers have kilobytes of SRAM and a few megabytes of PSRAM.
+        </p>
+
+        <div class="split-cards">
+          <div class="card">
+            <span class="badge-chip hw">Runs Directly On T5AI Chip</span>
+            <h3>Real-Time Hardware &amp; Pixel Blitting</h3>
+            <p class="prose">Everything latency-sensitive or wired to physical PCB traces lives in native C firmware:</p>
+            <ul class="clean">
+              <li>LCD SPI/8080/QSPI refresh and <span class="mono-inline">tal_dma2d_memcpy</span> hardware pixel blitting.</li>
+              <li>Capacitive touch polling (<span class="mono-inline">touch_start</span>, <span class="mono-inline">touch_move</span>, <span class="mono-inline">touch_end</span>).</li>
+              <li>Physical <span class="mono-inline">BUTTON_NAME</span> hardware interrupts and onboard LED control.</li>
+              <li>Wi-Fi station connection, AP scanning, and NimBLE Bluetooth beacon listening.</li>
+              <li>Audio mic/speaker pipeline for Voice AI wake word and TTS playback.</li>
+            </ul>
+          </div>
+
+          <div class="card">
+            <span class="badge-chip">Runs On VPS / Host Bridge</span>
+            <h3>Headless Chromium, Dirty-Rect RLE &amp; AI Orchestration</h3>
+            <p class="prose">Heavy web rendering and cloud APIs stay on your 4 GB RAM Node host:</p>
+            <ul class="clean">
+              <li>Playwright headless Chromium renders <span class="mono-inline">tuya_os.html</span> or any website (such as Google).</li>
+              <li>Frame encoder compares pixels, crops only changed regions (<span class="mono-inline">0x02 TILE</span>), and packs RGB565 RLE or JPEG (~6 KB average frame).</li>
+              <li>Anti-lag queue cap drops stale queued frames during fast scrolling so latency stays crisp.</li>
+              <li>Touch reverse-mapping translates rotated LCD coordinates back to desktop CSS viewport coordinates.</li>
+              <li>Auto-update daemon (<span class="mono-inline">bridge/auto-update.sh</span>) pulls new UI edits in 20 seconds with zero MCU reflashing.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- FULL VISUAL DIAGRAM FLOW -->
+    <section id="flow">
+      <div class="wrap">
+        <h2>End-to-End Bidirectional Signal Flow</h2>
+        <p class="lead">
+          Two loops run concurrently over one WebSocket connection: pixels flow down to the LCD, while touch, button clicks, and Wi-Fi/BLE telemetry flow up to the bridge.
+        </p>
+
+        <div class="flow-wrap">
+          <svg viewBox="0 0 980 310" width="980" height="310" role="img" aria-label="Bidirectional flow diagram between T5AI hardware and Playwright bridge">
+            <defs>
+              <marker id="arrB" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
+                <path d="M0,0 L8,4 L0,8 z" fill="#2563eb"/>
+              </marker>
+              <marker id="arrA" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
+                <path d="M0,0 L8,4 L0,8 z" fill="#d97706"/>
+              </marker>
+            </defs>
+
+            <!-- Boxes -->
+            <rect x="16" y="42" width="190" height="220" rx="12" fill="#0b1220" stroke="#334155" stroke-width="1.5"/>
+            <text x="111" y="72" text-anchor="middle" fill="#fbbf24" font-family="monospace" font-size="11" font-weight="700">TUYA T5AI MCU</text>
+            <rect x="34" y="90" width="154" height="44" rx="8" fill="#1e293b"/>
+            <text x="111" y="116" text-anchor="middle" fill="#f8fafc" font-size="12" font-weight="600">DMA2D + 320x480 LCD</text>
+            <rect x="34" y="146" width="154" height="44" rx="8" fill="#1e293b"/>
+            <text x="111" y="172" text-anchor="middle" fill="#f8fafc" font-size="12" font-weight="600">Touch + User Button</text>
+            <rect x="34" y="202" width="154" height="44" rx="8" fill="#1e293b"/>
+            <text x="111" y="228" text-anchor="middle" fill="#f8fafc" font-size="12" font-weight="600">Wi-Fi / NimBLE / LED</text>
+
+            <rect x="295" y="64" width="180" height="176" rx="12" fill="#eff6ff" stroke="#93c5fd" stroke-width="1.5"/>
+            <text x="385" y="92" text-anchor="middle" fill="#1d4ed8" font-family="monospace" font-size="11" font-weight="700">WSS TUNNEL (NGROK)</text>
+            <text x="385" y="130" text-anchor="middle" fill="#0f172a" font-size="13" font-weight="600">Binary Frames ↓</text>
+            <text x="385" y="148" text-anchor="middle" fill="#475569" font-family="monospace" font-size="11">0x01 JPEG / 0x02 RLE</text>
+            <text x="385" y="196" text-anchor="middle" fill="#0f172a" font-size="13" font-weight="600">JSON Events ↑</text>
+            <text x="385" y="214" text-anchor="middle" fill="#475569" font-family="monospace" font-size="11">touch / button / rf_scan</text>
+
+            <rect x="560" y="42" width="195" height="220" rx="12" fill="#0b1220" stroke="#334155" stroke-width="1.5"/>
+            <text x="657" y="72" text-anchor="middle" fill="#93c5fd" font-family="monospace" font-size="11" font-weight="700">BRIDGE (NODE.JS)</text>
+            <rect x="578" y="90" width="159" height="44" rx="8" fill="#1e293b"/>
+            <text x="657" y="116" text-anchor="middle" fill="#f8fafc" font-size="12" font-weight="600">sharp Dirty-Rect Diff</text>
+            <rect x="578" y="146" width="159" height="44" rx="8" fill="#1e293b"/>
+            <text x="657" y="172" text-anchor="middle" fill="#f8fafc" font-size="12" font-weight="600">Touch &amp; Wheel Mapper</text>
+            <rect x="578" y="202" width="159" height="44" rx="8" fill="#1e293b"/>
+            <text x="657" y="228" text-anchor="middle" fill="#f8fafc" font-size="12" font-weight="600">/dashboard + /api/*</text>
+
+            <rect x="815" y="42" width="150" height="220" rx="12" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+            <text x="890" y="72" text-anchor="middle" fill="#2563eb" font-family="monospace" font-size="11" font-weight="700">CHROMIUM CDP</text>
+            <rect x="829" y="96" width="122" height="54" rx="8" fill="#f1f5f9" stroke="#e2e8f0"/>
+            <text x="890" y="120" text-anchor="middle" fill="#0f172a" font-size="12" font-weight="600">tuya_os.html</text>
+            <text x="890" y="137" text-anchor="middle" fill="#64748b" font-family="monospace" font-size="10">320x480 / 480x320</text>
+            <rect x="829" y="168" width="122" height="68" rx="8" fill="#f1f5f9" stroke="#e2e8f0"/>
+            <text x="890" y="192" text-anchor="middle" fill="#0f172a" font-size="12" font-weight="600">External Sites</text>
+            <text x="890" y="209" text-anchor="middle" fill="#64748b" font-family="monospace" font-size="10">390x585 Mobile</text>
+            <text x="890" y="225" text-anchor="middle" fill="#2563eb" font-family="monospace" font-size="10">+ Back/Home Pill</text>
+
+            <!-- Arrows -->
+            <line x1="560" y1="112" x2="478" y2="112" stroke="#2563eb" stroke-width="2.2" marker-end="url(#arrB)"/>
+            <line x1="295" y1="112" x2="210" y2="112" stroke="#2563eb" stroke-width="2.2" marker-end="url(#arrB)"/>
+            <line x1="208" y1="168" x2="292" y2="168" stroke="#d97706" stroke-width="2.2" marker-end="url(#arrA)"/>
+            <line x1="477" y1="168" x2="557" y2="168" stroke="#d97706" stroke-width="2.2" marker-end="url(#arrA)"/>
+            <line x1="814" y1="116" x2="758" y2="116" stroke="#2563eb" stroke-width="2" marker-end="url(#arrB)"/>
+            <line x1="756" y1="176" x2="812" y2="176" stroke="#d97706" stroke-width="2" marker-end="url(#arrA)"/>
+          </svg>
+        </div>
+
+        <div class="dash-frame">
+          <img src="./screenshots/dashboard.png" alt="Tuya OS live stream and hardware health dashboard showing T5 mirror, codec preset sliders, clock/timezone controls, saved drawings, and memory stats" />
+        </div>
+      </div>
+    </section>
+
+    <!-- HARDWARE & FLASHING -->
+    <section id="hardware">
+      <div class="wrap">
+        <h2>Physical Hardware Controls &amp; Flashing</h2>
+        <p class="lead">
+          Physical board controls stay responsive even if a heavy webpage is open in Chromium.
+        </p>
+
+        <div class="btn-map-grid">
+          <div class="card">
+            <span class="badge-chip hw">User Button • Single Click</span>
+            <h3>Rotate Display (0° / 90° / 180° / 270°)</h3>
+            <p class="prose">Rotates Chromium output, switches responsive layout between <span class="mono-inline">320×480</span> Portrait and <span class="mono-inline">480×320</span> Landscape, and remaps touch coordinates.</p>
+          </div>
+          <div class="card">
+            <span class="badge-chip hw">User Button • Double Click</span>
+            <h3>Return to Tuya OS Home</h3>
+            <p class="prose">Sends <span class="mono-inline">home_button</span> immediately back to the bridge so you can always exit any external website.</p>
+          </div>
+          <div class="card">
+            <span class="badge-chip hw">User Button • Long Press</span>
+            <h3>Wake Voice AI Assistant</h3>
+            <p class="prose">Triggers Tuya Voice AI wake state directly on the board and updates the Dynamic Island pill to listening mode.</p>
+          </div>
+        </div>
+
+        <div class="card" style="margin-top:18px;">
+          <h3>Flashing Prebuilt Release Firmware (<span class="mono-inline">v1.1.0</span>)</h3>
+          <p class="prose">
+            Plug the T5AI board in via USB. On dual-serial boards (like CH342 exposing <span class="mono-inline">COM3</span> and <span class="mono-inline">COM4</span>), flash the lowest USB interface (<span class="mono-inline">usbInterface: 0</span>, usually <span class="mono-inline">COM3</span>) at <span class="mono-inline">921600</span> baud:
+          </p>
+          <pre class="code-block">tyutool_cli --plain write -d t5 -p COM3 -b 921600 -f tuya_os_t5_QIO_1.0.0.bin</pre>
+        </div>
+      </div>
+    </section>
+
+    <!-- NOOB FAQ -->
+    <section id="faq">
+      <div class="wrap">
+        <h2>Common &amp; Beginner ("Noob") FAQ</h2>
+        <p class="lead">
+          Clear answers to every practical question makers ask when flashing or customizing Tuya OS for the first time.
+        </p>
+
+        <div class="faq-list">
+          <details class="faq-item" open>
+            <summary>Wait — does Google Chrome actually run inside the T5AI microcontroller?</summary>
+            <div class="faq-body">
+              No. A microcontroller only has ~130 KB of free SRAM heap and ~5.6 MB of PSRAM during operation, whereas Chromium needs 300+ MB just to render a tab. Instead, Chromium runs headless inside the Node.js bridge (on your PC or VPS), captures only changed screen pixels, compresses them into ~6 KB RGB565 RLE tiles or JPEG frames, and streams them over Wi-Fi WebSockets to the T5 LCD. Your T5 acts like an interactive wireless touchscreen monitor with onboard Wi-Fi, BLE, LED, and mic/speaker.
+            </div>
+          </details>
+
+          <details class="faq-item">
+            <summary>Why do TWO COM ports (COM3 and COM4) show up when I plug in the T5 board? Which one flashes?</summary>
+            <div class="faq-body">
+              The CH342 USB-UART chip on the Tuya T5AI board exposes two serial channels over one cable: <code>usbInterface 0</code> is wired to flash download + hardware reset (DTR/RTS), and <code>usbInterface 2</code> carries UART debug logs (at <code>460800</code> baud). Run <code>tyutool_cli list-ports --json</code> and pick the port with <code>"usbInterface": 0</code> (typically <code>COM3</code> on Windows or <code>/dev/ttyACM0</code> on Linux).
+            </div>
+          </details>
+
+          <details class="faq-item">
+            <summary>Do I have to re-flash the T5 board every time I edit the UI, Timer, Calendar, or Dashboard?</summary>
+            <div class="faq-body">
+              No. Because <code>web/tuya_os.html</code> and <code>web/dashboard.html</code> live on the bridge server, any HTML/CSS/JS change updates on the T5 screen within seconds with zero USB cable needed. Even better, with <code>bridge/auto-update.sh</code> running in <code>pm2</code>, pushing a commit to GitHub automatically updates the live VPS and restarts the bridge in ~20 seconds. You only flash firmware when changing C drivers (DMA2D, BLE scanner, GPIO/button pin mappings, Wi-Fi defaults).
+            </div>
+          </details>
+
+          <details class="faq-item">
+            <summary>What happens when I open Google or another website? Why won't I get trapped without a back button?</summary>
+            <div class="faq-body">
+              The bridge injects an isolated Shadow DOM pill (<code>&lt; Back | Home | Type | Rotate</code> at max z-index with a MutationObserver guard) onto every external webpage you visit so websites cannot delete or hide your navigation bar. It also sets a mobile user agent and resizes external pages into a responsive <code>390×585</code> mobile viewport so text and buttons don't get cut off. Plus, double-clicking the physical board button always returns Home.
+            </div>
+          </details>
+
+          <details class="faq-item">
+            <summary>Why are there both 0x02 RLE TILE and 0x01 JPEG codecs? Which one should I pick on the Dashboard?</summary>
+            <div class="faq-body">
+              <code>0x02 TILE</code> compares the current frame against the previous frame, crops only the rectangle that changed (like ticking seconds or a dragging slider), and run-length-encodes clean UI colors losslessly. That keeps packet sizes tiny (~6 KB) and sharp without JPEG mosquito artifacts. Heavy photos or rapidly scrolling webpages switch automatically to <code>0x01 JPEG</code> inside <strong>Auto Hybrid</strong> mode — which is the recommended default in <code>/dashboard</code>.
+            </div>
+          </details>
+
+          <details class="faq-item">
+            <summary>How do I type on Google or search bars from a touchscreen with no hardware keyboard?</summary>
+            <div class="faq-body">
+              Tap the <strong>Type</strong> pill directly on the floating Shadow DOM overlay on the T5 screen to pop open a quick text input box, use the built-in <strong>Phone Browser</strong> app's search box, or type directly from the <strong>Remote Screen Keyboard</strong> inside <code>/dashboard</code> (<code>POST /api/type</code>).
+            </div>
+          </details>
+
+          <details class="faq-item">
+            <summary>How do I switch between 12-hour (AM/PM) and 24-hour time or change timezone from IST?</summary>
+            <div class="faq-body">
+              Open <code>/dashboard</code> in any desktop or phone browser, scroll to <strong>OS Clock &amp; Timezone</strong>, click <strong>12h (AM / PM)</strong> or <strong>24h (Military)</strong>, and choose your timezone (default is <code>Asia/Kolkata — IST (+05:30)</code>). The bridge persists the setting in <code>stream-config.json</code> and updates the T5 status bar, Home hero clock, and Ambient Clock immediately.
+            </div>
+          </details>
+
+          <details class="faq-item">
+            <summary>Why is my stream slow (4 FPS) or laggy over the internet? How do I tune it?</summary>
+            <div class="faq-body">
+              High latency happens when TCP queues large frames over ngrok/WAN. In <code>/dashboard</code>, choose <strong>Smooth Motion</strong>, keep <strong>Anti-Lag Queue Cap</strong> around <code>24–32 KB</code>, enable <strong>Skip Byte-Identical Static Frames</strong>, and use <strong>Auto Hybrid</strong> codec. The bridge drops stale queued frames immediately so touch responses stay current even on slower Wi-Fi.
+            </div>
+          </details>
+
+          <details class="faq-item">
+            <summary>Why did flashing fail with a COM port permission error or timeout?</summary>
+            <div class="faq-body">
+              Check three things: (1) close any serial monitor or IDE terminal holding <code>COM3</code> open, (2) verify you chose the flash port (lowest <code>usbInterface</code>, not the log port), and (3) keep baud at the chip default <code>921600</code> (or hold Boot / click Reset if the board didn't auto-enter bootloader mode).
+            </div>
+          </details>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="footer-inner">
+      <div><strong>Tuya OS</strong> • Tuya T5AI Cloud Display, Stream Bridge &amp; Embedded Firmware</div>
+      <div>
+        <a href="https://github.com/namandhakad712/Tuya-OS">Source Repository</a> &bull;
+        <a href="https://github.com/namandhakad712/Tuya-OS/releases/tag/v1.1.0">Firmware Releases</a> &bull;
+        <a href="https://github.com/namandhakad712/Tuya-OS/blob/main/README.md">README</a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    // Hero Screen Switcher
+    const shotImg = document.getElementById('hero-shot');
+    const shotCap = document.getElementById('hero-cap');
+    document.querySelectorAll('.screen-tab').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.screen-tab').forEach((b) => b.setAttribute('aria-pressed', 'false'));
+        btn.setAttribute('aria-pressed', 'true');
+        shotImg.src = btn.dataset.src;
+        shotImg.alt = btn.dataset.cap;
+        shotCap.textContent = btn.dataset.cap;
+      });
+    });
+
+    // Interactive Pipeline Inspector
+    const STAGES = {
+      t5: {
+        badge: 'ON-CHIP FIRMWARE • TUYA_T5AI_BOARD',
+        title: 'T5AI Hardware Terminal',
+        desc: 'The T5AI keeps ~5.6 MB free PSRAM and ~130 KB free SRAM heap during streaming. Instead of running Chromium locally, FreeRTOS tasks decode incoming tile frames into PSRAM, copy pixels via DMA2D (tal_dma2d_memcpy) onto the SPI/QSPI LCD, sample touch every 20 ms, scan Wi-Fi/BLE beacons, and dispatch physical button interrupts.',
+        files: 'Files: firmware/src/tuya_app_main.c, tuya_os_display.c, tuya_os_ws.c, tuya_os_ble.c',
+        rows: [
+          ['Display Target', '320×480 RGB565 (0°/90°/180°/270°)'],
+          ['BLE Scanner', 'NimBLE GAP observer (zero disconnect)'],
+          ['User Button', '1x Rotate • 2x Home • Hold Voice AI'],
+          ['Touch Rate', '>= 4 px² delta or 20 ms interval']
+        ]
+      },
+      ws: {
+        badge: 'TRANSPORT • WEBSOCKET TUNNEL (NGROK / LAN)',
+        title: 'Bidirectional Binary & Telemetry Link',
+        desc: 'Maintains one persistent WebSocket connection (/ws). Downlink frames carry 1-byte headers identifying full JPEG frames or dirty-rectangle RGB565 RLE tiles, while uplink JSON packets report heap/PSRAM telemetry, RSSI, LED state, touch coordinates, button triggers, and Wi-Fi/BLE scan results.',
+        files: 'Endpoints: wss://<host>/ws (MCU) • /sim-ws (Browser mirror)',
+        rows: [
+          ['0x01 Frame', 'Full RGB JPEG packet for photo-heavy pages'],
+          ['0x02 TILE Frame', 'X/Y/W/H cropped lossless RGB565 RLE buffer'],
+          ['Anti-Lag Drop', 'Skips transmit when socket buffer > maxQueueBytes'],
+          ['Average Frame', '~6 KB typical for UI updates']
+        ]
+      },
+      bridge: {
+        badge: 'NODE.JS HOST • PLAYWRIGHT-CORE + SHARP',
+        title: 'Stream Engine & Tile Encoder',
+        desc: 'Captures live frames via Chrome DevTools Protocol (CDP), deduplicates identical frames, computes pixel-diff bounding boxes for 0x02 dirty-rect tiles, applies 0/90/180/270° rotation with sharp, and serializes touch/wheel events back to Chromium cleanly.',
+        files: 'Files: bridge/bridge.js, bridge/auto-update.sh',
+        rows: [
+          ['Performance Mode', '--disable-gpu-vsync + SwiftShader'],
+          ['Auto-Update', 'pm2 polls origin/main every 20 seconds'],
+          ['Media Stores', 'shortcuts.json, drawings/, stream-config.json'],
+          ['Presets', 'Smooth (50fps) / Balanced / Crisp RLE / Low Data']
+        ]
+      },
+      browser: {
+        badge: 'VIRTUAL DISPLAY • HEADLESS CHROMIUM',
+        title: 'Phone Viewport & Shadow DOM Pill',
+        desc: 'Serves web/tuya_os.html locally or loads external websites such as Google Search inside an auto-fitted 390×585 mobile viewport. Injects a Shadow DOM overlay (< Back | Home | Type | Rotate) onto document.documentElement so external sites cannot hide navigation controls.',
+        files: 'Files: web/tuya_os.html, web/preview.html',
+        rows: [
+          ['Local OS Viewport', '320×480 Portrait / 480×320 Landscape'],
+          ['Web Viewport', '390×585 Mobile / 600×400 Landscape'],
+          ['Scroll Translation', 'Touch drag -> mouse.wheel + scrollTop'],
+          ['Built-in Apps', 'Clock, Timer, Pomodoro, Calendar, Browser, RF Radar, Paint, Photos, News']
+        ]
+      },
+      dash: {
+        badge: 'CONTROL PLANE • /dashboard',
+        title: 'Live Health, Clock, Timezone & Tuning',
+        desc: 'Provides real-time observability and configuration from any desktop browser: live mirrored preview, FPS/RTT/heap telemetry, codec/FPS/queue sliders, 12h/24h & timezone settings (default Asia/Kolkata IST), remote keyboard typing, Wi-Fi provisioning, and saved Paint/snapshot gallery.',
+        files: 'Files: web/dashboard.html + /api/stream/config, /api/status, /api/nav, /api/type',
+        rows: [
+          ['Clock & Zone', '12h/24h toggle + IANA timezones (IST default)'],
+          ['Remote Typing', 'POST /api/type sends text + Enter to active tab'],
+          ['Snapshot Sync', 'POST /api/photos/snap saves live frame PNGs'],
+          ['Radio Tools', 'Trigger rf_scan + push Wi-Fi credentials / WS URL']
+        ]
+      }
+    };
+
+    const inspBadge = document.getElementById('insp-badge');
+    const inspTitle = document.getElementById('insp-title');
+    const inspDesc = document.getElementById('insp-desc');
+    const inspFiles = document.getElementById('insp-files');
+    const inspRows = document.getElementById('insp-rows');
+
+    document.querySelectorAll('.pipe-node').forEach((node) => {
+      node.addEventListener('click', () => {
+        const s = STAGES[node.dataset.stage];
+        if (!s) return;
+        document.querySelectorAll('.pipe-node').forEach((n) => n.setAttribute('aria-selected', 'false'));
+        node.setAttribute('aria-selected', 'true');
+        inspBadge.textContent = s.badge;
+        inspTitle.textContent = s.title;
+        inspDesc.textContent = s.desc;
+        inspFiles.textContent = s.files;
+        inspRows.innerHTML = s.rows.map(([k, v]) => `<tr><td>${k}</td><td>${v}</td></tr>`).join('');
+      });
+    });
+  </script>
+</body>
+</html>
