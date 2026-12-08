@@ -13,7 +13,7 @@ extern "C" {
 #endif
 
 #ifndef TUYA_OS_DEFAULT_BRIDGE_HOST
-#define TUYA_OS_DEFAULT_BRIDGE_HOST "napped-selection-elf.ngrok-free.dev"
+#define TUYA_OS_DEFAULT_BRIDGE_HOST "wrestling-frequently-describing-curtis.trycloudflare.com"
 #endif
 
 #ifndef TUYA_OS_DEFAULT_BRIDGE_PORT

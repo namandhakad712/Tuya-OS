@@ -24,7 +24,7 @@
 #define KV_KEY_BRIDGE_PORT   "tuyaos_port"
 #define KV_KEY_BRIDGE_TLS    "tuyaos_tls"
 #define KV_KEY_BRIDGE_PATH   "tuyaos_path"
-#define KV_KEY_BRIDGE_MIG_V2 "tuyaos_mig_v2"
+#define KV_KEY_BRIDGE_MIG_V2 "tuyaos_mig_v3"
 
 #define WS_MAX_FRAME_BYTES (340 * 1024)
 #define WS_TEXT_MAX_BYTES  (8 * 1024)
@@ -365,14 +365,16 @@ static bool __ws_handshake(tuya_transporter_t tcp, ws_tls_ctx_t *tls,
         (path && path[0]) ? path : "/ws", host_hdr);
 
     if (__io_write_all(tcp, tls, (const uint8_t *)req, (uint32_t)req_len) != req_len) {
+        PR_ERR("tuya_os_ws: hs write fail");
         return false;
     }
 
-    char resp[768];
+    char resp[1024];
     int  pos = 0;
     while (pos < (int)sizeof(resp) - 1) {
         uint8_t ch = 0;
         if (__recv_exact(tcp, tls, &ch, 1) < 0) {
+            PR_ERR("tuya_os_ws: hs recv fail pos=%d", pos);
             return false;
         }
         resp[pos++] = (char)ch;
@@ -381,7 +383,11 @@ static bool __ws_handshake(tuya_transporter_t tcp, ws_tls_ctx_t *tls,
             break;
         }
     }
-    return (strstr(resp, "101") != NULL);
+    if (strstr(resp, "101") == NULL) {
+        PR_WARN("tuya_os_ws: hs bad resp: %.160s", resp);
+        return false;
+    }
+    return true;
 }
 
 static void __send_hello(void)
