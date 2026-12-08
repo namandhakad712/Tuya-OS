@@ -29,11 +29,22 @@ extern "C" {
 #endif
 
 typedef void (*tuya_os_ws_cmd_cb_t)(const char *json_text);
+typedef void (*tuya_os_ws_audio_cb_t)(uint8_t pkt_type, const uint8_t *data, uint32_t len);
 
 /**
  * @brief Initialize and start the WebSocket client task.
  */
 OPERATE_RET tuya_os_ws_init(tuya_os_ws_cmd_cb_t cmd_cb);
+
+/**
+ * @brief Register handler for binary speaker audio frames (0x03 one-shot MP3, 0x05..0x07 stream).
+ */
+void tuya_os_ws_set_audio_cb(tuya_os_ws_audio_cb_t audio_cb);
+
+/**
+ * @brief Update cached speaker volume/mute state reported in hello telemetry.
+ */
+void tuya_os_ws_set_audio_state(uint8_t volume, bool muted);
 
 /**
  * @brief Persist target URL (supports ws://host:port/path, wss://domain/path, or raw host).

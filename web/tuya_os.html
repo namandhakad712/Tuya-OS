@@ -61,9 +61,25 @@
       --dither-ink: #818CF8;
       --dither-alt: #A855F7;
       --shadow-glass: 0 12px 28px -8px rgba(0, 0, 0, 0.55);
+      --font-scale: 1;
+      --btn-scale: 1;
     }
 
+    html[data-fscale="115"] { --font-scale: 1.15; }
+    html[data-fscale="130"] { --font-scale: 1.3; }
+    html[data-bscale="1.18"] { --btn-scale: 1.18; }
+    html[data-bscale="1.35"] { --btn-scale: 1.35; }
+    html[data-fscale="115"] #tuya-screen { font-size: 112%; }
+    html[data-fscale="130"] #tuya-screen { font-size: 124%; }
+    html[data-fscale="115"] #tuya-screen .text-\[10px\],
+    html[data-fscale="115"] #tuya-screen .text-\[9px\] { font-size: 11.5px !important; }
+    html[data-fscale="130"] #tuya-screen .text-\[10px\],
+    html[data-fscale="130"] #tuya-screen .text-\[9px\] { font-size: 13px !important; }
+    html[data-fscale="115"] #tuya-screen .text-\[11px\] { font-size: 12.6px !important; }
+    html[data-fscale="130"] #tuya-screen .text-\[11px\] { font-size: 14px !important; }
+
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; user-select: none; }
+    *:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
     html, body {
       margin: 0; padding: 0; width: 100%; height: 100%;
@@ -149,12 +165,15 @@
       cursor: pointer; transition: transform 200ms var(--ios-bounce);
     }
     .ios-app-tile:hover { transform: translateY(-2px); }
-    .ios-app-tile:active { transform: scale(0.87); }
+    .ios-app-tile:active { transform: scale(0.86); }
+    .ios-app-tile:active .ios-squircle { box-shadow: 0 0 0 4px var(--accent-soft); }
 
     .ios-squircle {
-      width: 58px; height: 58px; border-radius: 16px;
+      width: clamp(50px, calc(56px * var(--btn-scale)), 68px);
+      height: clamp(50px, calc(56px * var(--btn-scale)), 68px);
+      border-radius: 17px;
       background: var(--bg-solid); border: 1px solid var(--border-hairline);
-      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+      box-shadow: 0 6px 14px rgba(0, 0, 0, 0.09), inset 0 1px 0 rgba(255,255,255,0.4);
       display: flex; align-items: center; justify-content: center;
       position: relative; overflow: hidden;
       transition: border-color 180ms ease, box-shadow 180ms ease, transform 200ms var(--ios-spring);
@@ -162,6 +181,22 @@
     .ios-app-tile:hover .ios-squircle {
       border-color: var(--accent); box-shadow: 0 8px 18px var(--accent-soft);
     }
+    .icon-plate {
+      width: 100%; height: 100%; display: flex; align-items: center; justify-content: center;
+      border-radius: inherit; position: relative;
+    }
+    .plate-blue { background: linear-gradient(145deg, rgba(37,99,235,0.18), rgba(56,189,248,0.08)); color: #2563eb; }
+    .plate-emerald { background: linear-gradient(145deg, rgba(16,185,129,0.20), rgba(5,150,105,0.08)); color: #059669; }
+    .plate-violet { background: linear-gradient(145deg, rgba(124,58,237,0.20), rgba(168,85,247,0.08)); color: #7c3aed; }
+    .plate-amber { background: linear-gradient(145deg, rgba(245,158,11,0.22), rgba(217,119,6,0.08)); color: #d97706; }
+    .plate-rose { background: linear-gradient(145deg, rgba(244,63,94,0.20), rgba(225,29,72,0.08)); color: #e11d48; }
+    .plate-cyan { background: linear-gradient(145deg, rgba(6,182,212,0.20), rgba(37,99,235,0.08)); color: #0891b2; }
+    .theme-dark .plate-blue { color: #60a5fa; }
+    .theme-dark .plate-emerald { color: #34d399; }
+    .theme-dark .plate-violet { color: #c084fc; }
+    .theme-dark .plate-amber { color: #fbbf24; }
+    .theme-dark .plate-rose { color: #fb7185; }
+    .theme-dark .plate-cyan { color: #22d3ee; }
 
     .app-view { padding: 7px 9px !important; }
     .home-page { padding: 3px 9px 3px 9px !important; }
@@ -198,12 +233,14 @@
     }
 
     .dock-icon {
-      width: 42px; height: 42px; border-radius: 12px;
+      width: clamp(40px, calc(42px * var(--btn-scale)), 52px);
+      height: clamp(40px, calc(42px * var(--btn-scale)), 52px);
+      border-radius: 13px;
       background: var(--bg-solid); border: 1px solid var(--border-hairline);
       display: flex; align-items: center; justify-content: center;
-      cursor: pointer; transition: transform 180ms var(--ios-bounce), border-color 150ms ease;
+      cursor: pointer; transition: transform 180ms var(--ios-bounce), border-color 150ms ease, box-shadow 150ms ease;
     }
-    .dock-icon:active { transform: scale(0.86) translateY(-2px); }
+    .dock-icon:active { transform: scale(0.85) translateY(-2px); box-shadow: 0 0 0 3px var(--accent-soft); }
     .dock-icon:hover { border-color: var(--accent); }
 
     .home-pager {
@@ -226,21 +263,26 @@
     #control-center {
       position: absolute; inset: 0; z-index: 70;
       background: var(--bg-glass); backdrop-filter: blur(22px); -webkit-backdrop-filter: blur(22px);
-      padding: 30px 14px 14px 14px;
-      display: flex; flex-direction: column; justify-content: space-between;
+      padding: 26px 12px 14px 12px;
+      display: flex; flex-direction: column; gap: 8px;
+      overflow-y: auto; scrollbar-width: none;
       opacity: 0; pointer-events: none; transform: translateY(-22px) scale(0.96);
       transition: opacity 220ms var(--ios-spring), transform 280ms var(--ios-spring);
     }
+    #control-center::-webkit-scrollbar { display: none; }
     #control-center.open { opacity: 1; pointer-events: auto; transform: translateY(0) scale(1); }
 
     .pill-btn {
       display: inline-flex; align-items: center; justify-content: center; gap: 5px;
-      border-radius: 999px; font-size: 11px; font-weight: 600;
+      min-height: calc(23px * var(--btn-scale));
+      padding-top: calc(3px * var(--btn-scale));
+      padding-bottom: calc(3px * var(--btn-scale));
+      border-radius: 999px; font-size: calc(11px * var(--font-scale)); font-weight: 600;
       border: 1px solid var(--border-hairline);
       background: var(--bg-solid); color: var(--text-primary);
-      cursor: pointer; transition: transform 140ms var(--ios-spring), background-color 140ms ease, border-color 140ms ease;
+      cursor: pointer; transition: transform 140ms var(--ios-spring), background-color 140ms ease, border-color 140ms ease, box-shadow 140ms ease;
     }
-    .pill-btn:active { transform: scale(0.93); }
+    .pill-btn:active { transform: scale(0.92); box-shadow: 0 0 0 3px var(--accent-soft); }
     .pill-btn-accent { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); }
 
     .switch-pill {
@@ -432,123 +474,176 @@
                     </div>
                   </div>
 
-                  <!-- 3x2 App Grid -->
+                  <!-- 3x2 App Grid (Duotone Layered Icons) -->
                   <div id="home-grid-1" class="grid grid-cols-3 gap-y-2 gap-x-2 px-0.5 my-auto">
                     <div onclick="launchApp('clock')" role="button" tabindex="0" aria-label="Timer and Clock" class="ios-app-tile">
                       <div class="ios-squircle">
-                        <div class="squircle-dither-bg"></div>
-                        <svg class="w-6 h-6 relative z-10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" style="color: var(--accent);">
-                          <circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 1.5"/><path d="M5 3 2 6"/><path d="m22 6-3-3"/><path d="M10 2h4"/>
-                        </svg>
+                        <div class="icon-plate plate-blue">
+                          <svg class="w-7 h-7" viewBox="0 0 24 24" fill="none">
+                            <circle cx="12" cy="13" r="8" fill="currentColor" fill-opacity="0.16" stroke="currentColor" stroke-width="1.8"/>
+                            <path d="M12 9v4l2.8 1.6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                            <path d="M9.5 2.5h5M18 5l2 2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+                          </svg>
+                        </div>
                       </div>
                       <span class="text-[10px] font-medium">Timer</span>
                     </div>
 
                     <div onclick="launchApp('calendar')" role="button" tabindex="0" aria-label="Calendar" class="ios-app-tile">
                       <div class="ios-squircle">
-                        <div class="squircle-dither-bg"></div>
-                        <svg class="w-6 h-6 relative z-10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" style="color: var(--accent);">
-                          <rect x="3" y="4" width="18" height="18" rx="3"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/>
-                        </svg>
+                        <div class="icon-plate plate-rose">
+                          <svg class="w-7 h-7" viewBox="0 0 24 24" fill="none">
+                            <rect x="3" y="4" width="18" height="17" rx="4" fill="currentColor" fill-opacity="0.14" stroke="currentColor" stroke-width="1.8"/>
+                            <path d="M3 9.5h18" stroke="currentColor" stroke-width="1.8"/>
+                            <path d="M8 2.5v3M16 2.5v3" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                            <circle cx="12" cy="15" r="2.2" fill="currentColor"/>
+                          </svg>
+                        </div>
                       </div>
                       <span class="text-[10px] font-medium">Calendar</span>
                     </div>
 
                     <div onclick="launchApp('browser')" role="button" tabindex="0" aria-label="Google Browser" class="ios-app-tile">
                       <div class="ios-squircle">
-                        <div class="squircle-dither-bg"></div>
-                        <svg class="w-6 h-6 relative z-10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" style="color: var(--accent);">
-                          <circle cx="12" cy="12" r="9"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 3a14 14 0 0 1 0 18 14 14 0 0 1 0-18"/>
-                        </svg>
+                        <div class="icon-plate plate-cyan">
+                          <svg class="w-7 h-7" viewBox="0 0 24 24" fill="none">
+                            <circle cx="12" cy="12" r="9" fill="currentColor" fill-opacity="0.14" stroke="currentColor" stroke-width="1.8"/>
+                            <ellipse cx="12" cy="12" rx="4.2" ry="9" stroke="currentColor" stroke-width="1.6"/>
+                            <path d="M3.5 9h17M3.5 15h17" stroke="currentColor" stroke-width="1.6"/>
+                          </svg>
+                        </div>
                       </div>
                       <span class="text-[10px] font-medium">Browser</span>
                     </div>
 
                     <div onclick="launchApp('radar')" role="button" tabindex="0" aria-label="RF Radar" class="ios-app-tile">
                       <div class="ios-squircle">
-                        <div class="squircle-dither-bg"></div>
-                        <svg class="w-6 h-6 relative z-10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" style="color: var(--accent);">
-                          <circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4.5"/><line x1="12" y1="12" x2="18.2" y2="5.8"/>
-                        </svg>
+                        <div class="icon-plate plate-emerald">
+                          <svg class="w-7 h-7" viewBox="0 0 24 24" fill="none">
+                            <circle cx="12" cy="12" r="9" fill="currentColor" fill-opacity="0.13" stroke="currentColor" stroke-width="1.8"/>
+                            <circle cx="12" cy="12" r="5" stroke="currentColor" stroke-width="1.6" stroke-opacity="0.7"/>
+                            <path d="M12 12L18 6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                            <circle cx="12" cy="12" r="1.8" fill="currentColor"/>
+                          </svg>
+                        </div>
                       </div>
                       <span class="text-[10px] font-medium">RF Radar</span>
                     </div>
 
                     <div onclick="launchApp('paint')" role="button" tabindex="0" aria-label="Paint Studio" class="ios-app-tile">
                       <div class="ios-squircle">
-                        <div class="squircle-dither-bg"></div>
-                        <svg class="w-6 h-6 relative z-10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" style="color: var(--accent);">
-                          <path d="m19 11-8-8-8.6 8.6a2 2 0 0 0 0 2.8l5.2 5.2c.8.8 2 .8 2.8 0L19 11Z"/><path d="m5 2 5 5"/><path d="M2 13h15"/><path d="M22 20a2 2 0 1 1-4 0c0-1.6 1.7-2.4 2-4 .3 1.6 2 2.4 2 4Z"/>
-                        </svg>
+                        <div class="icon-plate plate-amber">
+                          <svg class="w-7 h-7" viewBox="0 0 24 24" fill="none">
+                            <path d="M18.5 3.5a2.4 2.4 0 0 1 2 4l-9 9-4-4 9-9a2.4 2.4 0 0 1 2 0Z" fill="currentColor" fill-opacity="0.2" stroke="currentColor" stroke-width="1.8"/>
+                            <path d="M7.5 12.5c-2.5.4-4 2.1-4 4.2 0 1.4-1 2.3-1.5 2.8 1.4.8 3.7.8 5-.5 1.1-1.1 1.3-2.9.5-4.5" fill="currentColor" fill-opacity="0.28" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+                          </svg>
+                        </div>
                       </div>
                       <span class="text-[10px] font-medium">Paint</span>
                     </div>
 
-                    <div onclick="launchApp('photos')" role="button" tabindex="0" aria-label="Photos" class="ios-app-tile">
+                    <div onclick="launchApp('rabbit')" role="button" tabindex="0" aria-label="Orb AI Assistant" class="ios-app-tile">
                       <div class="ios-squircle">
-                        <div class="squircle-dither-bg"></div>
-                        <svg class="w-6 h-6 relative z-10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" style="color: var(--accent);">
-                          <rect x="3" y="3" width="18" height="18" rx="4"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.1-3.1a2 2 0 0 0-2.8 0L6 21"/>
-                        </svg>
+                        <div class="icon-plate plate-violet">
+                          <svg class="w-7 h-7" viewBox="0 0 24 24" fill="none">
+                            <circle cx="12" cy="12" r="8.5" fill="currentColor" fill-opacity="0.18" stroke="currentColor" stroke-width="1.8"/>
+                            <circle cx="12" cy="12" r="4.5" fill="currentColor" fill-opacity="0.45"/>
+                            <path d="M6 12c2-3 4 3 6 0s4 3 6 0" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+                          </svg>
+                        </div>
                       </div>
-                      <span class="text-[10px] font-medium">Photos</span>
+                      <span class="text-[10px] font-medium">Orb AI</span>
                     </div>
                   </div>
                 </div>
 
-                <!-- HOME PAGE 2: MORE APPS + SAVED SHORTCUTS -->
+                <!-- HOME PAGE 2: MORE APPS + UTILITIES + SAVED SHORTCUTS -->
                 <div class="home-page">
-                  <div class="grid grid-cols-3 gap-x-2 gap-y-2 pt-0.5">
+                  <div class="grid grid-cols-4 gap-x-1.5 gap-y-2 pt-0.5">
+                    <div onclick="launchApp('photos')" role="button" tabindex="0" aria-label="Photos" class="ios-app-tile">
+                      <div class="ios-squircle !w-12 !h-12 !rounded-2xl">
+                        <div class="icon-plate plate-cyan">
+                          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">
+                            <rect x="3" y="3" width="18" height="18" rx="4" fill="currentColor" fill-opacity="0.16"/><circle cx="9" cy="9" r="2" fill="currentColor"/><path d="m21 15-3.1-3.1a2 2 0 0 0-2.8 0L6 21"/>
+                          </svg>
+                        </div>
+                      </div>
+                      <span class="text-[9px] font-medium">Photos</span>
+                    </div>
+
                     <div onclick="launchApp('news')" role="button" tabindex="0" aria-label="News" class="ios-app-tile">
-                      <div class="ios-squircle !w-12 !h-12 !rounded-xl">
-                        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" style="color: var(--accent);">
-                          <path d="M4 22h16a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v16a2 2 0 0 1-2 2Zm0 0a2 2 0 0 1-2-2v-9c0-1.1.9-2 2-2h2"/><path d="M10 6h8M10 10h8M10 14h4"/>
-                        </svg>
+                      <div class="ios-squircle !w-12 !h-12 !rounded-2xl">
+                        <div class="icon-plate plate-blue">
+                          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">
+                            <path d="M4 22h16a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v16a2 2 0 0 1-2 2Zm0 0a2 2 0 0 1-2-2v-9c0-1.1.9-2 2-2h2" fill="currentColor" fill-opacity="0.14"/><path d="M10 7h8M10 11h8M10 15h4"/>
+                          </svg>
+                        </div>
                       </div>
                       <span class="text-[9px] font-medium">News</span>
                     </div>
 
-                    <div onclick="launchApp('rabbit')" role="button" tabindex="0" aria-label="AI Assistant" class="ios-app-tile">
-                      <div class="ios-squircle !w-12 !h-12 !rounded-xl">
-                        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" style="color: var(--accent);">
-                          <path d="M9 11V4a2 2 0 0 1 4 0v7"/><path d="M13 11V5a2 2 0 0 1 4 0v6"/><rect x="6" y="11" width="12" height="9" rx="4.5"/>
-                        </svg>
+                    <div onclick="launchApp('calc')" role="button" tabindex="0" aria-label="Calculator" class="ios-app-tile">
+                      <div class="ios-squircle !w-12 !h-12 !rounded-2xl">
+                        <div class="icon-plate plate-amber">
+                          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">
+                            <rect x="4" y="3" width="16" height="18" rx="3" fill="currentColor" fill-opacity="0.15"/><path d="M8 7h8M8 12h2M12 12h4M8 16h2M12 16h4"/>
+                          </svg>
+                        </div>
                       </div>
-                      <span class="text-[9px] font-medium">Assistant</span>
+                      <span class="text-[9px] font-medium">Calc</span>
+                    </div>
+
+                    <div onclick="launchApp('notes')" role="button" tabindex="0" aria-label="Quick Notes" class="ios-app-tile">
+                      <div class="ios-squircle !w-12 !h-12 !rounded-2xl">
+                        <div class="icon-plate plate-emerald">
+                          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">
+                            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z" fill="currentColor" fill-opacity="0.14"/><path d="M14 2v6h6M8 13h8M8 17h5"/>
+                          </svg>
+                        </div>
+                      </div>
+                      <span class="text-[9px] font-medium">Notes</span>
                     </div>
 
                     <div onclick="launchApp('hw')" role="button" tabindex="0" aria-label="Device Hardware" class="ios-app-tile">
-                      <div class="ios-squircle !w-12 !h-12 !rounded-xl">
-                        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" style="color: var(--accent);">
-                          <rect x="4" y="4" width="16" height="16" rx="2"/><rect x="9" y="9" width="6" height="6"/><path d="M15 2v2M15 20v2M9 2v2M9 20v2M2 9h2M2 15h2M20 9h2M20 15h2"/>
-                        </svg>
+                      <div class="ios-squircle !w-12 !h-12 !rounded-2xl">
+                        <div class="icon-plate plate-emerald">
+                          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">
+                            <rect x="4" y="4" width="16" height="16" rx="2" fill="currentColor" fill-opacity="0.16"/><rect x="9" y="9" width="6" height="6" fill="currentColor" fill-opacity="0.4"/><path d="M15 2v2M15 20v2M9 2v2M9 20v2M2 9h2M2 15h2M20 9h2M20 15h2"/>
+                          </svg>
+                        </div>
                       </div>
                       <span class="text-[9px] font-medium">Device</span>
                     </div>
 
                     <div onclick="launchApp('mirror')" role="button" tabindex="0" aria-label="Mirror" class="ios-app-tile">
-                      <div class="ios-squircle !w-12 !h-12 !rounded-xl">
-                        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" style="color: var(--accent);">
-                          <rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/>
-                        </svg>
+                      <div class="ios-squircle !w-12 !h-12 !rounded-2xl">
+                        <div class="icon-plate plate-rose">
+                          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">
+                            <rect x="2" y="3" width="20" height="14" rx="2" fill="currentColor" fill-opacity="0.15"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/>
+                          </svg>
+                        </div>
                       </div>
                       <span class="text-[9px] font-medium">Mirror</span>
                     </div>
 
                     <div onclick="launchApp('studio')" role="button" tabindex="0" aria-label="Visuals" class="ios-app-tile">
-                      <div class="ios-squircle !w-12 !h-12 !rounded-xl">
-                        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" style="color: var(--accent);">
-                          <circle cx="12" cy="12" r="9"/><path d="M2 12h20"/><path d="M12 3a14.5 14.5 0 0 0 0 18 14.5 14.5 0 0 0 0-18"/>
-                        </svg>
+                      <div class="ios-squircle !w-12 !h-12 !rounded-2xl">
+                        <div class="icon-plate plate-violet">
+                          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">
+                            <circle cx="12" cy="12" r="9" fill="currentColor" fill-opacity="0.16"/><path d="M2 12h20"/><path d="M12 3a14.5 14.5 0 0 0 0 18 14.5 14.5 0 0 0 0-18"/>
+                          </svg>
+                        </div>
                       </div>
                       <span class="text-[9px] font-medium">Visuals</span>
                     </div>
 
                     <div onclick="launchApp('web')" role="button" tabindex="0" aria-label="Web Shortcuts" class="ios-app-tile">
-                      <div class="ios-squircle !w-12 !h-12 !rounded-xl">
-                        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" style="color: var(--accent);">
-                          <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>
-                        </svg>
+                      <div class="ios-squircle !w-12 !h-12 !rounded-2xl">
+                        <div class="icon-plate plate-blue">
+                          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">
+                            <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>
+                          </svg>
+                        </div>
                       </div>
                       <span class="text-[9px] font-medium">Shortcuts</span>
                     </div>
@@ -589,24 +684,33 @@
 
               <div class="ios-dock w-full">
                 <button onclick="launchApp('browser')" class="dock-icon" aria-label="Google Browser" title="Google Browser">
-                  <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" style="color: var(--accent);">
-                    <circle cx="12" cy="12" r="9"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 3a14 14 0 0 1 0 18 14 14 0 0 1 0-18"/>
-                  </svg>
+                  <div class="icon-plate plate-cyan">
+                    <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">
+                      <circle cx="12" cy="12" r="9" fill="currentColor" fill-opacity="0.15"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 3a14 14 0 0 1 0 18 14 14 0 0 1 0-18"/>
+                    </svg>
+                  </div>
                 </button>
-                <button onclick="launchApp('rabbit')" class="dock-icon" aria-label="Assistant" title="Assistant">
-                  <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" style="color: var(--text-primary);">
-                    <path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="22"/>
-                  </svg>
+                <button onclick="launchApp('rabbit')" class="dock-icon" aria-label="Orb AI Assistant" title="Orb AI Assistant">
+                  <div class="icon-plate plate-violet">
+                    <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">
+                      <circle cx="12" cy="12" r="8.5" fill="currentColor" fill-opacity="0.18"/>
+                      <circle cx="12" cy="12" r="4" fill="currentColor" fill-opacity="0.5"/>
+                    </svg>
+                  </div>
                 </button>
                 <button onclick="launchApp('calendar')" class="dock-icon" aria-label="Calendar" title="Calendar">
-                  <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" style="color: var(--text-primary);">
-                    <rect x="3" y="4" width="18" height="18" rx="3"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/>
-                  </svg>
+                  <div class="icon-plate plate-rose">
+                    <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">
+                      <rect x="3" y="4" width="18" height="17" rx="3" fill="currentColor" fill-opacity="0.14"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/>
+                    </svg>
+                  </div>
                 </button>
-                <button onclick="toggleControlCenter()" class="dock-icon" aria-label="Control Center" title="Control Center">
-                  <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" style="color: var(--text-primary);">
-                    <line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/>
-                  </svg>
+                <button onclick="toggleControlCenter()" class="dock-icon" aria-label="Settings and Sound" title="Settings and Sound">
+                  <div class="icon-plate plate-blue">
+                    <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">
+                      <line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/>
+                    </svg>
+                  </div>
                 </button>
               </div>
             </div>
@@ -769,18 +873,18 @@
             </div>
           </div>
 
-          <!-- VIEW 3: VOICE / TEXT ASSISTANT -->
-          <div id="view-rabbit" class="app-view p-3 justify-between">
+          <!-- VIEW 3: INTERACTIVE ORB AI CHAT (GROQ + TUYA MIC/SPEAKER) -->
+          <div id="view-rabbit" class="app-view p-2.5 justify-between">
             <div class="flex items-center justify-between gap-1">
-              <button onclick="goHome()" class="pill-btn px-2 py-0.5 text-[10px]">
+              <button onclick="goHome()" aria-label="Back to Home" class="pill-btn px-2 py-0.5 text-[10px]">
                 <svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="15 18 9 12 15 6"/></svg>
                 Back
               </button>
               <div class="flex items-center gap-1">
                 <button onclick="cycleAiEngine()" id="rabbit-engine-btn" class="pill-btn pill-btn-accent px-2 py-0.5 font-mono-num text-[9px]">GROQ</button>
-                <button onclick="toggleRabbitRenderMode()" id="rabbit-style-btn" class="pill-btn px-2 py-0.5 font-mono-num text-[9px]">DITHER</button>
-                <select id="rabbit-model-select"
-                  class="text-[9px] font-mono-num px-1.5 py-0.5 rounded-full border outline-none max-w-[96px]"
+                <button onclick="toggleRabbitRenderMode()" id="rabbit-style-btn" class="pill-btn px-2 py-0.5 font-mono-num text-[9px]">PLASMA</button>
+                <select id="rabbit-model-select" aria-label="AI Model"
+                  class="text-[9px] font-mono-num px-1.5 py-0.5 rounded-full border outline-none max-w-[90px]"
                   style="background: var(--bg-solid); border-color: var(--border-hairline); color: var(--text-primary);">
                   <option value="qwen/qwen3.8-27b">qwen3.8-27b</option>
                   <option value="openai/gpt-oss-120b">gpt-oss-120b</option>
@@ -790,31 +894,44 @@
               </div>
             </div>
 
-            <div id="rabbit-box" class="glass-card my-1.5 relative overflow-hidden" style="height: 184px;">
-              <canvas id="rabbit-canvas" class="w-full h-full block cursor-pointer" onclick="pokeRabbit()"></canvas>
-              <div id="rabbit-mood-pill" class="absolute top-2.5 right-2.5 font-mono-num text-[9px] px-2 py-0.5 rounded-full uppercase"
+            <!-- Interactive Living Orb Canvas -->
+            <div id="rabbit-box" class="glass-card my-1 relative overflow-hidden" style="height: 152px;">
+              <canvas id="rabbit-canvas" class="w-full h-full block cursor-pointer" onclick="onOrbTap()" aria-label="Interactive AI Orb"></canvas>
+              <div id="rabbit-mood-pill" class="absolute top-2 right-2 font-mono-num text-[9px] font-semibold px-2 py-0.5 rounded-full uppercase"
                 style="background: var(--accent-soft); color: var(--accent);">IDLE</div>
-              <div class="absolute bottom-2 left-3 font-mono-num text-[9px]" id="rabbit-sub-badge" style="color: var(--text-muted);">GROQ API</div>
+              <div class="absolute bottom-1.5 left-2.5 font-mono-num text-[8.5px]" id="rabbit-sub-badge" style="color: var(--text-muted);">TAP ORB TO TYPE • MIC SPEAKS</div>
+              <button onclick="stopAiAudio()" class="absolute bottom-1.5 right-2 pill-btn px-2 py-0.5 text-[8.5px]" title="Stop AI Audio">Stop</button>
             </div>
 
-            <div class="glass-card p-2.5 mb-2 min-h-[64px] max-h-[80px] overflow-y-auto os-scroll">
-              <div id="rabbit-transcript" class="text-[11px] leading-snug" style="color: var(--text-primary);">
-                Ask a question below, or press Tuya to talk via the onboard microphones.
+            <!-- Live Chat Conversation & Quick Prompts -->
+            <div class="glass-card p-2 mb-1 flex-1 min-h-[78px] max-h-[126px] flex flex-col gap-1 overflow-hidden">
+              <div id="rabbit-transcript" class="flex-1 overflow-y-auto os-scroll space-y-1.5 text-[11px] leading-snug pr-0.5">
+                <div class="p-1.5 rounded-lg" style="background: var(--bg-elevated); color: var(--text-secondary);">
+                  Tap <strong>Mic</strong> to talk to Tuya, tap <strong>Type</strong> or the Orb to chat with Groq, or pick a prompt below.
+                </div>
+              </div>
+              <div class="flex gap-1 overflow-x-auto os-scroll shrink-0 pt-0.5">
+                <button onclick="quickOrbPrompt('Give me today status summary')" class="pill-btn px-2 py-0.5 text-[9px] shrink-0">Status</button>
+                <button onclick="quickOrbPrompt('Give me a 25m focus tip')" class="pill-btn px-2 py-0.5 text-[9px] shrink-0">Focus Tip</button>
+                <button onclick="quickOrbPrompt('Tell me one crisp tech fact')" class="pill-btn px-2 py-0.5 text-[9px] shrink-0">Fact</button>
               </div>
             </div>
 
-            <div class="flex items-center gap-1.5">
-              <button onclick="triggerNativeTuyaWake()" class="pill-btn px-2.5 py-2 shrink-0" title="Wake Tuya Voice">
+            <div class="flex items-center gap-1">
+              <button onclick="triggerNativeTuyaWake()" id="orb-mic-btn" class="pill-btn px-2.5 py-1.5 shrink-0" aria-label="Start Tuya Mic Listening" title="Listen via T5 Microphone">
                 <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
                   <path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/>
                 </svg>
                 <span class="text-[10px]">Mic</span>
               </button>
-              <input id="rabbit-text-input" type="text" placeholder="Message assistant..."
+              <button onclick="focusOrbTypeInput()" class="pill-btn px-2 py-1.5 shrink-0" aria-label="Switch to Type Input" title="Open Keyboard">
+                <span class="text-[10px]">Type</span>
+              </button>
+              <input id="rabbit-text-input" type="text" placeholder="Ask Orb..."
                 onfocus="openKeyboardFor(this, 'chat')"
-                class="flex-1 min-w-0 px-3 py-2 text-[11px] rounded-full border outline-none"
+                class="flex-1 min-w-0 px-2.5 py-1.5 text-[11px] rounded-full border outline-none"
                 style="background: var(--bg-solid); border-color: var(--border-hairline); color: var(--text-primary);" />
-              <button onclick="sendRabbitPrompt()" class="pill-btn pill-btn-accent px-3 py-2 shrink-0">Send</button>
+              <button onclick="sendRabbitPrompt()" class="pill-btn pill-btn-accent px-3 py-1.5 shrink-0">Go</button>
             </div>
           </div>
 
@@ -1197,6 +1314,43 @@
             </div>
           </div>
 
+          <!-- VIEW 13: CALCULATOR -->
+          <div id="view-calc" class="app-view p-2.5 justify-between">
+            <div class="flex items-center justify-between">
+              <button onclick="goHome()" aria-label="Back to Home" class="pill-btn px-2 py-0.5 text-[10px]">
+                <svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="15 18 9 12 15 6"/></svg>
+                Back
+              </button>
+              <span class="font-mono-num text-[10px] font-semibold uppercase" style="color: var(--text-secondary);">Calculator</span>
+              <button onclick="calcClear()" class="pill-btn px-2.5 py-0.5 text-[9px]">AC</button>
+            </div>
+            <div class="glass-card p-3 my-1.5 text-right flex flex-col justify-end min-h-[82px]">
+              <div id="calc-expr" class="font-mono-num text-[11px] truncate" style="color: var(--text-muted);">&nbsp;</div>
+              <div id="calc-disp" class="font-mono-num text-[32px] font-bold leading-tight truncate">0</div>
+            </div>
+            <div id="calc-grid" class="grid grid-cols-4 gap-1.5 flex-1"></div>
+          </div>
+
+          <!-- VIEW 14: QUICK NOTES -->
+          <div id="view-notes" class="app-view p-2.5 justify-between">
+            <div class="flex items-center justify-between">
+              <button onclick="goHome()" aria-label="Back to Home" class="pill-btn px-2 py-0.5 text-[10px]">
+                <svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="15 18 9 12 15 6"/></svg>
+                Back
+              </button>
+              <span class="font-mono-num text-[10px] font-semibold uppercase" style="color: var(--text-secondary);">Quick Notes</span>
+              <button onclick="addOsNote()" class="pill-btn pill-btn-accent px-2.5 py-0.5 text-[9px]">+ Save</button>
+            </div>
+            <div class="glass-card p-2 my-1.5 flex gap-1.5">
+              <input id="notes-input" type="text" placeholder="Jot a quick note..."
+                onfocus="openKeyboardFor(this, 'notes')"
+                class="flex-1 min-w-0 px-3 py-1.5 text-[11px] rounded-full border outline-none"
+                style="background: var(--bg-elevated); border-color: var(--border-hairline); color: var(--text-primary);" />
+              <button onclick="addOsNote()" class="pill-btn pill-btn-accent px-3 py-1.5 text-[10px]">Add</button>
+            </div>
+            <div id="notes-list" class="glass-card p-2 flex-1 overflow-y-auto os-scroll space-y-1.5"></div>
+          </div>
+
         </div>
 
         <!-- 3. HOME GESTURE BAR -->
@@ -1208,19 +1362,19 @@
 
         <!-- 4. CONTROL CENTER -->
         <section id="control-center">
-          <div class="flex items-center justify-between">
+          <div class="flex items-center justify-between shrink-0">
             <div>
-              <div class="text-[18px] font-bold leading-none">Control Center</div>
+              <div class="text-[17px] font-bold leading-none">Settings &amp; Sound</div>
               <div class="font-mono-num text-[9px] mt-1" style="color: var(--text-secondary);" id="cc-hw-summary">TUYA T5-AI</div>
             </div>
             <div class="flex items-center gap-1.5">
               <button onclick="rotateScreen()" class="pill-btn px-2.5 py-1 text-[10px]">Rotate 90°</button>
-              <button onclick="toggleControlCenter()" class="pill-btn px-3 py-1 text-[11px]">Done</button>
+              <button onclick="toggleControlCenter()" class="pill-btn pill-btn-accent px-3 py-1 text-[11px]">Done</button>
             </div>
           </div>
 
-          <div class="grid grid-cols-2 gap-2 my-2">
-            <button onclick="toggleTheme()" class="glass-card p-3 flex items-center justify-between cursor-pointer">
+          <div class="grid grid-cols-2 gap-1.5 shrink-0">
+            <button onclick="toggleTheme()" class="glass-card p-2.5 flex items-center justify-between cursor-pointer">
               <div class="text-left">
                 <div class="text-[11px] font-semibold">Theme</div>
                 <div id="cc-theme-sub" class="font-mono-num text-[9px]" style="color: var(--accent);">LIGHT</div>
@@ -1230,7 +1384,7 @@
               </svg>
             </button>
 
-            <div class="glass-card p-3 flex items-center justify-between">
+            <div class="glass-card p-2.5 flex items-center justify-between">
               <div class="text-left">
                 <div class="text-[11px] font-semibold">Board LED</div>
                 <div id="cc-led-sub" class="font-mono-num text-[9px]" style="color: var(--text-secondary);">OFF</div>
@@ -1241,8 +1395,55 @@
             </div>
           </div>
 
+          <!-- SOUND SETTINGS -->
+          <div class="glass-card p-2.5 space-y-2 shrink-0">
+            <div class="flex items-center justify-between">
+              <span class="font-mono-num text-[10px] font-semibold" style="color: var(--text-secondary);">SOUND &amp; SPEAKER</span>
+              <div class="flex items-center gap-1.5">
+                <button onclick="testSpeakerSound()" class="pill-btn px-2 py-0.5 text-[9px]">Test Chime</button>
+                <button onclick="toggleMuteAudio()" id="cc-mute-btn" class="pill-btn px-2 py-0.5 text-[9px]">Unmuted</button>
+              </div>
+            </div>
+            <div class="space-y-1">
+              <div class="flex justify-between font-mono-num text-[10px]">
+                <span>T5 Speaker Volume</span>
+                <span id="cc-vol-val" style="color: var(--accent);">75%</span>
+              </div>
+              <input id="cc-vol-rng" type="range" min="0" max="100" value="75"
+                oninput="document.getElementById('cc-vol-val').textContent=this.value+'%'"
+                onchange="setSpeakerVolume(this.value)"
+                class="w-full accent-blue-600 h-1.5 rounded-lg cursor-pointer" />
+            </div>
+            <div class="grid grid-cols-3 gap-1">
+              <button onclick="toggleAudioPref('webAudio')" id="cc-webaudio-btn" class="pill-btn pill-btn-accent px-1.5 py-1 text-[9px]">Web Audio</button>
+              <button onclick="toggleAudioPref('soundFx')" id="cc-sfx-btn" class="pill-btn pill-btn-accent px-1.5 py-1 text-[9px]">UI Chimes</button>
+              <button onclick="toggleAudioPref('autoSpeakAi')" id="cc-tts-btn" class="pill-btn pill-btn-accent px-1.5 py-1 text-[9px]">AI Voice</button>
+            </div>
+          </div>
+
+          <!-- ACCESSIBILITY (FONT + BUTTON SCALE) -->
+          <div class="glass-card p-2.5 space-y-2 shrink-0">
+            <div class="font-mono-num text-[10px] font-semibold" style="color: var(--text-secondary);">ACCESSIBILITY</div>
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-[10px] font-medium">Text Size</span>
+              <div class="flex gap-1">
+                <button onclick="setFontScale(100)" id="cc-fs-100" class="pill-btn pill-btn-accent px-2 py-0.5 text-[9px]">Normal</button>
+                <button onclick="setFontScale(115)" id="cc-fs-115" class="pill-btn px-2 py-0.5 text-[9px]">Large</button>
+                <button onclick="setFontScale(130)" id="cc-fs-130" class="pill-btn px-2 py-0.5 text-[9px]">XL</button>
+              </div>
+            </div>
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-[10px] font-medium">Button Size</span>
+              <div class="flex gap-1">
+                <button onclick="setButtonScale(1)" id="cc-bs-1" class="pill-btn pill-btn-accent px-2 py-0.5 text-[9px]">Std</button>
+                <button onclick="setButtonScale(1.18)" id="cc-bs-118" class="pill-btn px-2 py-0.5 text-[9px]">Large</button>
+                <button onclick="setButtonScale(1.35)" id="cc-bs-135" class="pill-btn px-2 py-0.5 text-[9px]">XL</button>
+              </div>
+            </div>
+          </div>
+
           <!-- Backlight -->
-          <div class="glass-card p-3 space-y-1.5">
+          <div class="glass-card p-2.5 space-y-1 shrink-0">
             <div class="flex justify-between font-mono-num text-[10px]">
               <span style="color: var(--text-secondary);">DISPLAY BRIGHTNESS</span>
               <span id="brightness-val">100%</span>
@@ -1252,7 +1453,7 @@
           </div>
 
           <!-- Groq API Key -->
-          <div class="glass-card p-3 space-y-1.5">
+          <div class="glass-card p-2.5 space-y-1.5 shrink-0">
             <div class="flex justify-between items-center font-mono-num text-[10px]">
               <span style="color: var(--text-secondary);">GROQ API KEY</span>
               <span id="cc-key-badge" style="color: var(--accent);">CHECKING</span>
@@ -1288,6 +1489,12 @@
     const OS = {
       theme: localStorage.getItem('tuya_os_theme') || 'light',
       soundFx: true,
+      volume: 75,
+      muted: false,
+      webAudio: true,
+      autoSpeakAi: true,
+      fontScale: Number(localStorage.getItem('tuya_os_fscale') || 100),
+      buttonScale: Number(localStorage.getItem('tuya_os_bscale') || 1),
       activeApp: 'home',
       homePage: 0,
       aiEngine: 'groq',
@@ -1317,6 +1524,8 @@
       }
       document.getElementById('mirror-hint-url').textContent = `${location.origin}/mirror`;
       applyTheme(OS.theme);
+      applyAccessibilityScales(OS.fontScale, OS.buttonScale);
+      syncControlCenterSoundUi();
       restoreHomeWallpaper();
       renderKeyboard();
       updateAllClocks();
@@ -1329,6 +1538,8 @@
       initPaint();
       initStudioCanvas();
       initCalendar();
+      initCalc();
+      renderNotes();
       initAccessibility();
       setupHomeSwipe();
       setupBottomGesture();
@@ -1337,6 +1548,7 @@
       loadPhotosGallery();
       pollStatus();
       setInterval(pollStatus, 2000);
+      setInterval(pollAiEvents, 650);
     });
 
     /* ---------------- UI Sound ---------------- */
@@ -1359,9 +1571,95 @@
       } catch {}
     }
 
-    function playChime() {
+    function playChime(kind = 'timer') {
       playClickSound(660, 0.16, 0.07);
       setTimeout(() => playClickSound(880, 0.25, 0.07), 160);
+      if (OS.soundFx && !OS.muted && OS.status && OS.status.connectedBoards > 0) {
+        fetch('/api/audio/chime', {
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ kind })
+        }).catch(() => {});
+      }
+    }
+
+    function applyAccessibilityScales(fs, bs) {
+      OS.fontScale = [100, 115, 130].includes(Number(fs)) ? Number(fs) : 100;
+      OS.buttonScale = [1, 1.18, 1.35].includes(Number(bs)) ? Number(bs) : 1;
+      document.documentElement.setAttribute('data-fscale', String(OS.fontScale));
+      document.documentElement.setAttribute('data-bscale', String(OS.buttonScale));
+      localStorage.setItem('tuya_os_fscale', String(OS.fontScale));
+      localStorage.setItem('tuya_os_bscale', String(OS.buttonScale));
+      [100, 115, 130].forEach(v => {
+        const el = document.getElementById(`cc-fs-${v}`);
+        if (el) el.classList.toggle('pill-btn-accent', OS.fontScale === v);
+      });
+      [{ v: 1, id: '1' }, { v: 1.18, id: '118' }, { v: 1.35, id: '135' }].forEach(({ v, id }) => {
+        const el = document.getElementById(`cc-bs-${id}`);
+        if (el) el.classList.toggle('pill-btn-accent', Math.abs(OS.buttonScale - v) < 0.02);
+      });
+    }
+
+    function syncControlCenterSoundUi() {
+      const volEl = document.getElementById('cc-vol-rng');
+      const valEl = document.getElementById('cc-vol-val');
+      if (volEl) volEl.value = String(OS.volume);
+      if (valEl) valEl.textContent = `${OS.volume}%`;
+      const mBtn = document.getElementById('cc-mute-btn');
+      if (mBtn) {
+        mBtn.textContent = OS.muted ? 'Muted' : 'Unmuted';
+        mBtn.classList.toggle('pill-btn-accent', OS.muted);
+      }
+      const wBtn = document.getElementById('cc-webaudio-btn');
+      if (wBtn) wBtn.classList.toggle('pill-btn-accent', OS.webAudio);
+      const sBtn = document.getElementById('cc-sfx-btn');
+      if (sBtn) sBtn.classList.toggle('pill-btn-accent', OS.soundFx);
+      const tBtn = document.getElementById('cc-tts-btn');
+      if (tBtn) tBtn.classList.toggle('pill-btn-accent', OS.autoSpeakAi);
+    }
+
+    async function pushUiConfig(patch) {
+      try {
+        await fetch('/api/stream/config', {
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(patch)
+        });
+      } catch {}
+    }
+
+    async function setSpeakerVolume(val) {
+      OS.volume = Math.max(0, Math.min(100, Number(val) || 0));
+      syncControlCenterSoundUi();
+      await pushUiConfig({ volume: OS.volume });
+    }
+    async function toggleMuteAudio() {
+      OS.muted = !OS.muted;
+      syncControlCenterSoundUi();
+      playClickSound(OS.muted ? 420 : 720);
+      await pushUiConfig({ muted: OS.muted });
+    }
+    async function toggleAudioPref(key) {
+      OS[key] = !OS[key];
+      syncControlCenterSoundUi();
+      playClickSound(640);
+      await pushUiConfig({ [key]: OS[key] });
+    }
+    async function setFontScale(v) {
+      playClickSound(660);
+      applyAccessibilityScales(v, OS.buttonScale);
+      await pushUiConfig({ fontScale: Number(v) });
+    }
+    async function setButtonScale(v) {
+      playClickSound(680);
+      applyAccessibilityScales(OS.fontScale, v);
+      await pushUiConfig({ buttonScale: Number(v) });
+    }
+    function testSpeakerSound() {
+      playChime('pomo');
+      if (OS.status && OS.status.connectedBoards > 0) {
+        notifyDynamicIsland('Speaker Test', `Volume ${OS.volume}%`, 'AUDIO');
+      } else {
+        notifyDynamicIsland('Speaker Test', 'Local browser chime (T5 offline)', 'AUDIO');
+      }
     }
 
     /* ---------------- Theme, LED Switch, Wallpaper, Control Center ---------------- */
@@ -1613,6 +1911,24 @@
             OS.timezone = tz;
             updateAllClocks();
             if (OS.activeApp === 'calendar') renderCalendar();
+          }
+          if (typeof d.config.volume === 'number' && d.config.volume !== OS.volume) {
+            OS.volume = d.config.volume;
+            syncControlCenterSoundUi();
+          }
+          if (typeof d.config.muted === 'boolean' && d.config.muted !== OS.muted) {
+            OS.muted = d.config.muted;
+            syncControlCenterSoundUi();
+          }
+          ['soundFx', 'webAudio', 'autoSpeakAi'].forEach(k => {
+            if (typeof d.config[k] === 'boolean' && d.config[k] !== OS[k]) {
+              OS[k] = d.config[k];
+              syncControlCenterSoundUi();
+            }
+          });
+          if (d.config.fontScale && d.config.buttonScale &&
+              (Number(d.config.fontScale) !== OS.fontScale || Math.abs(Number(d.config.buttonScale) - OS.buttonScale) > 0.02)) {
+            applyAccessibilityScales(d.config.fontScale, d.config.buttonScale);
           }
         }
 
@@ -2322,123 +2638,330 @@
       requestAnimationFrame(drawRadar);
     }
 
-    /* ---------------- Assistant (Groq + Tuya Voice) ---------------- */
-    const rabbitState = { mood: 'idle', renderDither: true, mouthOpen: 0, blinkTimer: 0, isBlinking: false, phase: 0, pokeBounce: 0 };
+    /* ---------------- Interactive Living Orb AI (Groq + Tuya Mic/Speaker) ---------------- */
+    const rabbitState = {
+      mood: 'idle', styleMode: 'plasma', phase: 0, pokeBounce: 0,
+      aiSeq: 0, streamBubbleEl: null, streamBuf: '', micTimeout: null
+    };
     function cycleAiEngine() {
       playClickSound(640);
       OS.aiEngine = OS.aiEngine === 'groq' ? 'tuya' : 'groq';
       document.getElementById('rabbit-engine-btn').textContent = OS.aiEngine === 'groq' ? 'GROQ' : 'TUYA AI';
-      document.getElementById('rabbit-sub-badge').textContent = OS.aiEngine === 'groq' ? 'GROQ API' : 'NATIVE TUYA MIC';
+      document.getElementById('rabbit-sub-badge').textContent = OS.aiEngine === 'groq' ? 'TAP ORB TO TYPE • GROQ + T5 TTS' : 'TAP MIC FOR VOICE • TUYA CLOUD';
     }
     function toggleRabbitRenderMode() {
       playClickSound(620);
-      rabbitState.renderDither = !rabbitState.renderDither;
-      document.getElementById('rabbit-style-btn').textContent = rabbitState.renderDither ? 'DITHER' : 'VECTOR';
+      rabbitState.styleMode = rabbitState.styleMode === 'plasma' ? 'rings' : 'plasma';
+      document.getElementById('rabbit-style-btn').textContent = rabbitState.styleMode.toUpperCase();
     }
-    function pokeRabbit() { playClickSound(760, 0.03); rabbitState.pokeBounce = 1.0; }
+    function onOrbTap() {
+      playClickSound(760, 0.03);
+      rabbitState.pokeBounce = 1.0;
+      focusOrbTypeInput();
+    }
+    function focusOrbTypeInput() {
+      const inp = document.getElementById('rabbit-text-input');
+      if (!inp) return;
+      inp.focus();
+      openKeyboardFor(inp, 'chat');
+    }
     function setRabbitMood(mood) {
       rabbitState.mood = mood;
       document.getElementById('rabbit-mood-pill').textContent = mood.toUpperCase();
       document.getElementById('di-eq').classList.toggle('eq-active', mood === 'speaking' || mood === 'listening');
     }
+    function appendOrbMsg(role, text) {
+      const box = document.getElementById('rabbit-transcript');
+      if (!box) return null;
+      const div = document.createElement('div');
+      const isUser = role === 'user';
+      div.className = 'p-1.5 rounded-xl leading-snug break-words';
+      div.style.cssText = isUser
+        ? 'background: var(--accent); color: #fff; margin-left: 24px;'
+        : 'background: var(--bg-elevated); color: var(--text-primary); margin-right: 14px; border: 1px solid var(--border-hairline);';
+      div.textContent = text;
+      box.appendChild(div);
+      while (box.children.length > 24) box.removeChild(box.firstChild);
+      box.scrollTop = box.scrollHeight;
+      return div;
+    }
+    async function stopAiAudio() {
+      playClickSound(440);
+      if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+      await sendT5Cmd({ cmd: 'ai_stop' });
+      setRabbitMood('idle');
+    }
     async function triggerNativeTuyaWake() {
-      playClickSound(760); setRabbitMood('listening');
+      playClickSound(760);
+      clearTimeout(rabbitState.micTimeout);
+      setRabbitMood('listening');
+      document.getElementById('rabbit-sub-badge').textContent = 'LISTENING ON T5 MIC...';
       const r = await sendT5Cmd({ cmd: 'ai_wake' });
-      document.getElementById('rabbit-transcript').textContent = r.sent ? 'Listening on T5 microphones...' : 'T5 offline.';
-      setTimeout(() => setRabbitMood('idle'), 2000);
+      if (!r.sent) {
+        appendOrbMsg('ai', 'T5 board offline — tap Type below to chat via Groq.');
+        setRabbitMood('idle');
+        focusOrbTypeInput();
+        return;
+      }
+      rabbitState.micTimeout = setTimeout(() => {
+        if (rabbitState.mood === 'listening') {
+          setRabbitMood('idle');
+          document.getElementById('rabbit-sub-badge').textContent = 'NO SPEECH? TAP TYPE OR MIC AGAIN';
+        }
+      }, 11000);
+    }
+    async function pollAiEvents() {
+      try {
+        const d = await (await fetch(`/api/ai/events?after=${rabbitState.aiSeq}`)).json();
+        if (!d.ok || !Array.isArray(d.events) || d.events.length === 0) return;
+        for (const ev of d.events) {
+          rabbitState.aiSeq = Math.max(rabbitState.aiSeq, ev.seq || 0);
+          if (ev.type === 'ai_state' && ev.state) {
+            clearTimeout(rabbitState.micTimeout);
+            const m = ev.state.toLowerCase();
+            setRabbitMood(m === 'listening' ? 'listening' : (m === 'thinking' || m === 'uploading' ? 'thinking' : (m === 'speaking' ? 'speaking' : 'idle')));
+          } else if (ev.type === 'ai_asr') {
+            clearTimeout(rabbitState.micTimeout);
+            if (ev.empty) {
+              document.getElementById('rabbit-sub-badge').textContent = 'DID NOT CATCH THAT • TAP MIC OR TYPE';
+              setRabbitMood('idle');
+            } else if (ev.text) {
+              appendOrbMsg('user', ev.text);
+              setRabbitMood('thinking');
+            }
+          } else if (ev.type === 'ai_reply') {
+            if (ev.phase === 'start') {
+              rabbitState.streamBuf = ev.text || '';
+              rabbitState.streamBubbleEl = appendOrbMsg('ai', rabbitState.streamBuf || '...');
+              setRabbitMood('speaking');
+            } else if (ev.phase === 'data') {
+              rabbitState.streamBuf += (ev.text || '');
+              if (!rabbitState.streamBubbleEl) rabbitState.streamBubbleEl = appendOrbMsg('ai', '');
+              rabbitState.streamBubbleEl.textContent = rabbitState.streamBuf;
+              const box = document.getElementById('rabbit-transcript');
+              if (box) box.scrollTop = box.scrollHeight;
+            } else if (ev.phase === 'stop') {
+              if (ev.text) {
+                rabbitState.streamBuf += ev.text;
+                if (rabbitState.streamBubbleEl) rabbitState.streamBubbleEl.textContent = rabbitState.streamBuf;
+              }
+              rabbitState.streamBubbleEl = null;
+              setTimeout(() => setRabbitMood('idle'), 900);
+            }
+          }
+        }
+      } catch {}
+    }
+    function quickOrbPrompt(text) {
+      document.getElementById('rabbit-text-input').value = text;
+      sendRabbitPrompt();
     }
     async function sendRabbitPrompt() {
       const inputEl = document.getElementById('rabbit-text-input');
       const prompt = inputEl.value.trim();
       if (!prompt) return;
-      inputEl.value = ''; closeKeyboard(); setRabbitMood('thinking');
-      const transcriptEl = document.getElementById('rabbit-transcript');
-      transcriptEl.textContent = 'Thinking...';
+      inputEl.value = ''; closeKeyboard();
+      appendOrbMsg('user', prompt);
+      setRabbitMood('thinking');
       if (OS.aiEngine === 'tuya') {
         const r = await sendT5Cmd({ cmd: 'ai_text', text: prompt });
-        transcriptEl.textContent = r.sent ? `Sent "${prompt}" to T5 speaker.` : 'T5 offline.';
-        setRabbitMood(r.sent ? 'speaking' : 'idle');
-        setTimeout(() => setRabbitMood('idle'), 2000);
-        return;
+        if (!r.sent) {
+          appendOrbMsg('ai', 'T5 offline — switching to Groq reply.');
+        } else {
+          setRabbitMood('speaking');
+          return;
+        }
       }
       const model = document.getElementById('rabbit-model-select').value;
+      const pending = appendOrbMsg('ai', 'Thinking...');
       try {
         const res = await fetch('/api/groq/chat', {
           method: 'POST', headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ prompt, model })
         });
         const data = await res.json();
-        if (!res.ok) { transcriptEl.textContent = `Error: ${data.error || 'Failed'}`; setRabbitMood('idle'); return; }
-        transcriptEl.textContent = data.text || '(Empty)';
-        speakRabbitReply(data.text || '');
-      } catch (err) { transcriptEl.textContent = `Network error: ${err.message}`; setRabbitMood('idle'); }
+        if (!res.ok) { pending.textContent = `Error: ${data.error || 'Failed'}`; setRabbitMood('idle'); return; }
+        const reply = data.text || '(Empty)';
+        pending.textContent = reply;
+        const box = document.getElementById('rabbit-transcript');
+        if (box) box.scrollTop = box.scrollHeight;
+        speakRabbitReply(reply);
+      } catch (err) { pending.textContent = `Network error: ${err.message}`; setRabbitMood('idle'); }
     }
-    function speakRabbitReply(text) {
+    async function speakRabbitReply(text) {
       setRabbitMood('speaking');
-      if ('speechSynthesis' in window && text) {
+      if (OS.autoSpeakAi && !OS.muted && OS.status && OS.status.connectedBoards > 0 && text) {
+        fetch('/api/audio/speak', {
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ text })
+        }).catch(() => {});
+      }
+      if ('speechSynthesis' in window && text && !OS.muted) {
         window.speechSynthesis.cancel();
-        const u = new SpeechSynthesisUtterance(text); u.rate = 1.06;
+        const u = new SpeechSynthesisUtterance(text); u.rate = 1.05;
         u.onend = () => setRabbitMood('idle'); u.onerror = () => setRabbitMood('idle');
         window.speechSynthesis.speak(u);
-      } else setTimeout(() => setRabbitMood('idle'), 2000);
+      } else {
+        setTimeout(() => setRabbitMood('idle'), 2400);
+      }
     }
     function initRabbit() {
       const canvas = document.getElementById('rabbit-canvas');
       resizeCanvasById('rabbit-canvas');
-      const offCanvas = document.createElement('canvas'); offCanvas.width = 140; offCanvas.height = 100;
-      const offCtx = offCanvas.getContext('2d');
-      function drawRabbitShape(ctx, cx, cy, bobY, earTilt, mouthOpen, isBlinking, accent, ink, fill) {
-        ctx.save(); ctx.translate(cx, cy + bobY); ctx.strokeStyle = ink; ctx.lineWidth = 2.6; ctx.lineCap = 'round';
-        [-1, 1].forEach(dir => {
-          ctx.save(); ctx.translate(dir * 20, -24); ctx.rotate(dir * (0.14 - earTilt));
-          ctx.fillStyle = fill; ctx.beginPath(); ctx.roundRect(-10, -44, 20, 48, 10); ctx.fill(); ctx.stroke();
-          ctx.fillStyle = accent; ctx.beginPath(); ctx.roundRect(-4.5, -36, 9, 34, 4.5); ctx.fill(); ctx.restore();
-        });
-        ctx.fillStyle = fill; ctx.beginPath(); ctx.roundRect(-42, -26, 84, 62, 28); ctx.fill(); ctx.stroke();
-        ctx.fillStyle = ink;
-        if (isBlinking) { ctx.beginPath(); ctx.moveTo(-21, -2); ctx.lineTo(-10, -2); ctx.moveTo(10, -2); ctx.lineTo(21, -2); ctx.stroke(); }
-        else { ctx.beginPath(); ctx.arc(-16, -2, 4.2, 0, Math.PI * 2); ctx.arc(16, -2, 4.2, 0, Math.PI * 2); ctx.fill(); }
-        ctx.fillStyle = accent; ctx.beginPath(); ctx.moveTo(-4, 7); ctx.lineTo(4, 7); ctx.lineTo(0, 11.5); ctx.closePath(); ctx.fill();
-        if (mouthOpen > 1.2) { ctx.fillStyle = accent; ctx.beginPath(); ctx.ellipse(0, 18, 6.5, mouthOpen * 0.6, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke(); }
-        else { ctx.beginPath(); ctx.moveTo(-7, 16); ctx.quadraticCurveTo(0, 20, 7, 16); ctx.stroke(); }
-        ctx.restore();
-      }
-      function renderRabbit() {
+      function renderOrb() {
         if (OS.activeApp === 'rabbit') {
           const dpr = window.devicePixelRatio || 1;
           const ctx = canvas.getContext('2d');
           const w = canvas.width / dpr, h = canvas.height / dpr;
           ctx.save(); ctx.scale(dpr, dpr); ctx.clearRect(0, 0, w, h);
-          const styles = getComputedStyle(screenEl);
-          const ink = styles.getPropertyValue('--text-primary').trim(), accent = styles.getPropertyValue('--accent').trim();
-          const alt = styles.getPropertyValue('--accent-secondary').trim(), elev = styles.getPropertyValue('--bg-elevated').trim();
-          rabbitState.phase += rabbitState.mood === 'thinking' ? 0.14 : 0.045; rabbitState.pokeBounce *= 0.88;
-          const bobY = Math.sin(rabbitState.phase) * 2.5 - rabbitState.pokeBounce * 8;
-          const earTilt = Math.sin(rabbitState.phase * 0.9) * (rabbitState.mood === 'speaking' ? 0.14 : 0.05) + rabbitState.pokeBounce * 0.25;
-          rabbitState.blinkTimer++;
-          if (rabbitState.blinkTimer > 155) { rabbitState.isBlinking = true; if (rabbitState.blinkTimer > 165) { rabbitState.isBlinking = false; rabbitState.blinkTimer = 0; } }
-          rabbitState.mouthOpen = rabbitState.mood === 'speaking' ? Math.abs(Math.sin(Date.now() * 0.019)) * 9 + 2 : rabbitState.mouthOpen * 0.78;
-          if (rabbitState.renderDither) {
-            offCtx.clearRect(0, 0, 140, 100);
-            drawRabbitShape(offCtx, 70, 56, bobY * 0.6, earTilt, rabbitState.mouthOpen * 0.7, rabbitState.isBlinking, '#000000', '#000000', '#777777');
-            const imgData = offCtx.getImageData(0, 0, 140, 100).data, cellW = w / 70, cellH = h / 50;
-            for (let gy = 0; gy < 50; gy++) for (let gx = 0; gx < 70; gx++) {
-              const idx = ((gy * 2) * 140 + (gx * 2)) * 4, alpha = imgData[idx + 3] / 255;
-              if (alpha > 0.1) {
-                const density = alpha * (1 - (imgData[idx] / 255) * 0.65);
-                if (density > BAYER_4X4[gy & 3][gx & 3] * 0.75) {
-                  const sz = Math.min(cellW - 0.8, Math.max(2, density * cellW * 0.95));
-                  ctx.fillStyle = density > 0.78 ? ink : ((gx + gy) % 2 === 0 ? accent : alt);
-                  ctx.fillRect(gx * cellW + (cellW - sz) / 2, gy * cellH + (cellH - sz) / 2, sz, sz);
-                }
-              }
+          const m = rabbitState.mood;
+          const spd = m === 'speaking' ? 0.14 : (m === 'thinking' ? 0.11 : (m === 'listening' ? 0.08 : 0.038));
+          rabbitState.phase += spd;
+          rabbitState.pokeBounce *= 0.88;
+          const t = rabbitState.phase;
+          const cx = w / 2, cy = h / 2;
+          const baseR = Math.min(w, h) * 0.29 + rabbitState.pokeBounce * 8 + (m === 'speaking' ? Math.sin(t * 2.3) * 4.5 : Math.sin(t) * 2.2);
+
+          const c1 = m === 'listening' ? '#06b6d4' : (m === 'thinking' ? '#8b5cf6' : (m === 'speaking' ? '#22c55e' : '#3b82f6'));
+          const c2 = m === 'listening' ? '#3b82f6' : (m === 'thinking' ? '#ec4899' : (m === 'speaking' ? '#06b6d4' : '#7c3aed'));
+
+          // Ambient outer pulse rings
+          const ringCount = m === 'idle' ? 2 : 4;
+          for (let r = 0; r < ringCount; r++) {
+            const p = ((t * 0.45 + r / ringCount) % 1);
+            ctx.beginPath();
+            ctx.arc(cx, cy, baseR + p * 34, 0, Math.PI * 2);
+            ctx.strokeStyle = c1;
+            ctx.globalAlpha = (1 - p) * (m === 'idle' ? 0.22 : 0.42);
+            ctx.lineWidth = 1.6;
+            ctx.stroke();
+          }
+
+          // Swirl energy arcs
+          ctx.globalAlpha = 0.72;
+          for (let i = 0; i < 3; i++) {
+            const a = t * (i % 2 === 0 ? 1 : -1.2) + i * 2.1;
+            ctx.beginPath();
+            ctx.arc(cx, cy, baseR + 7 + i * 3, a, a + Math.PI * 0.65);
+            ctx.strokeStyle = i % 2 === 0 ? c1 : c2;
+            ctx.lineWidth = 2.1;
+            ctx.lineCap = 'round';
+            ctx.stroke();
+          }
+
+          // Glowing Plasma Sphere Core
+          const gx = cx + Math.cos(t * 1.1) * (baseR * 0.24);
+          const gy = cy + Math.sin(t * 1.4) * (baseR * 0.24);
+          const grad = ctx.createRadialGradient(gx, gy, 4, cx, cy, baseR);
+          grad.addColorStop(0, '#ffffff');
+          grad.addColorStop(0.32, c1);
+          grad.addColorStop(0.78, c2);
+          grad.addColorStop(1, 'rgba(15,23,42,0.85)');
+          ctx.globalAlpha = 1;
+          ctx.beginPath();
+          ctx.arc(cx, cy, baseR, 0, Math.PI * 2);
+          ctx.fillStyle = grad;
+          ctx.fill();
+
+          // Live Audio Waveform Core Line
+          if (rabbitState.styleMode === 'plasma') {
+            ctx.beginPath();
+            const amp = m === 'speaking' ? 9 : (m === 'listening' ? 6.5 : 2.4);
+            for (let x = -baseR * 0.68; x <= baseR * 0.68; x += 3) {
+              const env = Math.cos((x / (baseR * 0.7)) * (Math.PI / 2));
+              const y = Math.sin(x * 0.16 + t * 2.4) * amp * Math.max(0, env);
+              if (x === -baseR * 0.68) ctx.moveTo(cx + x, cy + y);
+              else ctx.lineTo(cx + x, cy + y);
             }
-          } else drawRabbitShape(ctx, w / 2, h / 2 + 20, bobY, earTilt, rabbitState.mouthOpen, rabbitState.isBlinking, accent, ink, elev);
+            ctx.strokeStyle = 'rgba(255,255,255,0.88)';
+            ctx.lineWidth = 2;
+            ctx.lineCap = 'round';
+            ctx.stroke();
+          }
           ctx.restore();
         }
-        requestAnimationFrame(renderRabbit);
+        requestAnimationFrame(renderOrb);
       }
-      requestAnimationFrame(renderRabbit);
+      requestAnimationFrame(renderOrb);
+    }
+
+    /* ---------------- Calculator & Quick Notes Addons ---------------- */
+    const calcState = { cur: '0', expr: '', resetNext: false };
+    function initCalc() {
+      const grid = document.getElementById('calc-grid');
+      if (!grid || grid.children.length > 0) return;
+      const keys = ['C', '(', ')', '/', '7', '8', '9', '*', '4', '5', '6', '-', '1', '2', '3', '+', '0', '.', 'DEL', '='];
+      keys.forEach((k) => {
+        const b = document.createElement('button');
+        b.textContent = k;
+        const isOp = ['/', '*', '-', '+', '='].includes(k);
+        b.className = `pill-btn !rounded-xl text-[14px] font-bold ${k === '=' ? 'pill-btn-accent' : ''}`;
+        if (isOp && k !== '=') b.style.color = 'var(--accent)';
+        b.onclick = () => onCalcKey(k);
+        grid.appendChild(b);
+      });
+    }
+    function calcClear() {
+      playClickSound(460);
+      calcState.cur = '0'; calcState.expr = ''; calcState.resetNext = false;
+      document.getElementById('calc-expr').innerHTML = '&nbsp;';
+      document.getElementById('calc-disp').textContent = '0';
+    }
+    function onCalcKey(k) {
+      playClickSound(k === '=' ? 780 : 600);
+      if (k === 'C') return calcClear();
+      if (k === 'DEL') {
+        calcState.cur = calcState.cur.length > 1 ? calcState.cur.slice(0, -1) : '0';
+      } else if (k === '=') {
+        try {
+          const safe = calcState.cur.replace(/[^0-9+\-*/().]/g, '');
+          const res = Function('"use strict";return (' + safe + ')')();
+          calcState.expr = safe + ' =';
+          calcState.cur = Number.isFinite(res) ? String(Number(res.toFixed(8))) : 'Err';
+          calcState.resetNext = true;
+        } catch {
+          calcState.cur = 'Err'; calcState.resetNext = true;
+        }
+      } else {
+        if (calcState.resetNext && /[0-9.]/.test(k)) { calcState.cur = k; calcState.resetNext = false; }
+        else { calcState.cur = (calcState.cur === '0' && k !== '.') ? k : calcState.cur + k; calcState.resetNext = false; }
+      }
+      document.getElementById('calc-expr').textContent = calcState.expr || ' ';
+      document.getElementById('calc-disp').textContent = calcState.cur;
+    }
+
+    function readNotes() { try { return JSON.parse(localStorage.getItem('tuya_os_notes') || '[]'); } catch { return []; } }
+    function writeNotes(list) { localStorage.setItem('tuya_os_notes', JSON.stringify(list)); }
+    function renderNotes() {
+      const box = document.getElementById('notes-list');
+      if (!box) return;
+      const list = readNotes();
+      if (!list.length) {
+        box.innerHTML = '<div class="text-[10px] p-3 text-center" style="color:var(--text-muted);">No saved notes yet.</div>';
+        return;
+      }
+      box.innerHTML = '';
+      list.forEach((n, idx) => {
+        const row = document.createElement('div');
+        row.className = 'flex items-center justify-between gap-2 px-2.5 py-2 rounded-xl border';
+        row.style.cssText = 'background:var(--bg-solid);border-color:var(--border-hairline);';
+        row.innerHTML = `<div class="min-w-0 flex-1"><div class="text-[11px] font-medium break-words">${escapeHtml(n.text)}</div><div class="font-mono-num text-[8px]" style="color:var(--text-muted);">${escapeHtml(n.at)}</div></div>` +
+          `<button class="px-1.5 text-[12px] font-bold cursor-pointer" style="color:var(--text-muted);" aria-label="Delete note">×</button>`;
+        row.lastChild.onclick = () => { list.splice(idx, 1); writeNotes(list); renderNotes(); playClickSound(440); };
+        box.appendChild(row);
+      });
+    }
+    function addOsNote() {
+      const el = document.getElementById('notes-input');
+      const txt = (el && el.value || '').trim();
+      if (!txt) return;
+      el.value = ''; closeKeyboard();
+      const list = readNotes();
+      list.unshift({ text: txt, at: new Date().toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' }) });
+      writeNotes(list.slice(0, 30));
+      renderNotes();
+      playClickSound(740);
+      notifyDynamicIsland('Note Saved', txt.slice(0, 18), 'NOTE');
     }
 
     /* ---------------- Paint Studio + Persistent Save ---------------- */
@@ -2897,6 +3420,7 @@
         else if (OS.kbMode === 'bridge') setT5BridgeTarget();
         else if (OS.kbMode === 'groq_key') saveGroqKey();
         else if (OS.kbMode === 'browser') submitBrowserQuery();
+        else if (OS.kbMode === 'notes') addOsNote();
       } else {
         const ch = (!OS.kbSymbols && key.length === 1 && OS.kbShift) ? key.toUpperCase() : key;
         OS.kbTargetInput.value += ch;

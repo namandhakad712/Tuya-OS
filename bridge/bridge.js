@@ -4,6 +4,7 @@ const path = require('path');
 const http = require('http');
 const os = require('os');
 const crypto = require('crypto');
+const { spawn, execSync } = require('child_process');
 const express = require('express');
 const { WebSocketServer, WebSocket } = require('ws');
 const { chromium } = require('playwright-core');
@@ -59,7 +60,14 @@ function loadStreamConfig() {
     mirrorQuality: 82,
     mirrorFps: 24,
     timeFormat: '12',
-    timezone: 'Asia/Kolkata'
+    timezone: 'Asia/Kolkata',
+    volume: 75,
+    muted: false,
+    soundFx: true,
+    webAudio: true,
+    autoSpeakAi: true,
+    fontScale: 100,
+    buttonScale: 1
   };
   try {
     if (fs.existsSync(STREAM_CFG_FILE)) {
@@ -67,6 +75,8 @@ function loadStreamConfig() {
       const codecMode = ['hybrid', 'rle', 'jpeg'].includes(saved.codecMode) ? saved.codecMode : base.codecMode;
       const timeFormat = ['12', '24'].includes(String(saved.timeFormat)) ? String(saved.timeFormat) : base.timeFormat;
       const timezone = isValidTimeZone(saved.timezone) ? saved.timezone : base.timezone;
+      const fontScale = [100, 115, 130].includes(Number(saved.fontScale)) ? Number(saved.fontScale) : base.fontScale;
+      const buttonScale = [1, 1.18, 1.35].includes(Number(saved.buttonScale)) ? Number(saved.buttonScale) : base.buttonScale;
       return {
         ...base,
         preset: String(saved.preset || base.preset),
@@ -79,7 +89,14 @@ function loadStreamConfig() {
         mirrorQuality: clamp(saved.mirrorQuality, 35, 92, base.mirrorQuality),
         mirrorFps: clamp(saved.mirrorFps, 5, 30, base.mirrorFps),
         timeFormat,
-        timezone
+        timezone,
+        volume: clamp(saved.volume, 0, 100, base.volume),
+        muted: saved.muted !== undefined ? Boolean(saved.muted) : base.muted,
+        soundFx: saved.soundFx !== undefined ? Boolean(saved.soundFx) : base.soundFx,
+        webAudio: saved.webAudio !== undefined ? Boolean(saved.webAudio) : base.webAudio,
+        autoSpeakAi: saved.autoSpeakAi !== undefined ? Boolean(saved.autoSpeakAi) : base.autoSpeakAi,
+        fontScale,
+        buttonScale
       };
     }
   } catch {}
@@ -145,12 +162,21 @@ let t5State = {
   decMs: 0,
   hwDec: false,
   ledOn: false,
+  volume: 75,
+  muted: false,
   frameBytes: 0,
   rttMs: 0,
   lastSeen: 0
 };
 let scannedAps = [];
 let scannedBle = [];
+let aiSeq = 0;
+const aiEvents = [];
+function pushAiEvent(evt) {
+  aiSeq++;
+  aiEvents.push({ seq: aiSeq, ts: Date.now(), ...evt });
+  if (aiEvents.length > 50) aiEvents.shift();
+}
 let latestPacket = null;
 let latestT5Packet = null;
 let latestRawJpeg = null;
@@ -647,6 +673,167 @@ async function rotateDisplay() {
   return await setRotationDeg((rotationDeg + 90) % 360);
 }
 
+/* ---------------- T5 Speaker Audio Bridge (PulseAudio + TTS + Chimes) ---------------- */
+function sendT5AudioFrame(opcodeByte, payloadBuf) {
+  const pkt = payloadBuf && payloadBuf.length > 0
+    ? Buffer.concat([Buffer.from([opcodeByte]), payloadBuf])
+    : Buffer.from([opcodeByte]);
+  for (const ws of t5Clients) {
+    if (ws.readyState === WebSocket.OPEN && ws.bufferedAmount < 65536) {
+      ws.send(pkt, { binary: true });
+    }
+  }
+}
+
+function sendT5Json(obj) {
+  const str = JSON.stringify(obj);
+  for (const ws of t5Clients) {
+    if (ws.readyState === WebSocket.OPEN) ws.send(str);
+  }
+}
+
+let pulseDaemonProc = null;
+function ensurePulseSink() {
+  try {
+    fs.mkdirSync('/tmp/pa', { recursive: true });
+    try {
+      const s = execSync('PULSE_SERVER=tcp:127.0.0.1:4713 pactl list short sinks 2>/dev/null || true').toString();
+      if (s.includes('tuya_sink')) return true;
+    } catch {}
+    if (!pulseDaemonProc) {
+      pulseDaemonProc = spawn('pulseaudio', [
+        '-n', '-F', '/dev/null', '--exit-idle-time=-1', '--disable-shm=yes', '--use-pid-file=no',
+        '-L', 'module-null-sink sink_name=tuya_sink sink_properties=device.description=TuyaOS_Speaker',
+        '-L', 'module-native-protocol-tcp auth-anonymous=1 listen=127.0.0.1 port=4713'
+      ], {
+        env: { ...process.env, XDG_RUNTIME_DIR: '/tmp/pa' },
+        stdio: 'ignore'
+      });
+      pulseDaemonProc.on('close', () => { pulseDaemonProc = null; });
+      execSync('sleep 1');
+    }
+    const sinks = execSync('PULSE_SERVER=tcp:127.0.0.1:4713 pactl list short sinks 2>/dev/null || true').toString();
+    return sinks.includes('tuya_sink');
+  } catch {
+    return false;
+  }
+}
+
+let audioCapProc = null;
+let mp3EncProc = null;
+let lastAudioPeakAt = 0;
+
+function stopMp3Stream() {
+  if (!mp3EncProc) return;
+  const proc = mp3EncProc;
+  mp3EncProc = null;
+  try { proc.stdin.end(); } catch {}
+  setTimeout(() => { try { proc.kill('SIGKILL'); } catch {} }, 600);
+}
+
+function startMp3Stream() {
+  if (mp3EncProc) return;
+  mp3EncProc = spawn('ffmpeg', [
+    '-loglevel', 'error', '-f', 's16le', '-ar', '22050', '-ac', '1', '-i', 'pipe:0',
+    '-f', 'mp3', '-ar', '22050', '-ac', '1', '-b:a', '32k', '-flush_packets', '1', 'pipe:1'
+  ]);
+  sendT5AudioFrame(0x05, null);
+  mp3EncProc.stdout.on('data', (chunk) => {
+    if (chunk && chunk.length > 0) sendT5AudioFrame(0x06, chunk);
+  });
+  mp3EncProc.on('close', () => {
+    sendT5AudioFrame(0x07, null);
+    mp3EncProc = null;
+  });
+  mp3EncProc.stdin.on('error', () => {});
+}
+
+function startWebAudioBridge() {
+  if (audioCapProc) return;
+  try {
+    audioCapProc = spawn('ffmpeg', [
+      '-loglevel', 'error', '-f', 'pulse', '-i', 'tuya_sink.monitor',
+      '-f', 's16le', '-ar', '22050', '-ac', '1', 'pipe:1'
+    ], {
+      env: { ...process.env, PULSE_SERVER: 'tcp:127.0.0.1:4713' }
+    });
+  } catch {
+    return;
+  }
+  audioCapProc.stdout.on('data', (pcm) => {
+    if (!streamConfig.webAudio || streamConfig.muted || t5Clients.size === 0) {
+      if (mp3EncProc) stopMp3Stream();
+      return;
+    }
+    let peak = 0;
+    for (let i = 0; i + 1 < pcm.length; i += 4) {
+      const s = Math.abs(pcm.readInt16LE(i));
+      if (s > peak) peak = s;
+    }
+    const now = Date.now();
+    if (peak > 85) {
+      lastAudioPeakAt = now;
+      if (!mp3EncProc) startMp3Stream();
+    }
+    if (mp3EncProc) {
+      if (now - lastAudioPeakAt > 950) {
+        stopMp3Stream();
+      } else if (mp3EncProc.stdin.writable) {
+        mp3EncProc.stdin.write(pcm);
+      }
+    }
+  });
+  audioCapProc.on('close', () => {
+    audioCapProc = null;
+    if (mp3EncProc) stopMp3Stream();
+  });
+  console.log('[bridge] Web audio -> T5 MP3 bridge active (tuya_sink.monitor)');
+}
+
+const chimeCache = new Map();
+function buildChimeMp3(kind = 'timer') {
+  if (chimeCache.has(kind)) return chimeCache.get(kind);
+  return new Promise((resolve) => {
+    const f1 = kind === 'pomo' ? 784 : (kind === 'click' ? 920 : 660);
+    const f2 = kind === 'pomo' ? 1046 : 880;
+    const args = kind === 'click'
+      ? ['-loglevel', 'error', '-f', 'lavfi', '-i', `sine=frequency=${f1}:duration=0.055`, '-f', 'mp3', '-ar', '22050', '-ac', '1', '-b:a', '32k', 'pipe:1']
+      : ['-loglevel', 'error', '-f', 'lavfi', '-i', `sine=frequency=${f1}:duration=0.14`, '-f', 'lavfi', '-i', `sine=frequency=${f2}:duration=0.22`, '-filter_complex', '[0:a][1:a]concat=n=2:v=0:a=1', '-f', 'mp3', '-ar', '22050', '-ac', '1', '-b:a', '32k', 'pipe:1'];
+    const p = spawn('ffmpeg', args);
+    const chunks = [];
+    p.stdout.on('data', (c) => chunks.push(c));
+    p.on('close', () => {
+      const buf = Buffer.concat(chunks);
+      if (buf.length > 32) chimeCache.set(kind, buf);
+      resolve(buf);
+    });
+    p.on('error', () => resolve(Buffer.alloc(0)));
+  });
+}
+
+function speakTextToT5(text) {
+  return new Promise((resolve) => {
+    const clean = String(text || '').replace(/[\r\n]+/g, ' ').trim().slice(0, 320);
+    if (!clean || t5Clients.size === 0 || streamConfig.muted) return resolve(false);
+    const esp = spawn('espeak-ng', ['-v', 'en-us', '-s', '165', '--stdout', clean]);
+    const enc = spawn('ffmpeg', ['-loglevel', 'error', '-i', 'pipe:0', '-f', 'mp3', '-ar', '22050', '-ac', '1', '-b:a', '32k', 'pipe:1']);
+    esp.stdout.pipe(enc.stdin);
+    const chunks = [];
+    enc.stdout.on('data', (c) => chunks.push(c));
+    enc.on('close', () => {
+      const buf = Buffer.concat(chunks);
+      if (buf.length > 64 && buf.length < 300 * 1024) {
+        sendT5AudioFrame(0x03, buf);
+        resolve(true);
+      } else {
+        resolve(false);
+      }
+    });
+    esp.on('error', () => resolve(false));
+    enc.on('error', () => resolve(false));
+  });
+}
+
 async function initHeadlessDisplay() {
   const exe = findBrowserExecutable();
   const launchOpts = {
@@ -664,10 +851,16 @@ async function initHeadlessDisplay() {
       '--disable-gpu-vsync',
       '--disable-ipc-flooding-protection',
       '--disable-extensions',
-      '--mute-audio',
       '--js-flags=--max-old-space-size=512'
     ]
   };
+  let pulseReady = false;
+  if (process.platform === 'linux') {
+    pulseReady = ensurePulseSink();
+    if (pulseReady) {
+      launchOpts.env = { ...process.env, PULSE_SERVER: 'tcp:127.0.0.1:4713', PULSE_SINK: 'tuya_sink' };
+    }
+  }
   if (exe) {
     launchOpts.executablePath = exe;
   } else if (process.platform === 'win32') {
@@ -719,6 +912,7 @@ async function initHeadlessDisplay() {
 
   await startScreencastSession();
   await page.goto(HOME_URL, { waitUntil: 'domcontentloaded' });
+  if (pulseReady) startWebAudioBridge();
   console.log(`[bridge] Screencast live (${LCD_WIDTH}x${LCD_HEIGHT}, Q=${streamConfig.jpegQuality}, maxFPS=${streamConfig.targetFps}) ->`, HOME_URL);
 }
 
@@ -870,13 +1064,26 @@ app.post('/api/stream/config', async (req, res) => {
     if (body.mirrorFps !== undefined) next.mirrorFps = clamp(body.mirrorFps, 5, 30, next.mirrorFps);
     if (['12', '24'].includes(String(body.timeFormat))) next.timeFormat = String(body.timeFormat);
     if (isValidTimeZone(body.timezone)) next.timezone = body.timezone;
+    if (body.volume !== undefined) next.volume = clamp(body.volume, 0, 100, next.volume);
+    if (body.muted !== undefined) next.muted = Boolean(body.muted);
+    if (body.soundFx !== undefined) next.soundFx = Boolean(body.soundFx);
+    if (body.webAudio !== undefined) next.webAudio = Boolean(body.webAudio);
+    if (body.autoSpeakAi !== undefined) next.autoSpeakAi = Boolean(body.autoSpeakAi);
+    if ([100, 115, 130].includes(Number(body.fontScale))) next.fontScale = Number(body.fontScale);
+    if ([1, 1.18, 1.35].includes(Number(body.buttonScale))) next.buttonScale = Number(body.buttonScale);
 
+    const volChanged = next.volume !== streamConfig.volume || next.muted !== streamConfig.muted;
     const needCdpRestart =
       next.jpegQuality !== streamConfig.jpegQuality ||
       next.everyNthFrame !== streamConfig.everyNthFrame;
 
     streamConfig = next;
     saveStreamConfig(streamConfig);
+
+    if (volChanged) {
+      sendT5Json({ type: 'cmd', cmd: 'volume', value: streamConfig.volume });
+      sendT5Json({ type: 'cmd', cmd: 'mute', muted: streamConfig.muted });
+    }
 
     if (needCdpRestart) {
       await startScreencastSession();
@@ -1154,6 +1361,32 @@ app.post('/api/t5/cmd', (req, res) => {
   res.json({ ok: true, sent });
 });
 
+app.post('/api/audio/speak', async (req, res) => {
+  const text = (req.body && req.body.text) || '';
+  if (!text) return res.status(400).json({ ok: false, error: 'Missing text' });
+  const played = await speakTextToT5(text);
+  res.json({ ok: true, played });
+});
+
+app.post('/api/audio/chime', async (req, res) => {
+  const kind = (req.body && req.body.kind) || 'timer';
+  if (streamConfig.muted || !streamConfig.soundFx || t5Clients.size === 0) {
+    return res.json({ ok: true, played: false });
+  }
+  const mp3 = await buildChimeMp3(kind);
+  if (mp3.length > 32) {
+    sendT5AudioFrame(0x03, mp3);
+    return res.json({ ok: true, played: true });
+  }
+  res.json({ ok: true, played: false });
+});
+
+app.get('/api/ai/events', (req, res) => {
+  const after = Number(req.query.after || 0);
+  const items = aiEvents.filter((e) => e.seq > after);
+  res.json({ ok: true, seq: aiSeq, aiState: t5State.aiState, events: items });
+});
+
 /* ---------------- Persistent Shortcuts API ---------------- */
 app.get('/api/shortcuts', (_req, res) => {
   res.json({ ok: true, shortcuts: readShortcuts() });
@@ -1416,6 +1649,10 @@ wss.on('connection', (ws, req) => {
     } else if (latestT5Packet || latestPacket) {
       enqueuePacket(ws, latestT5Packet || latestPacket);
     }
+    try {
+      ws.send(JSON.stringify({ type: 'cmd', cmd: 'volume', value: streamConfig.volume }));
+      ws.send(JSON.stringify({ type: 'cmd', cmd: 'mute', muted: streamConfig.muted }));
+    } catch {}
     console.log('[bridge] T5 board connected:', req.socket.remoteAddress);
   }
 
@@ -1470,6 +1707,8 @@ wss.on('connection', (ws, req) => {
           decMs: msg.decMs ?? t5State.decMs,
           hwDec: Boolean(msg.hwDec),
           ledOn: msg.ledOn !== undefined ? Boolean(msg.ledOn) : t5State.ledOn,
+          volume: msg.volume !== undefined ? Number(msg.volume) : t5State.volume,
+          muted: msg.muted !== undefined ? Boolean(msg.muted) : t5State.muted,
           frameBytes: msg.frameBytes ?? t5State.frameBytes,
           lastSeen: Date.now()
         };
@@ -1479,6 +1718,13 @@ wss.on('connection', (ws, req) => {
       } else if (msg.type === 'ai_state') {
         t5State.aiState = msg.state || 'STANDBY';
         t5State.lastSeen = Date.now();
+        pushAiEvent({ type: 'ai_state', state: t5State.aiState });
+      } else if (msg.type === 'ai_asr') {
+        t5State.lastSeen = Date.now();
+        pushAiEvent({ type: 'ai_asr', text: msg.text || '', empty: Boolean(msg.empty) });
+      } else if (msg.type === 'ai_reply') {
+        t5State.lastSeen = Date.now();
+        pushAiEvent({ type: 'ai_reply', phase: msg.phase || 'data', text: msg.text || '' });
       } else if (msg.type === 'scan' && Array.isArray(msg.aps)) {
         scannedAps = msg.aps;
         t5State.lastSeen = Date.now();

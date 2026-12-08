@@ -46,9 +46,12 @@ static bool                sg_connected     = false;
 static bool                sg_force_reconn  = false;
 static MUTEX_HANDLE        sg_send_mutex    = NULL;
 static THREAD_HANDLE       sg_ws_thread     = NULL;
-static tuya_os_ws_cmd_cb_t sg_cmd_cb        = NULL;
-static uint8_t            *sg_rx_buf        = NULL;
-static bool                sg_led_on        = false;
+static tuya_os_ws_cmd_cb_t   sg_cmd_cb        = NULL;
+static tuya_os_ws_audio_cb_t sg_audio_cb      = NULL;
+static uint8_t              *sg_rx_buf        = NULL;
+static bool                  sg_led_on        = false;
+static uint8_t               sg_volume        = 75;
+static bool                  sg_muted         = false;
 
 static void __load_target_from_kv(void)
 {
@@ -415,6 +418,8 @@ static void __send_hello(void)
     cJSON_AddNumberToObject(root, "frameBytes", (double)ds.last_frame_bytes);
     cJSON_AddBoolToObject(root, "hwDec", ds.hw_dec);
     cJSON_AddBoolToObject(root, "ledOn", sg_led_on);
+    cJSON_AddNumberToObject(root, "volume", (double)sg_volume);
+    cJSON_AddBoolToObject(root, "muted", sg_muted);
     char *s = cJSON_PrintUnformatted(root);
     cJSON_Delete(root);
     if (s) {
@@ -557,8 +562,15 @@ static void __ws_task(void *arg)
             }
 
             if (opcode == 0x02u) {
-                if (plen >= 4) {
-                    tuya_os_display_push_frame(sg_rx_buf, (uint32_t)plen);
+                if (plen >= 1) {
+                    uint8_t ptype = sg_rx_buf[0];
+                    if (ptype == 0x03u || ptype == 0x05u || ptype == 0x06u || ptype == 0x07u) {
+                        if (sg_audio_cb) {
+                            sg_audio_cb(ptype, sg_rx_buf + 1, (uint32_t)(plen - 1));
+                        }
+                    } else if (plen >= 4) {
+                        tuya_os_display_push_frame(sg_rx_buf, (uint32_t)plen);
+                    }
                 }
             } else if (opcode == 0x01u) {
                 uint32_t tlen   = (plen < WS_TEXT_MAX_BYTES - 1) ? (uint32_t)plen : (WS_TEXT_MAX_BYTES - 1);
@@ -763,4 +775,15 @@ void tuya_os_ws_set_led_state(bool on)
         snprintf(buf, sizeof(buf), "{\"type\":\"led_state\",\"on\":%s}", on ? "true" : "false");
         tuya_os_ws_send_text(buf);
     }
+}
+
+void tuya_os_ws_set_audio_cb(tuya_os_ws_audio_cb_t audio_cb)
+{
+    sg_audio_cb = audio_cb;
+}
+
+void tuya_os_ws_set_audio_state(uint8_t volume, bool muted)
+{
+    sg_volume = (volume > 100) ? 100 : volume;
+    sg_muted  = muted;
 }

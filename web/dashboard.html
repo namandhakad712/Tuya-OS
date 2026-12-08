@@ -352,6 +352,55 @@
 
       <div class="sub-panel">
         <div class="card-title">
+          <span>Sound, Speaker &amp; Accessibility</span>
+          <span id="val-vol" style="font-family:var(--mono); color:var(--accent-2); font-size:11px;">75%</span>
+        </div>
+        <div class="slider-row">
+          <div class="slider-head">
+            <span>T5 Speaker Volume</span>
+            <div style="display:flex; gap:6px;">
+              <button id="btn-mute" type="button" style="padding:3px 9px; font-size:11px;" onclick="toggleDashMute()">Mute: OFF</button>
+              <button type="button" style="padding:3px 9px; font-size:11px;" onclick="playDashChime()">Test Chime</button>
+            </div>
+          </div>
+          <input id="rng-vol" type="range" min="0" max="100" value="75"
+            oninput="document.getElementById('val-vol').textContent=this.value+'%'"
+            onchange="pushStreamConfig({volume:Number(this.value)})" />
+        </div>
+        <div class="toggle-row">
+          <span>Stream Web Apps Audio to T5 Speaker</span>
+          <input id="chk-webaudio" type="checkbox" checked onchange="pushStreamConfig()" style="width:17px; height:17px; accent-color:var(--accent);" />
+        </div>
+        <div class="toggle-row">
+          <span>UI Chimes &amp; Timer Alarms on T5</span>
+          <input id="chk-sfx" type="checkbox" checked onchange="pushStreamConfig()" style="width:17px; height:17px; accent-color:var(--accent);" />
+        </div>
+        <div class="toggle-row">
+          <span>Auto-Speak Orb AI Replies</span>
+          <input id="chk-tts" type="checkbox" checked onchange="pushStreamConfig()" style="width:17px; height:17px; accent-color:var(--accent);" />
+        </div>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+          <div>
+            <div class="k" style="font-size:10px; color:var(--muted); margin-bottom:4px;">OS Font Size</div>
+            <select id="sel-fscale" onchange="pushStreamConfig({fontScale:Number(this.value)})">
+              <option value="100">Normal (100%)</option>
+              <option value="115">Large (115%)</option>
+              <option value="130">XL (130%)</option>
+            </select>
+          </div>
+          <div>
+            <div class="k" style="font-size:10px; color:var(--muted); margin-bottom:4px;">Button Size</div>
+            <select id="sel-bscale" onchange="pushStreamConfig({buttonScale:Number(this.value)})">
+              <option value="1">Standard</option>
+              <option value="1.18">Large Touch</option>
+              <option value="1.35">XL Touch</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <div class="sub-panel">
+        <div class="card-title">
           <span>OS Clock &amp; Timezone</span>
           <span id="val-tz-now" style="font-family:var(--mono); color:var(--accent-2); font-size:11px;">IST (+05:30)</span>
         </div>
@@ -553,6 +602,19 @@
       document.getElementById('rng-mq').value = c.mirrorQuality;
       document.getElementById('rng-mfps').value = c.mirrorFps;
       document.getElementById('chk-dedupe').checked = Boolean(c.dedupeFrames);
+      if (typeof c.volume === 'number') {
+        document.getElementById('rng-vol').value = c.volume;
+        document.getElementById('val-vol').textContent = c.volume + '%';
+      }
+      const muted = Boolean(c.muted);
+      const mb = document.getElementById('btn-mute');
+      mb.textContent = muted ? 'Mute: ON' : 'Mute: OFF';
+      mb.classList.toggle('active', muted);
+      document.getElementById('chk-webaudio').checked = c.webAudio !== false;
+      document.getElementById('chk-sfx').checked = c.soundFx !== false;
+      document.getElementById('chk-tts').checked = c.autoSpeakAi !== false;
+      if (c.fontScale) document.getElementById('sel-fscale').value = String(c.fontScale);
+      if (c.buttonScale) document.getElementById('sel-bscale').value = String(c.buttonScale);
       document.querySelectorAll('.preset-btn').forEach((b) => {
         b.classList.toggle('active', b.dataset.preset === c.preset);
       });
@@ -563,6 +625,7 @@
 
     async function pushStreamConfig(extra = {}) {
       const tf = document.getElementById('btn-fmt-24').classList.contains('active') ? '24' : '12';
+      const muted = document.getElementById('btn-mute').classList.contains('active');
       const payload = {
         preset: extra.preset || 'custom',
         codecMode: document.getElementById('sel-codec').value,
@@ -575,6 +638,13 @@
         dedupeFrames: document.getElementById('chk-dedupe').checked,
         timeFormat: extra.timeFormat || tf,
         timezone: extra.timezone || document.getElementById('sel-tz').value,
+        volume: Number(document.getElementById('rng-vol').value),
+        muted,
+        webAudio: document.getElementById('chk-webaudio').checked,
+        soundFx: document.getElementById('chk-sfx').checked,
+        autoSpeakAi: document.getElementById('chk-tts').checked,
+        fontScale: Number(document.getElementById('sel-fscale').value),
+        buttonScale: Number(document.getElementById('sel-bscale').value),
         ...extra
       };
       const r = await fetch('/api/stream/config', {
@@ -641,6 +711,17 @@
     async function snapScreen() {
       await fetch('/api/photos/snap', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' });
       refreshGallery();
+    }
+
+    function toggleDashMute() {
+      const next = !document.getElementById('btn-mute').classList.contains('active');
+      pushStreamConfig({ muted: next });
+    }
+
+    async function playDashChime() {
+      await fetch('/api/audio/chime', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ kind: 'pomo' })
+      });
     }
 
     async function refreshGallery() {

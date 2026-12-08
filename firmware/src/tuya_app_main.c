@@ -49,10 +49,48 @@
 
 #define KV_KEY_WIFI_SSID "tuyaos_ssid"
 #define KV_KEY_WIFI_PASS "tuyaos_pass"
+#define KV_KEY_VOL       "tuyaos_vol"
+#define KV_KEY_MUTE      "tuyaos_mute"
 
 tuya_iot_client_t       ai_client;
 tuya_iot_license_t      license;
 static TDL_LED_HANDLE_T sg_led_hdl = NULL;
+static uint8_t          sg_vol     = 75;
+static bool             sg_muted   = false;
+
+static void __apply_audio_volume(uint8_t vol, bool muted, bool persist)
+{
+    sg_vol   = (vol > 100) ? 100 : vol;
+    sg_muted = muted;
+    int eff  = muted ? 0 : (int)sg_vol;
+    ai_audio_player_set_vol(eff);
+    ai_chat_set_volume(eff);
+    tuya_os_ws_set_audio_state(sg_vol, sg_muted);
+    if (persist) {
+        uint8_t m = sg_muted ? 1 : 0;
+        tal_kv_set(KV_KEY_VOL, &sg_vol, sizeof(sg_vol));
+        tal_kv_set(KV_KEY_MUTE, &m, sizeof(m));
+    }
+}
+
+static void __on_ws_audio(uint8_t pkt_type, const uint8_t *data, uint32_t len)
+{
+    if (sg_muted || sg_vol == 0) {
+        return;
+    }
+    if (pkt_type == 0x03u && data && len > 0) {
+        ai_audio_play_data(AI_AUDIO_CODEC_MP3, (uint8_t *)data, len);
+    } else if (pkt_type == 0x05u) {
+        ai_audio_play_tts_stream(AI_AUDIO_PLAYER_TTS_START, AI_AUDIO_CODEC_MP3, NULL, 0);
+        if (data && len > 0) {
+            ai_audio_play_tts_stream(AI_AUDIO_PLAYER_TTS_DATA, AI_AUDIO_CODEC_MP3, (char *)data, (int)len);
+        }
+    } else if (pkt_type == 0x06u && data && len > 0) {
+        ai_audio_play_tts_stream(AI_AUDIO_PLAYER_TTS_DATA, AI_AUDIO_CODEC_MP3, (char *)data, (int)len);
+    } else if (pkt_type == 0x07u) {
+        ai_audio_play_tts_stream(AI_AUDIO_PLAYER_TTS_STOP, AI_AUDIO_CODEC_MP3, NULL, 0);
+    }
+}
 
 #if defined(BUTTON_NAME)
 static TDL_BUTTON_HANDLE sg_usr_btn_hdl = NULL;
@@ -73,8 +111,7 @@ static void __on_user_btn_event(char *name, TDL_BUTTON_TOUCH_EVENT_E event, void
         }
     } else if (event == TDL_BUTTON_LONG_PRESS_START) {
         PR_NOTICE("User button long-press -> Wake AI");
-        ai_audio_player_alert(AI_AUDIO_ALERT_WAKEUP);
-        tuya_ai_input_start(false);
+        ai_mode_handle_key(TDL_BUTTON_PRESS_SINGLE_CLICK, NULL);
     }
 }
 #endif
@@ -177,16 +214,76 @@ static const char *__ai_state_str(AI_MODE_STATE_E st)
     }
 }
 
+static void __send_ai_text_evt(const char *type, const char *phase, const char *txt, uint16_t txt_len, bool is_empty)
+{
+    if (!tuya_os_ws_is_connected()) {
+        return;
+    }
+    cJSON *root = cJSON_CreateObject();
+    if (!root) {
+        return;
+    }
+    cJSON_AddStringToObject(root, "type", type);
+    if (phase) {
+        cJSON_AddStringToObject(root, "phase", phase);
+    }
+    if (is_empty) {
+        cJSON_AddBoolToObject(root, "empty", true);
+    }
+    if (txt && txt_len > 0) {
+        char   buf[512];
+        size_t n = (txt_len < sizeof(buf) - 1) ? txt_len : (sizeof(buf) - 1);
+        memcpy(buf, txt, n);
+        buf[n] = '\0';
+        cJSON_AddStringToObject(root, "text", buf);
+    }
+    char *s = cJSON_PrintUnformatted(root);
+    cJSON_Delete(root);
+    if (s) {
+        tuya_os_ws_send_text(s);
+        cJSON_free(s);
+    }
+}
+
 static void __ai_chat_event_cb(AI_NOTIFY_EVENT_T *event)
 {
     if (!event) {
         return;
     }
-    if (event->type == AI_USER_EVT_MODE_STATE_UPDATE) {
+    switch (event->type) {
+    case AI_USER_EVT_MODE_STATE_UPDATE: {
         AI_MODE_STATE_E st  = (AI_MODE_STATE_E)(intptr_t)event->data;
         const char     *str = __ai_state_str(st);
         tuya_os_display_set_status(NULL, NULL, NULL, str);
         tuya_os_ws_send_ai_state(str);
+    } break;
+    case AI_USER_EVT_ASR_OK: {
+        AI_NOTIFY_TEXT_T *t = (AI_NOTIFY_TEXT_T *)event->data;
+        if (t && t->data && t->datalen > 0) {
+            __send_ai_text_evt("ai_asr", NULL, t->data, t->datalen, false);
+        }
+    } break;
+    case AI_USER_EVT_ASR_EMPTY:
+    case AI_USER_EVT_ASR_ERROR:
+    case AI_USER_EVT_VAD_TIMEOUT: {
+        __send_ai_text_evt("ai_asr", NULL, NULL, 0, true);
+    } break;
+    case AI_USER_EVT_TEXT_STREAM_START: {
+        AI_NOTIFY_TEXT_T *t = (AI_NOTIFY_TEXT_T *)event->data;
+        __send_ai_text_evt("ai_reply", "start", t ? t->data : NULL, t ? t->datalen : 0, false);
+    } break;
+    case AI_USER_EVT_TEXT_STREAM_DATA: {
+        AI_NOTIFY_TEXT_T *t = (AI_NOTIFY_TEXT_T *)event->data;
+        if (t && t->data && t->datalen > 0) {
+            __send_ai_text_evt("ai_reply", "data", t->data, t->datalen, false);
+        }
+    } break;
+    case AI_USER_EVT_TEXT_STREAM_STOP: {
+        AI_NOTIFY_TEXT_T *t = (AI_NOTIFY_TEXT_T *)event->data;
+        __send_ai_text_evt("ai_reply", "stop", t ? t->data : NULL, t ? t->datalen : 0, false);
+    } break;
+    default:
+        break;
     }
 }
 
@@ -355,8 +452,22 @@ static void __on_bridge_cmd(const char *json_text)
             tuya_os_display_set_bridge_input(url->valuestring);
         }
     } else if (strcmp(cmd, "ai_wake") == 0) {
-        ai_audio_player_alert(AI_AUDIO_ALERT_WAKEUP);
-        tuya_ai_input_start(false);
+        ai_mode_handle_key(TDL_BUTTON_PRESS_SINGLE_CLICK, NULL);
+    } else if (strcmp(cmd, "ai_stop") == 0) {
+        ai_audio_player_stop(AI_AUDIO_PLAYER_ALL);
+        tuya_ai_agent_event(AI_EVENT_CHAT_BREAK, 0);
+    } else if (strcmp(cmd, "volume") == 0) {
+        cJSON *val = cJSON_GetObjectItem(root, "value");
+        if (cJSON_IsNumber(val)) {
+            int v = val->valueint;
+            v     = (v < 0) ? 0 : (v > 100 ? 100 : v);
+            __apply_audio_volume((uint8_t)v, sg_muted, true);
+        }
+    } else if (strcmp(cmd, "mute") == 0) {
+        cJSON *m = cJSON_GetObjectItem(root, "muted");
+        __apply_audio_volume(sg_vol, cJSON_IsTrue(m), true);
+    } else if (strcmp(cmd, "speaker_stop") == 0) {
+        ai_audio_player_stop(AI_AUDIO_PLAYER_ALL);
     } else if (strcmp(cmd, "ping") == 0) {
         cJSON *ts = cJSON_GetObjectItem(root, "ts");
         char   pong[96];
@@ -558,6 +669,21 @@ void user_main(void)
     if (ai_chat_init(&ai_cfg) != OPRT_OK) {
         PR_ERR("ai_chat_init failed");
     }
+
+    uint8_t *vbuf = NULL;
+    size_t   vlen = 0;
+    if (tal_kv_get(KV_KEY_VOL, &vbuf, &vlen) == OPRT_OK && vbuf && vlen == 1) {
+        sg_vol = (vbuf[0] > 100) ? 100 : vbuf[0];
+        tal_kv_free(vbuf);
+    }
+    vbuf = NULL;
+    vlen = 0;
+    if (tal_kv_get(KV_KEY_MUTE, &vbuf, &vlen) == OPRT_OK && vbuf && vlen == 1) {
+        sg_muted = (vbuf[0] != 0);
+        tal_kv_free(vbuf);
+    }
+    __apply_audio_volume(sg_vol, sg_muted, false);
+    tuya_os_ws_set_audio_cb(__on_ws_audio);
 
 #if defined(BUTTON_NAME)
     TDL_BUTTON_CFG_T usr_btn_cfg = {
