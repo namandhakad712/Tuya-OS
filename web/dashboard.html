@@ -245,7 +245,7 @@
       <div class="bezel">
         <img id="scr" width="320" height="480" draggable="false" alt="Live Tuya T5 Display Stream" />
         <div class="btn-row" style="width:100%; justify-content: center;">
-          <button class="primary" onclick="navCmd('home')" aria-label="Go to Tuya OS Home">OS Home</button>
+          <button class="primary" onclick="nativeHome()" aria-label="Return T5 to Native LVGL OS">Native OS Home</button>
           <button onclick="navCmd('back')" aria-label="Browser Back">Back</button>
           <button onclick="navCmd('google')" aria-label="Open Google in T5 Browser">Google</button>
           <button id="btn-rot" onclick="rotateScreen()" aria-label="Rotate T5 screen 90 degrees">Rotate: 0°</button>
@@ -696,6 +696,10 @@
       });
     }
 
+    async function nativeHome() {
+      await fetch('/api/home', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' });
+    }
+
     async function sendTypeText(enter) {
       const el = document.getElementById('type-in');
       const text = el.value;
@@ -853,7 +857,7 @@
         document.getElementById('st-vpsram').textContent = `${d.vps.ramUsedMb} / ${d.vps.ramTotalMb} MB`;
         document.getElementById('st-vpscpu').textContent = `Load: ${d.vps.load1m} (${d.vps.cpus}c) • Up: ${fmtUptime(d.vps.uptimeSec)}`;
         document.getElementById('st-ip').textContent = online ? d.t5.ip : 'Offline';
-        document.getElementById('st-ai').textContent = `AI: ${d.t5.aiState || 'STANDBY'} • ${d.mirrorModeActive ? 'MIRROR' : 'BROWSER'}`;
+        document.getElementById('st-ai').textContent = `AI: ${d.t5.aiState || 'STANDBY'} • ${d.mirrorModeActive ? 'MIRROR' : (d.t5BrowserMode ? 'CLOUD BROWSER' : 'NATIVE LVGL')}`;
         document.getElementById('sys-log').textContent = `Active URL (${d.viewport.width}x${d.viewport.height}): ${currentUrl}`;
 
         if (online && typeof d.t5.ledOn === 'boolean') syncLedBtn(d.t5.ledOn);

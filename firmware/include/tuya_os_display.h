@@ -7,6 +7,7 @@
 #define __TUYA_OS_DISPLAY_H__
 
 #include "tuya_cloud_types.h"
+#include "tuya_os_native_ui.h"
 
 #ifdef __cplusplus
 extern "C" {
@@ -23,6 +24,7 @@ typedef struct {
     tuya_os_ui_wifi_scan_cb_t  on_wifi_scan;
     tuya_os_ui_wifi_conn_cb_t  on_wifi_connect;
     tuya_os_ui_bridge_set_cb_t on_bridge_set;
+    tuya_os_native_cb_t        native;
 } tuya_os_ui_cb_t;
 
 /**
@@ -44,6 +46,23 @@ OPERATE_RET tuya_os_display_push_jpeg(const uint8_t *jpeg_data, uint32_t jpeg_le
  * @brief Show or hide the streamed bridge layer (falls back to native Wi-Fi/Setup UI).
  */
 void tuya_os_display_set_stream_active(bool active);
+
+/**
+ * @brief Toggle between Native LVGL OS (false) and Altare Cloud Browser stream (true).
+ */
+void tuya_os_display_set_browser_mode(bool active);
+void tuya_os_display_open_app(tuya_os_app_id_t app);
+
+/**
+ * @brief Return true when Altare Cloud Browser mode is active on the LCD.
+ */
+bool tuya_os_display_is_browser_mode(void);
+
+void tuya_os_display_set_ble_list(const tuya_os_ble_dev_t *devs, uint32_t count);
+void tuya_os_display_on_ai_text(bool is_user, const char *text);
+void tuya_os_display_on_news(const char *json_payload);
+void tuya_os_display_on_sync(const char *json_payload);
+void tuya_os_display_sync_hw(int volume, bool muted, int brightness, bool led_on);
 
 /**
  * @brief Update status labels on the native setup screen.

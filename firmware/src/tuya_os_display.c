@@ -55,6 +55,7 @@ static lv_obj_t              *sg_ta_bridge     = NULL;
 static lv_obj_t              *sg_ap_container  = NULL;
 static lv_obj_t              *sg_kb            = NULL;
 static volatile bool          sg_stream_active = false;
+static volatile bool          sg_browser_mode  = false;
 static tuya_os_ui_cb_t        sg_ui_cb         = {0};
 
 static SYS_TICK_T       sg_last_move_ms  = 0;
@@ -142,18 +143,6 @@ static void __btn_bridge_save_cb(lv_event_t *e)
     if (sg_ui_cb.on_bridge_set && url && url[0]) {
         lv_label_set_text_fmt(sg_lbl_ws, "Bridge: %s", url);
         sg_ui_cb.on_bridge_set(url);
-    }
-}
-
-static void __ap_chip_click_cb(lv_event_t *e)
-{
-    lv_obj_t *btn = lv_event_get_target(e);
-    const char *ssid = (const char *)lv_obj_get_user_data(btn);
-    if (ssid && sg_ta_ssid && sg_ta_pass) {
-        lv_textarea_set_text(sg_ta_ssid, ssid);
-        lv_textarea_set_text(sg_ta_pass, "");
-        lv_keyboard_set_textarea(sg_kb, sg_ta_pass);
-        lv_obj_clear_flag(sg_kb, LV_OBJ_FLAG_HIDDEN);
     }
 }
 
@@ -517,7 +506,7 @@ static void __decode_task(void *arg)
         }
         tal_mutex_unlock(sg_stage_mutex);
 
-        if (flen < 4) {
+        if (flen < 4 || !sg_browser_mode) {
             continue;
         }
 
@@ -531,9 +520,13 @@ static void __decode_task(void *arg)
             continue;
         }
 
+        if (!sg_browser_mode) {
+            continue;
+        }
+
         if (!sg_stream_active) {
             lv_vendor_disp_lock();
-            if (!sg_stream_active) {
+            if (!sg_stream_active && sg_browser_mode) {
                 sg_stream_active = true;
                 if (sg_kb) {
                     lv_obj_add_flag(sg_kb, LV_OBJ_FLAG_HIDDEN);
@@ -541,6 +534,7 @@ static void __decode_task(void *arg)
                 if (sg_panel) {
                     lv_obj_add_flag(sg_panel, LV_OBJ_FLAG_HIDDEN);
                 }
+                tuya_os_native_ui_set_visible(false);
                 if (sg_stream_img) {
                     lv_obj_clear_flag(sg_stream_img, LV_OBJ_FLAG_HIDDEN);
                 }
@@ -613,6 +607,13 @@ OPERATE_RET tuya_os_display_init(const tuya_os_ui_cb_t *cb)
 
     lv_vendor_disp_lock();
     __create_status_ui();
+    if (sg_panel) {
+        lv_obj_add_flag(sg_panel, LV_OBJ_FLAG_HIDDEN);
+    }
+    tuya_os_native_ui_init(lv_screen_active(), &sg_ui_cb.native);
+    if (sg_stream_img) {
+        lv_obj_move_foreground(sg_stream_img);
+    }
     lv_vendor_disp_unlock();
     lv_vendor_start(5, 1024 * 8);
 
@@ -629,6 +630,9 @@ OPERATE_RET tuya_os_display_init(const tuya_os_ui_cb_t *cb)
 
 OPERATE_RET tuya_os_display_push_frame(const uint8_t *frame_data, uint32_t frame_len)
 {
+    if (!sg_browser_mode) {
+        return OPRT_OK;
+    }
     if (frame_data == NULL || frame_len < 4 || frame_len > MAX_STAGE_FRAME || sg_rx_stage == NULL) {
         return OPRT_INVALID_PARM;
     }
@@ -670,22 +674,63 @@ OPERATE_RET tuya_os_display_push_jpeg(const uint8_t *jpeg_data, uint32_t jpeg_le
 
 void tuya_os_display_set_stream_active(bool active)
 {
+    if (!active) {
+        tuya_os_display_set_browser_mode(false);
+        return;
+    }
     lv_vendor_disp_lock();
     sg_stream_active = active;
     if (sg_stream_img != NULL) {
-        if (active) {
+        if (active && sg_browser_mode) {
             if (sg_panel) {
                 lv_obj_add_flag(sg_panel, LV_OBJ_FLAG_HIDDEN);
             }
+            tuya_os_native_ui_set_visible(false);
             lv_obj_clear_flag(sg_stream_img, LV_OBJ_FLAG_HIDDEN);
         } else {
             lv_obj_add_flag(sg_stream_img, LV_OBJ_FLAG_HIDDEN);
-            if (sg_panel) {
-                lv_obj_clear_flag(sg_panel, LV_OBJ_FLAG_HIDDEN);
-            }
+            tuya_os_native_ui_set_visible(true);
             lv_obj_invalidate(lv_screen_active());
         }
     }
+    lv_vendor_disp_unlock();
+}
+
+void tuya_os_display_set_browser_mode(bool active)
+{
+    lv_vendor_disp_lock();
+    sg_browser_mode = active;
+    sg_stream_active = active;
+    if (!active) {
+        if (sg_stream_img) {
+            lv_obj_add_flag(sg_stream_img, LV_OBJ_FLAG_HIDDEN);
+        }
+        if (sg_panel) {
+            lv_obj_add_flag(sg_panel, LV_OBJ_FLAG_HIDDEN);
+        }
+        tuya_os_native_ui_set_visible(true);
+        lv_obj_invalidate(lv_screen_active());
+    } else {
+        if (sg_panel) {
+            lv_obj_add_flag(sg_panel, LV_OBJ_FLAG_HIDDEN);
+        }
+        tuya_os_native_ui_set_visible(false);
+        if (sg_stream_img) {
+            lv_obj_clear_flag(sg_stream_img, LV_OBJ_FLAG_HIDDEN);
+        }
+    }
+    lv_vendor_disp_unlock();
+}
+
+bool tuya_os_display_is_browser_mode(void)
+{
+    return sg_browser_mode;
+}
+
+void tuya_os_display_open_app(tuya_os_app_id_t app)
+{
+    lv_vendor_disp_lock();
+    tuya_os_native_ui_open_app(app);
     lv_vendor_disp_unlock();
 }
 
@@ -693,17 +738,7 @@ void tuya_os_display_set_status(const char *wifi_ip, const char *bridge_url,
                                 const char *ws_state, const char *ai_state)
 {
     lv_vendor_disp_lock();
-    if (sg_lbl_wifi && wifi_ip) {
-        lv_label_set_text_fmt(sg_lbl_wifi, "Wi-Fi: %s", wifi_ip);
-    }
-    if (sg_lbl_ws && (bridge_url || ws_state)) {
-        lv_label_set_text_fmt(sg_lbl_ws, "Bridge: %s %s",
-                              ws_state ? ws_state : "",
-                              bridge_url ? bridge_url : "");
-    }
-    if (sg_lbl_ai && ai_state) {
-        lv_label_set_text_fmt(sg_lbl_ai, "Tuya AI: %s", ai_state);
-    }
+    tuya_os_native_ui_set_status(wifi_ip, bridge_url, ws_state, ai_state);
     lv_vendor_disp_unlock();
 }
 
@@ -713,52 +748,49 @@ void tuya_os_display_set_bridge_input(const char *url)
         return;
     }
     lv_vendor_disp_lock();
-    if (sg_ta_bridge) {
-        lv_textarea_set_text(sg_ta_bridge, url);
-    }
+    tuya_os_native_ui_set_bridge_input(url);
     lv_vendor_disp_unlock();
 }
-
-static char sg_ap_ssid_store[MAX_UI_APS][34];
 
 void tuya_os_display_set_wifi_list(const char **ssids, const int8_t *rssis, uint32_t count)
 {
     lv_vendor_disp_lock();
-    if (sg_ap_container == NULL) {
-        lv_vendor_disp_unlock();
-        return;
-    }
-    lv_obj_clean(sg_ap_container);
+    tuya_os_native_ui_set_wifi_list(ssids, rssis, count);
+    lv_vendor_disp_unlock();
+}
 
-    uint32_t limit = (count > MAX_UI_APS) ? MAX_UI_APS : count;
-    if (limit == 0) {
-        lv_obj_t *lbl = lv_label_create(sg_ap_container);
-        lv_label_set_text(lbl, "No Wi-Fi APs found");
-        lv_obj_set_style_text_color(lbl, lv_color_hex(0x94a3b8), 0);
-        lv_vendor_disp_unlock();
-        return;
-    }
+void tuya_os_display_set_ble_list(const tuya_os_ble_dev_t *devs, uint32_t count)
+{
+    lv_vendor_disp_lock();
+    tuya_os_native_ui_set_ble_list(devs, count);
+    lv_vendor_disp_unlock();
+}
 
-    for (uint32_t i = 0; i < limit; i++) {
-        if (!ssids[i] || !ssids[i][0]) {
-            continue;
-        }
-        snprintf(sg_ap_ssid_store[i], sizeof(sg_ap_ssid_store[i]), "%s", ssids[i]);
-        char label[48];
-        snprintf(label, sizeof(label), "%s (%d)", ssids[i], (int)rssis[i]);
+void tuya_os_display_on_ai_text(bool is_user, const char *text)
+{
+    lv_vendor_disp_lock();
+    tuya_os_native_ui_on_ai_text(is_user, text);
+    lv_vendor_disp_unlock();
+}
 
-        lv_obj_t *btn = lv_button_create(sg_ap_container);
-        lv_obj_set_style_bg_color(btn, lv_color_hex(0x1e293b), 0);
-        lv_obj_set_style_radius(btn, 8, 0);
-        lv_obj_set_style_pad_hor(btn, 8, 0);
-        lv_obj_set_style_pad_ver(btn, 4, 0);
-        lv_obj_set_user_data(btn, sg_ap_ssid_store[i]);
-        lv_obj_add_event_cb(btn, __ap_chip_click_cb, LV_EVENT_CLICKED, NULL);
+void tuya_os_display_on_news(const char *json_payload)
+{
+    lv_vendor_disp_lock();
+    tuya_os_native_ui_on_news(json_payload);
+    lv_vendor_disp_unlock();
+}
 
-        lv_obj_t *lbl = lv_label_create(btn);
-        lv_label_set_text(lbl, label);
-        lv_obj_set_style_text_color(lbl, lv_color_hex(0xe2e8f0), 0);
-    }
+void tuya_os_display_on_sync(const char *json_payload)
+{
+    lv_vendor_disp_lock();
+    tuya_os_native_ui_on_sync(json_payload);
+    lv_vendor_disp_unlock();
+}
+
+void tuya_os_display_sync_hw(int volume, bool muted, int brightness, bool led_on)
+{
+    lv_vendor_disp_lock();
+    tuya_os_native_ui_sync_hw(volume, muted, brightness, led_on);
     lv_vendor_disp_unlock();
 }
 

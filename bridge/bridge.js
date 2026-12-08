@@ -61,6 +61,7 @@ function loadStreamConfig() {
     mirrorFps: 24,
     timeFormat: '12',
     timezone: 'Asia/Kolkata',
+    theme: 'dark',
     volume: 75,
     muted: false,
     soundFx: true,
@@ -90,6 +91,7 @@ function loadStreamConfig() {
         mirrorFps: clamp(saved.mirrorFps, 5, 30, base.mirrorFps),
         timeFormat,
         timezone,
+        theme: saved.theme === 'light' ? 'light' : 'dark',
         volume: clamp(saved.volume, 0, 100, base.volume),
         muted: saved.muted !== undefined ? Boolean(saved.muted) : base.muted,
         soundFx: saved.soundFx !== undefined ? Boolean(saved.soundFx) : base.soundFx,
@@ -110,6 +112,10 @@ function saveStreamConfig(cfg) {
 }
 
 let streamConfig = loadStreamConfig();
+
+/* Native LVGL OS <-> On-Demand Cloud Browser state */
+let t5BrowserMode = false;   // T5 LCD currently showing the Altare Cloud Browser stream
+let screencastRunning = false;
 
 const app = express();
 app.use(express.json({ limit: '6mb' }));
@@ -455,7 +461,7 @@ async function runDispatchJob(jpegBuffer, force) {
   latestPacket = simPacket;
   for (const ws of simClients) enqueuePacket(ws, simPacket);
 
-  if (t5Clients.size > 0) {
+  if (t5Clients.size > 0 && t5BrowserMode) {
     const t5Pkt = await encodePacketForT5(jpegBuffer, force);
     if (t5Pkt) {
       latestT5Packet = t5Pkt;
@@ -653,6 +659,68 @@ async function startScreencastSession() {
     maxHeight: land ? LCD_WIDTH : LCD_HEIGHT,
     everyNthFrame: streamConfig.everyNthFrame
   });
+  screencastRunning = true;
+}
+
+/* Frames are only produced while a viewer needs them: T5 in Cloud Browser mode,
+   an open /sim mirror, or an active /mirror broadcaster. Native LVGL OS costs 0 FPS. */
+function viewersNeedFrames() {
+  return (t5BrowserMode && t5Clients.size > 0) || simClients.size > 0;
+}
+
+async function syncScreencastState() {
+  if (!cdpSession) return;
+  if (viewersNeedFrames()) {
+    if (!screencastRunning) {
+      try { await startScreencastSession(); } catch (err) { console.error('[bridge] screencast start failed:', err.message); }
+    }
+  } else if (screencastRunning) {
+    try { await cdpSession.send('Page.stopScreencast'); } catch {}
+    screencastRunning = false;
+  }
+}
+
+function tzOffsetSeconds(tz) {
+  try {
+    const now = new Date();
+    const parts = new Intl.DateTimeFormat('en-US', {
+      timeZone: tz, hour12: false,
+      year: 'numeric', month: '2-digit', day: '2-digit',
+      hour: '2-digit', minute: '2-digit', second: '2-digit'
+    }).formatToParts(now);
+    const map = {};
+    for (const p of parts) map[p.type] = p.value;
+    const asUTC = Date.UTC(+map.year, +map.month - 1, +map.day,
+      (+map.hour) % 24, +map.minute, +map.second);
+    const base = Math.floor(now.getTime() / 1000) * 1000;
+    return Math.round((asUTC - base) / 1000);
+  } catch {
+    return 19800; // +05:30 IST
+  }
+}
+
+function osSyncPayload() {
+  return {
+    cmd: 'os_sync',
+    epoch: Math.floor(Date.now() / 1000),
+    tzSec: tzOffsetSeconds(streamConfig.timezone),
+    timezone: streamConfig.timezone,
+    timeFormat: streamConfig.timeFormat,
+    theme: streamConfig.theme === 'light' ? 'light' : 'dark',
+    fontScale: streamConfig.fontScale,
+    buttonScale: streamConfig.buttonScale,
+    volume: streamConfig.volume,
+    muted: streamConfig.muted,
+    soundFx: streamConfig.soundFx,
+    webAudio: streamConfig.webAudio,
+    autoSpeakAi: streamConfig.autoSpeakAi,
+    shortcuts: readShortcuts().slice(0, 8).map((s) => ({ name: s.name, url: s.url }))
+  };
+}
+
+function pushOsSync() {
+  if (t5Clients.size === 0) return;
+  sendT5Json(osSyncPayload());
 }
 
 async function setRotationDeg(deg) {
@@ -662,7 +730,7 @@ async function setRotationDeg(deg) {
   if (page) {
     currentViewport = defaultViewportForUrl(activeUrl);
     await page.setViewportSize(currentViewport);
-    await startScreencastSession();
+    if (screencastRunning) await startScreencastSession();
     const shot = await page.screenshot({ type: 'jpeg', quality: streamConfig.jpegQuality });
     dispatchJpegBuffer(shot, true);
   }
@@ -834,6 +902,181 @@ function speakTextToT5(text) {
   });
 }
 
+async function groqChat(prompt, model = 'qwen/qwen3.8-27b') {
+  const r = await fetch('https://api.groq.com/openai/v1/chat/completions', {
+    method: 'POST',
+    headers: {
+      'Authorization': `Bearer ${runtimeGroqKey}`,
+      'Content-Type': 'application/json'
+    },
+    body: JSON.stringify({
+      model,
+      temperature: 0.6,
+      max_tokens: 512,
+      messages: [
+        {
+          role: 'system',
+          content: 'You are Rabbit inside Tuya OS on a 3.5-inch desk display. Reply in 1-2 crisp sentences matching the user language (English or Hinglish).'
+        },
+        { role: 'user', content: prompt }
+      ]
+    })
+  });
+  const data = await r.json();
+  if (!r.ok) throw new Error(data?.error?.message || 'Groq API error');
+  return {
+    text: data.choices?.[0]?.message?.content?.trim() || '',
+    model: data.model || model
+  };
+}
+
+async function handleGroqRequest(prompt, model) {
+  if (!runtimeGroqKey) {
+    sendT5Json({ cmd: 'groq_resp', text: 'GROQ_API_KEY missing on Altare bridge.' });
+    return '';
+  }
+  try {
+    const { text } = await groqChat(prompt, model || 'qwen/qwen3.8-27b');
+    sendT5Json({ cmd: 'groq_resp', text: text || 'No response.' });
+    return text;
+  } catch (err) {
+    sendT5Json({ cmd: 'groq_resp', text: `Groq error: ${err.message}` });
+    return '';
+  }
+}
+
+async function fetchNewsItems(cat = 'top') {
+  const c = ['top', 'show', 'best'].includes(cat) ? cat : 'top';
+  const cached = newsCache.get(c);
+  if (cached && Date.now() - cached.ts < 180000) return cached.items;
+  const endpoint = c === 'show' ? 'showstories' : (c === 'best' ? 'beststories' : 'topstories');
+  const idsResp = await fetch(`https://hacker-news.firebaseio.com/v0/${endpoint}.json`);
+  const ids = (await idsResp.json()).slice(0, 12);
+  const rawItems = await Promise.all(
+    ids.map((id) =>
+      fetch(`https://hacker-news.firebaseio.com/v0/item/${id}.json`)
+        .then((r) => r.json())
+        .catch(() => null)
+    )
+  );
+  const items = rawItems
+    .filter((x) => x && x.title)
+    .map((x) => {
+      let domain = 'news.ycombinator.com';
+      try { if (x.url) domain = new URL(x.url).hostname.replace(/^www\./, ''); } catch {}
+      return {
+        id: x.id,
+        title: x.title,
+        url: x.url || `https://news.ycombinator.com/item?id=${x.id}`,
+        domain,
+        meta: `${domain} · ${x.score || 0} pts`,
+        score: x.score || 0,
+        comments: x.descendants || 0
+      };
+    });
+  newsCache.set(c, { ts: Date.now(), items });
+  return items;
+}
+
+async function handleNewsRequest(cat) {
+  try {
+    const items = await fetchNewsItems(cat);
+    sendT5Json({ cmd: 'news_resp', items });
+  } catch (err) {
+    sendT5Json({ cmd: 'news_resp', items: [], error: err.message });
+  }
+}
+
+function handleChimeRequest(kind) {
+  if (t5Clients.size === 0 || streamConfig.muted || !streamConfig.soundFx) return;
+  buildChimeMp3(kind || 'timer')
+    .then((mp3) => { if (mp3.length > 32) sendT5AudioFrame(0x03, mp3); })
+    .catch(() => {});
+}
+
+/* ---- Paint Studio upload: T5 streams RGB565 in hex chunks over /ws ---- */
+let paintUpload = null;
+
+function beginPaintUpload(msg) {
+  paintUpload = {
+    w: Math.min(480, Math.max(16, Number(msg.w) || 0)),
+    h: Math.min(480, Math.max(16, Number(msg.h) || 0)),
+    chunks: Math.max(1, Number(msg.chunks) || 0),
+    next: 0,
+    parts: []
+  };
+}
+
+function appendPaintChunk(msg) {
+  if (!paintUpload) return;
+  const seq = Number(msg.seq);
+  if (!Number.isFinite(seq) || seq !== paintUpload.next) return;
+  paintUpload.parts.push(Buffer.from(String(msg.data), 'hex'));
+  paintUpload.next++;
+}
+
+async function finishPaintUpload() {
+  if (!paintUpload) return;
+  const up = paintUpload;
+  paintUpload = null;
+  if (up.w <= 0 || up.h <= 0) return;
+  const raw = Buffer.concat(up.parts);
+  const need = up.w * up.h * 2;
+  if (raw.length < need) {
+    sendT5Json({ cmd: 'paint_saved', ok: false });
+    return;
+  }
+  if (!sharp) {
+    sendT5Json({ cmd: 'paint_saved', ok: false });
+    return;
+  }
+  try {
+    const rgb = Buffer.allocUnsafe(up.w * up.h * 3);
+    for (let i = 0, p = 0; p < up.w * up.h; i += 2, p += 1) {
+      const v = raw[i] | (raw[i + 1] << 8);
+      rgb[p * 3] = ((v >> 11) & 0x1f) * 255 / 31;
+      rgb[p * 3 + 1] = ((v >> 5) & 0x3f) * 255 / 63;
+      rgb[p * 3 + 2] = (v & 0x1f) * 255 / 31;
+    }
+    const id = String(Date.now());
+    const file = `paint-${id}.png`;
+    const png = await sharp(rgb, { raw: { width: up.w, height: up.h, channels: 3 } }).png().toBuffer();
+    fs.writeFileSync(path.join(DRAWINGS_DIR, file), png);
+    const list = readDrawings();
+    list.unshift({
+      id,
+      name: `Paint ${new Date().toLocaleTimeString('en-IN')}`,
+      file,
+      url: `/drawings/${file}`,
+      kind: 'paint',
+      ts: Date.now()
+    });
+    writeDrawings(list.slice(0, 60));
+    sendT5Json({ cmd: 'paint_saved', ok: true, id });
+  } catch (err) {
+    sendT5Json({ cmd: 'paint_saved', ok: false });
+  }
+}
+
+function applyOsSetting(key, value) {
+  const v = value;
+  const asBool = (x) => x === true || x === 1 || x === '1' || x === 'true' || x === 'on';
+  if (key === 'volume') streamConfig.volume = clamp(v, 0, 100, streamConfig.volume);
+  else if (key === 'muted') streamConfig.muted = asBool(v);
+  else if (key === 'brightness') { t5State.brightness = clamp(v, 5, 100, t5State.brightness || 90); }
+  else if (key === 'ledOn') { t5State.ledOn = asBool(v); }
+  else if (key === 'soundFx') streamConfig.soundFx = asBool(v);
+  else if (key === 'webAudio') streamConfig.webAudio = asBool(v);
+  else if (key === 'autoSpeakAi') streamConfig.autoSpeakAi = asBool(v);
+  else if (key === 'timeFormat') streamConfig.timeFormat = String(v) === '24' ? '24' : '12';
+  else if (key === 'timezone' && isValidTimeZone(String(v))) streamConfig.timezone = String(v);
+  else if (key === 'theme') streamConfig.theme = String(v) === 'light' ? 'light' : 'dark';
+  else if (key === 'fontScale') streamConfig.fontScale = clamp(v, 100, 130, streamConfig.fontScale);
+  else if (key === 'buttonScale') streamConfig.buttonScale = Number(v) || streamConfig.buttonScale;
+  saveStreamConfig(streamConfig);
+  pushOsSync();
+}
+
 async function initHeadlessDisplay() {
   const exe = findBrowserExecutable();
   const launchOpts = {
@@ -881,8 +1124,12 @@ async function initHeadlessDisplay() {
   page = await context.newPage();
   await page.exposeFunction('__tuyaBridgeAction', async (act) => {
     try {
-      if (act === 'home') await navigateActiveUrl(HOME_URL);
-      else if (act === 'rotate') await rotateDisplay();
+      if (act === 'home') {
+        t5BrowserMode = false;
+        sendT5Json({ type: 'cmd', cmd: 'exit_browser' });
+        await navigateActiveUrl(HOME_URL);
+        await syncScreencastState();
+      } else if (act === 'rotate') await rotateDisplay();
     } catch {}
   });
   await page.exposeFunction('__tuyaTypeText', async (txt, enter) => {
@@ -910,10 +1157,9 @@ async function initHeadlessDisplay() {
     } catch {}
   });
 
-  await startScreencastSession();
   await page.goto(HOME_URL, { waitUntil: 'domcontentloaded' });
   if (pulseReady) startWebAudioBridge();
-  console.log(`[bridge] Screencast live (${LCD_WIDTH}x${LCD_HEIGHT}, Q=${streamConfig.jpegQuality}, maxFPS=${streamConfig.targetFps}) ->`, HOME_URL);
+  console.log(`[bridge] Chromium ready (${LCD_WIDTH}x${LCD_HEIGHT}, Q=${streamConfig.jpegQuality}) ->`, HOME_URL);
 }
 
 async function navigateActiveUrl(targetUrl, viewportWidth = null, viewportHeight = null) {
@@ -1066,6 +1312,7 @@ app.post('/api/stream/config', async (req, res) => {
     if (isValidTimeZone(body.timezone)) next.timezone = body.timezone;
     if (body.volume !== undefined) next.volume = clamp(body.volume, 0, 100, next.volume);
     if (body.muted !== undefined) next.muted = Boolean(body.muted);
+    if (body.theme === 'light' || body.theme === 'dark') next.theme = body.theme;
     if (body.soundFx !== undefined) next.soundFx = Boolean(body.soundFx);
     if (body.webAudio !== undefined) next.webAudio = Boolean(body.webAudio);
     if (body.autoSpeakAi !== undefined) next.autoSpeakAi = Boolean(body.autoSpeakAi);
@@ -1079,6 +1326,7 @@ app.post('/api/stream/config', async (req, res) => {
 
     streamConfig = next;
     saveStreamConfig(streamConfig);
+    pushOsSync();
 
     if (volChanged) {
       sendT5Json({ type: 'cmd', cmd: 'volume', value: streamConfig.volume });
@@ -1086,9 +1334,9 @@ app.post('/api/stream/config', async (req, res) => {
     }
 
     if (needCdpRestart) {
-      await startScreencastSession();
+      if (screencastRunning) await startScreencastSession();
     }
-    if (latestPacket && body.forceRefresh !== false && page) {
+    if (latestPacket && body.forceRefresh !== false && page && (simClients.size > 0 || t5BrowserMode)) {
       const shot = await page.screenshot({ type: 'jpeg', quality: streamConfig.jpegQuality });
       dispatchJpegBuffer(shot, true);
     }
@@ -1109,7 +1357,10 @@ app.post('/api/rotate', async (req, res) => {
 
 app.post('/api/home', async (_req, res) => {
   try {
+    t5BrowserMode = false;
+    sendT5Json({ type: 'cmd', cmd: 'exit_browser' });
     await navigateActiveUrl(HOME_URL);
+    await syncScreencastState();
     res.json({ ok: true, activeUrl: HOME_URL });
   } catch (err) {
     res.status(500).json({ ok: false, error: err.message });
@@ -1120,11 +1371,16 @@ app.post('/api/nav', async (req, res) => {
   if (!page) return res.status(500).json({ ok: false, error: 'Page not ready' });
   try {
     const action = (req.body && req.body.action) || 'home';
-    if (action === 'back') await page.goBack({ waitUntil: 'domcontentloaded' }).catch(() => navigateActiveUrl(HOME_URL));
+    if (action === 'home') {
+      t5BrowserMode = false;
+      sendT5Json({ type: 'cmd', cmd: 'exit_browser' });
+      await navigateActiveUrl(HOME_URL);
+    } else if (action === 'back') await page.goBack({ waitUntil: 'domcontentloaded' }).catch(() => navigateActiveUrl(HOME_URL));
     else if (action === 'forward') await page.goForward({ waitUntil: 'domcontentloaded' }).catch(() => {});
     else if (action === 'reload') await page.reload({ waitUntil: 'domcontentloaded' }).catch(() => {});
-    else if (action === 'google') await navigateActiveUrl('https://www.google.com');
+    else if (action === 'google') { t5BrowserMode = true; sendT5Json({ type: 'cmd', cmd: 'open_browser' }); await navigateActiveUrl('https://www.google.com'); }
     else await navigateActiveUrl(HOME_URL);
+    await syncScreencastState();
     res.json({ ok: true, activeUrl: page.url(), viewport: currentViewport });
   } catch (err) {
     res.status(500).json({ ok: false, error: err.message });
@@ -1156,9 +1412,12 @@ app.get('/api/snapshot.png', async (_req, res) => {
 
 app.post('/api/load-url', async (req, res) => {
   try {
-    const { url, width, height } = req.body || {};
+    const { url, width, height, tellT5 = true } = req.body || {};
     if (!url) return res.status(400).json({ ok: false, error: 'Missing url' });
     const loaded = await navigateActiveUrl(url, width || null, height || null);
+    t5BrowserMode = true;
+    if (tellT5) sendT5Json({ type: 'cmd', cmd: 'open_browser' });
+    await syncScreencastState();
     res.json({ ok: true, activeUrl: loaded, viewport: currentViewport, rotationDeg, connectedBoards: t5Clients.size });
   } catch (err) {
     res.status(500).json({ ok: false, error: err.message });
@@ -1219,6 +1478,8 @@ app.get('/api/status', (_req, res) => {
     mirrorModeActive,
     connectedBoards: t5Clients.size,
     simClients: simClients.size,
+    t5BrowserMode,
+    screencastRunning,
     fps: stats.txFps || stats.cdpFps,
     stream: stats,
     config: streamConfig,
@@ -1310,46 +1571,16 @@ app.delete('/api/drawings/:id', (req, res) => {
 const newsCache = new Map();
 app.get('/api/news', async (req, res) => {
   const cat = ['top', 'show', 'best'].includes(req.query.cat) ? req.query.cat : 'top';
-  const cached = newsCache.get(cat);
-  if (cached && Date.now() - cached.ts < 180000) {
-    return res.json({ ok: true, cat, items: cached.items });
-  }
   try {
-    const endpoint = cat === 'show' ? 'showstories' : (cat === 'best' ? 'beststories' : 'topstories');
-    const idsResp = await fetch(`https://hacker-news.firebaseio.com/v0/${endpoint}.json`);
-    const ids = (await idsResp.json()).slice(0, 14);
-    const rawItems = await Promise.all(
-      ids.map((id) =>
-        fetch(`https://hacker-news.firebaseio.com/v0/item/${id}.json`)
-          .then((r) => r.json())
-          .catch(() => null)
-      )
-    );
-    const items = rawItems
-      .filter((x) => x && x.title)
-      .map((x) => {
-        let domain = 'news.ycombinator.com';
-        try { if (x.url) domain = new URL(x.url).hostname.replace(/^www\./, ''); } catch {}
-        return {
-          id: x.id,
-          title: x.title,
-          url: x.url || `https://news.ycombinator.com/item?id=${x.id}`,
-          hnUrl: `https://news.ycombinator.com/item?id=${x.id}`,
-          domain,
-          score: x.score || 0,
-          comments: x.descendants || 0,
-          by: x.by || '',
-          time: x.time || Math.floor(Date.now() / 1000)
-        };
-      });
-    newsCache.set(cat, { ts: Date.now(), items });
+    const items = await fetchNewsItems(cat);
     res.json({ ok: true, cat, items });
   } catch (err) {
+    const cached = newsCache.get(cat);
     res.status(500).json({ ok: false, error: err.message, items: cached ? cached.items : [] });
   }
 });
 
-app.post('/api/t5/cmd', (req, res) => {
+app.post('/api/t5/cmd', async (req, res) => {
   const msg = JSON.stringify({ type: 'cmd', ...req.body });
   let sent = 0;
   for (const ws of t5Clients) {
@@ -1357,6 +1588,13 @@ app.post('/api/t5/cmd', (req, res) => {
       ws.send(msg);
       sent++;
     }
+  }
+  if (req.body && req.body.cmd === 'open_browser') {
+    t5BrowserMode = true;
+    await syncScreencastState();
+  } else if (req.body && req.body.cmd === 'exit_browser') {
+    t5BrowserMode = false;
+    await syncScreencastState();
   }
   res.json({ ok: true, sent });
 });
@@ -1405,12 +1643,14 @@ app.post('/api/shortcuts', (req, res) => {
   };
   list.unshift(item);
   writeShortcuts(list);
+  pushOsSync();
   res.json({ ok: true, shortcut: item, shortcuts: list });
 });
 
 app.delete('/api/shortcuts/:id', (req, res) => {
   const list = readShortcuts().filter((s) => s.id !== req.params.id);
   writeShortcuts(list);
+  pushOsSync();
   res.json({ ok: true, shortcuts: list });
 });
 
@@ -1434,29 +1674,8 @@ app.post('/api/groq/chat', async (req, res) => {
   if (!prompt) return res.status(400).json({ error: 'Missing prompt' });
 
   try {
-    const r = await fetch('https://api.groq.com/openai/v1/chat/completions', {
-      method: 'POST',
-      headers: {
-        'Authorization': `Bearer ${runtimeGroqKey}`,
-        'Content-Type': 'application/json'
-      },
-      body: JSON.stringify({
-        model,
-        temperature: 0.6,
-        max_tokens: 512,
-        messages: [
-          {
-            role: 'system',
-            content: 'You are Rabbit inside Tuya OS on a 3.5-inch desk display. Reply in 1-2 crisp sentences matching the user language (English or Hinglish).'
-          },
-          { role: 'user', content: prompt }
-        ]
-      })
-    });
-    const data = await r.json();
-    if (!r.ok) return res.status(r.status).json({ error: data?.error?.message || 'Groq API error' });
-    const text = data.choices?.[0]?.message?.content?.trim() || '';
-    res.json({ text, model: data.model || model });
+    const out = await groqChat(prompt, model);
+    res.json(out);
   } catch (err) {
     res.status(500).json({ error: err.message });
   }
@@ -1636,6 +1855,7 @@ wss.on('connection', (ws, req) => {
     simClients.add(ws);
     clientMeta.set(ws, { sending: false, pending: null, isT5: false });
     if (latestPacket) enqueuePacket(ws, latestPacket);
+    syncScreencastState().catch(() => {});
   } else if (!isMirror) {
     for (const old of t5Clients) {
       try { old.terminate(); } catch {}
@@ -1644,15 +1864,8 @@ wss.on('connection', (ws, req) => {
     t5Clients.add(ws);
     clientMeta.set(ws, { sending: false, pending: null, isT5: true });
     hasPrevRgb565 = false;
-    if (latestRawJpeg) {
-      dispatchJpegBuffer(latestRawJpeg, true);
-    } else if (latestT5Packet || latestPacket) {
-      enqueuePacket(ws, latestT5Packet || latestPacket);
-    }
-    try {
-      ws.send(JSON.stringify({ type: 'cmd', cmd: 'volume', value: streamConfig.volume }));
-      ws.send(JSON.stringify({ type: 'cmd', cmd: 'mute', muted: streamConfig.muted }));
-    } catch {}
+    t5BrowserMode = false; // a fresh board connection always starts on the Native LVGL OS
+    pushOsSync();
     console.log('[bridge] T5 board connected:', req.socket.remoteAddress);
   }
 
@@ -1712,6 +1925,7 @@ wss.on('connection', (ws, req) => {
           frameBytes: msg.frameBytes ?? t5State.frameBytes,
           lastSeen: Date.now()
         };
+        pushOsSync();
       } else if (msg.type === 'led_state') {
         t5State.ledOn = Boolean(msg.on);
         t5State.lastSeen = Date.now();
@@ -1732,11 +1946,38 @@ wss.on('connection', (ws, req) => {
         scannedBle = msg.devices;
         t5State.lastSeen = Date.now();
       } else if (msg.type === 'home_button') {
+        t5BrowserMode = false;
         await navigateActiveUrl(HOME_URL);
+        await syncScreencastState();
       } else if (msg.type === 'rotate_button') {
         await rotateDisplay();
       } else if (msg.type === 'load_url' && msg.url) {
-        await navigateActiveUrl(msg.url, msg.width || 320, msg.height || 480);
+        t5BrowserMode = true;
+        await navigateActiveUrl(msg.url, msg.width || 390, msg.height || 585);
+        await syncScreencastState();
+      } else if (msg.type === 'browser_open' && msg.url) {
+        t5BrowserMode = true;
+        await navigateActiveUrl(msg.url, msg.width || 390, msg.height || 585);
+        await syncScreencastState();
+        pushOsSync();
+      } else if (msg.type === 'browser_close') {
+        t5BrowserMode = false;
+        await syncScreencastState();
+      } else if (msg.type === 'groq_req' && msg.prompt) {
+        const text = await handleGroqRequest(String(msg.prompt), msg.model);
+        if (text && streamConfig.autoSpeakAi) speakTextToT5(text).catch(() => {});
+      } else if (msg.type === 'news_req') {
+        await handleNewsRequest(msg.cat);
+      } else if (msg.type === 'chime_req') {
+        handleChimeRequest(msg.kind);
+      } else if (msg.type === 'paint_begin' && Number(msg.w) > 0 && Number(msg.h) > 0) {
+        beginPaintUpload(msg);
+      } else if (msg.type === 'paint_chunk' && msg.data) {
+        appendPaintChunk(msg);
+      } else if (msg.type === 'paint_end') {
+        await finishPaintUpload();
+      } else if (msg.type === 'os_setting' && msg.key) {
+        applyOsSetting(String(msg.key), msg.value);
       } else if (msg.type === 'touch_start' || msg.type === 'touch_move' || msg.type === 'touch_end' || msg.type === 'touch') {
         t5State.lastSeen = Date.now();
         await handlePointer(msg.action || msg.type, msg.x, msg.y);
@@ -1745,9 +1986,14 @@ wss.on('connection', (ws, req) => {
   });
 
   ws.on('close', () => {
-    t5Clients.delete(ws);
+    const wasT5 = t5Clients.delete(ws);
     simClients.delete(ws);
     if (isMirror) mirrorModeActive = false;
+    if (wasT5) {
+      t5BrowserMode = false;
+      screencastRunning = false;
+    }
+    syncScreencastState().catch(() => {});
   });
 });
 
