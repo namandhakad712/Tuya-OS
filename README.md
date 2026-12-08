@@ -53,18 +53,29 @@ The bridge only produces screencast frames when `t5BrowserMode` is true (or `/si
 
 ## Native apps
 
-| App | Implementation |
-| :--- | :--- |
-| **Home** | Two-page `lv_tileview`, hero clock card, duotone app grid, dock, page dots, status pill |
-| **Timer** | iPhone-style `lv_roller` HH:MM:SS + presets, Pomodoro `lv_arc` (25/5/15 min), live countdown bar, T5 chime |
-| **Calendar** | `lv_calendar` month view + per-day reminder stored in `tal_kv` |
-| **RF Radar** | Canvas radar sweep plotting Wi-Fi APs (`tal_wifi_all_ap_scan`) and BLE devices (NimBLE observer) |
-| **Orb AI** | Animated orb states (idle/listening/thinking/speaking), Mic (`ai_mode_handle_key`), Type keyboard, Tuya Voice **or** Groq over WS, auto-spoken replies |
-| **Calculator / Notes** | `lv_btnmatrix` calculator, persistent notes in `tal_kv` |
-| **Paint Studio** | PSRAM `lv_canvas`, color swatches, brush sizes, Clear, Save → chunked WS upload → PNG on the bridge |
-| **News** | Hacker News cards fetched over WS, tap opens the story in the Cloud Browser |
-| **Browser** | Search bar + quick sites (Google, Wikipedia, HN, GitHub) + saved shortcuts → Cloud Browser |
-| **Settings** | Theme, 12h/24h, volume/mute, speaker test, brightness, LED, font scale, button scale, Wi-Fi scan/join, bridge URL |
+Tuya Home OS v3 follows the **Quantized Editorial Hardware** design system (`DESIGN.md`): Obsidian/`#050507` surfaces, 1px hairlines, Cobalt/Coral/Emerald/Ochre accents, Bayer-dithered procedural art, and tactile press physics.
+
+| # | Screen | Implementation |
+| :-- | :--- | :--- |
+| 1 | **Home** | Two-page tileview, halftone-wave hero clock, 16 app squircles, page dots, stats strip, jet dock |
+| 2 | **Lock** | Full-bleed procedural wallpaper (wave/thermal/globe/paint), editorial clock, focus pill, Style switcher, tap-to-unlock |
+| 3 | **Timer Suite** | Pomo / Timer / Clock / Watch segmented modes, 24-tile progress matrix, analog clock canvas, world clocks |
+| 4 | **Calendar** | Month grid with today/selected states, per-day agenda persisted in `tal_kv` |
+| 5 | **Browser** | Google/URL entry, quick sites, pinned Altare pages, Cloud Browser hand-off |
+| 6 | **RF Radar** | Canvas sweep with real Wi-Fi + NimBLE blips, ALL/BLE/Wi-Fi filters, tap-to-inspect telemetry |
+| 7 | **Bayer Paint** | Dither/Ink/Pixel brushes, editorial swatches, undo/clear, save to bridge, **Use as Lock BG** |
+| 8 | **Settings** | Dark mode, accent ink, backlight, haptics, 12/24h, connectivity, PSRAM meter, provisioning |
+| 9 | **Rabbit AI** | Animated spline visualizer, Groq text + Tuya Voice mic, action chips |
+| 10 | **Calculator** | Braun-style 4×5 key matrix with real expression evaluation |
+| 11 | **Notes** | List + editor, persisted in `tal_kv` |
+| 12 | **News** | Hacker News feed from the bridge, reader + open-in-browser |
+| 13 | **PCB LEDs** | Interactive board canvas with animated traces, D1 real LED, expansion channels flagged |
+| 14 | **Dimmer** | Split-quantize curtain mapped to the real LCD backlight, Kelvin presets |
+| 15 | **Climate** | Bayer thermal field + **real SoC temperature** (`tkl_adc_temperature_get`), target dial |
+| 16 | **Energy** | Tile-globe system load view (no energy meter on this board — flagged honestly) |
+
+> Hardware honesty: this T5-AI board exposes one onboard LED, LCD backlight, mic/speaker and RF radios. Screens that need sensors the board does not have (room temperature/humidity, mains energy, D2/D3/RGB LEDs) are labelled in-app instead of faking data.
+
 
 ---
 
