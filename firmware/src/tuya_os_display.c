@@ -80,7 +80,7 @@ static void __stream_touch_cb(lv_event_t *e)
         SYS_TICK_T now = tal_system_get_millisecond();
         int32_t    dx  = pt.x - sg_last_x;
         int32_t    dy  = pt.y - sg_last_y;
-        if ((dx * dx + dy * dy >= 9) && (now - sg_last_move_ms >= 30)) {
+        if ((dx * dx + dy * dy >= 4) && (now - sg_last_move_ms >= 20)) {
             sg_last_x       = pt.x;
             sg_last_y       = pt.y;
             sg_last_move_ms = now;

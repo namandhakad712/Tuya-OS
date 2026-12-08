@@ -37,6 +37,7 @@
 #include "ai_manage_mode.h"
 #include "tuya_ai_agent.h"
 #include "tuya_ai_input.h"
+#include "tdl_button_manage.h"
 #include "tdl_led_manage.h"
 
 #include "tuya_os_display.h"
@@ -52,6 +53,31 @@
 tuya_iot_client_t       ai_client;
 tuya_iot_license_t      license;
 static TDL_LED_HANDLE_T sg_led_hdl = NULL;
+
+#if defined(BUTTON_NAME)
+static TDL_BUTTON_HANDLE sg_usr_btn_hdl = NULL;
+
+static void __on_user_btn_event(char *name, TDL_BUTTON_TOUCH_EVENT_E event, void *arg)
+{
+    (void)name;
+    (void)arg;
+    if (event == TDL_BUTTON_PRESS_SINGLE_CLICK) {
+        PR_NOTICE("User button click -> rotate screen");
+        if (tuya_os_ws_is_connected()) {
+            tuya_os_ws_send_text("{\"type\":\"rotate_button\"}");
+        }
+    } else if (event == TDL_BUTTON_PRESS_DOUBLE_CLICK) {
+        PR_NOTICE("User button double-click -> Home");
+        if (tuya_os_ws_is_connected()) {
+            tuya_os_ws_send_text("{\"type\":\"home_button\"}");
+        }
+    } else if (event == TDL_BUTTON_LONG_PRESS_START) {
+        PR_NOTICE("User button long-press -> Wake AI");
+        ai_audio_player_alert(AI_AUDIO_ALERT_WAKEUP);
+        tuya_ai_input_start(false);
+    }
+}
+#endif
 
 #if defined(ENABLE_BLUETOOTH) && (ENABLE_BLUETOOTH == 1)
 static volatile bool sg_ble_scan_busy = false;
@@ -532,6 +558,22 @@ void user_main(void)
     if (ai_chat_init(&ai_cfg) != OPRT_OK) {
         PR_ERR("ai_chat_init failed");
     }
+
+#if defined(BUTTON_NAME)
+    TDL_BUTTON_CFG_T usr_btn_cfg = {
+        .long_start_valid_time     = 600,
+        .long_keep_timer           = 0,
+        .button_debounce_time      = 50,
+        .button_repeat_valid_count = 2,
+        .button_repeat_valid_time  = 320,
+    };
+    if (tdl_button_create(BUTTON_NAME, &usr_btn_cfg, &sg_usr_btn_hdl) == OPRT_OK && sg_usr_btn_hdl != NULL) {
+        tdl_button_event_register(sg_usr_btn_hdl, TDL_BUTTON_PRESS_SINGLE_CLICK, __on_user_btn_event);
+        tdl_button_event_register(sg_usr_btn_hdl, TDL_BUTTON_PRESS_DOUBLE_CLICK, __on_user_btn_event);
+        tdl_button_event_register(sg_usr_btn_hdl, TDL_BUTTON_LONG_PRESS_START, __on_user_btn_event);
+        PR_NOTICE("User button bound: click=rotate, double=home, hold=AI");
+    }
+#endif
 
     tuya_iot_start(&ai_client);
     __restore_wifi_from_kv();

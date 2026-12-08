@@ -6,27 +6,36 @@
   <title>Tuya OS — Stream, Health &amp; Control Dashboard</title>
   <style>
     :root {
-      --bg: #080b12;
-      --surface: #111623;
-      --surface-2: #171e2f;
-      --border: #252f47;
-      --text: #eef2ff;
-      --muted: #8b9bb8;
+      --bg: #070b14;
+      --surface: rgba(15, 22, 38, 0.92);
+      --surface-2: #161f33;
+      --surface-3: #1c2842;
+      --border: #253350;
+      --text: #f1f5ff;
+      --muted: #93a4c3;
       --accent: #3b82f6;
+      --accent-2: #06b6d4;
       --accent-soft: rgba(59, 130, 246, 0.16);
       --ok: #22c55e;
       --warn: #f59e0b;
       --err: #ef4444;
+      --radius-lg: 18px;
+      --radius-md: 11px;
       --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
     }
     * { box-sizing: border-box; }
+    *:focus-visible { outline: 2px solid var(--accent-2); outline-offset: 2px; }
     body {
       margin: 0;
-      background: radial-gradient(circle at top right, #131c33 0%, var(--bg) 52%);
+      background:
+        radial-gradient(circle at 85% 0%, rgba(37, 99, 235, 0.16) 0%, transparent 45%),
+        radial-gradient(circle at 10% 100%, rgba(6, 182, 212, 0.10) 0%, transparent 42%),
+        var(--bg);
       color: var(--text);
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       min-height: 100vh;
     }
+    .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0,0,0,0); }
     header {
       display: flex;
       flex-wrap: wrap;
@@ -75,12 +84,36 @@
     .card {
       background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: 16px;
+      border-radius: var(--radius-lg);
       padding: 15px;
       display: flex;
       flex-direction: column;
       gap: 12px;
+      box-shadow: 0 18px 42px rgba(0, 0, 0, 0.32);
+      backdrop-filter: blur(10px);
     }
+    .sub-panel {
+      background: rgba(9, 13, 24, 0.65);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 10px 11px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .seg-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+    .thumb-strip { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+    .thumb-item {
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: #060912;
+      overflow: hidden;
+      cursor: pointer;
+      aspect-ratio: 2/3;
+      position: relative;
+      padding: 0;
+    }
+    .thumb-item img { width: 100%; height: 100%; object-fit: cover; display: block; }
     .card-title {
       display: flex;
       align-items: center;
@@ -210,12 +243,22 @@
         <span id="stream-badge" style="color: var(--ok); font-family: var(--mono);">WS LIVE</span>
       </div>
       <div class="bezel">
-        <img id="scr" width="320" height="480" draggable="false" alt="T5 Stream" />
+        <img id="scr" width="320" height="480" draggable="false" alt="Live Tuya T5 Display Stream" />
         <div class="btn-row" style="width:100%; justify-content: center;">
-          <button class="primary" onclick="loadUrl(homeUrl, 320, 480)">OS Home</button>
-          <button onclick="sendT5Cmd({cmd:'ai_wake'})">Wake Voice AI</button>
-          <button id="btn-led" onclick="toggleDashLed()">LED: OFF</button>
-          <button onclick="reloadActive()">Reload</button>
+          <button class="primary" onclick="navCmd('home')" aria-label="Go to Tuya OS Home">OS Home</button>
+          <button onclick="navCmd('back')" aria-label="Browser Back">Back</button>
+          <button onclick="navCmd('google')" aria-label="Open Google in T5 Browser">Google</button>
+          <button id="btn-rot" onclick="rotateScreen()" aria-label="Rotate T5 screen 90 degrees">Rotate: 0°</button>
+          <button onclick="sendT5Cmd({cmd:'ai_wake'})" aria-label="Trigger Voice AI">Voice AI</button>
+          <button id="btn-led" onclick="toggleDashLed()" aria-label="Toggle onboard LED">LED: OFF</button>
+          <button onclick="navCmd('reload')" aria-label="Reload active page">Reload</button>
+          <button onclick="snapScreen()" aria-label="Save screenshot to gallery">+ Snap</button>
+        </div>
+        <div style="display:flex; gap:6px; width:100%;">
+          <input id="type-in" type="text" placeholder="Type onto active webpage / Google..." aria-label="Text to type onto active screen"
+            onkeydown="if(event.key==='Enter'){event.preventDefault();sendTypeText(true);}" />
+          <button onclick="sendTypeText(false)" aria-label="Send text">Type</button>
+          <button class="primary" onclick="sendTypeText(true)" aria-label="Send text and press Enter">Go</button>
         </div>
       </div>
 
@@ -307,18 +350,43 @@
         <input id="chk-dedupe" type="checkbox" checked onchange="pushStreamConfig()" style="width:18px; height:18px; accent-color:var(--accent);" />
       </div>
 
-      <div class="card-title" style="margin-top:6px;"><span>App URL &amp; Viewport Loader</span></div>
+      <div class="sub-panel">
+        <div class="card-title">
+          <span>OS Clock &amp; Timezone</span>
+          <span id="val-tz-now" style="font-family:var(--mono); color:var(--accent-2); font-size:11px;">IST (+05:30)</span>
+        </div>
+        <div class="seg-grid" role="group" aria-label="Time Format">
+          <button id="btn-fmt-12" type="button" onclick="pushStreamConfig({timeFormat:'12'})">12h (AM / PM)</button>
+          <button id="btn-fmt-24" type="button" onclick="pushStreamConfig({timeFormat:'24'})">24h (Military)</button>
+        </div>
+        <select id="sel-tz" aria-label="System Timezone" onchange="pushStreamConfig({timezone:this.value})">
+          <option value="Asia/Kolkata">Asia/Kolkata — IST (+05:30)</option>
+          <option value="UTC">UTC (+00:00)</option>
+          <option value="America/New_York">America/New_York — EST/EDT</option>
+          <option value="America/Los_Angeles">America/Los_Angeles — PST/PDT</option>
+          <option value="Europe/London">Europe/London — GMT/BST</option>
+          <option value="Europe/Berlin">Europe/Berlin — CET/CEST</option>
+          <option value="Asia/Dubai">Asia/Dubai — GST (+04:00)</option>
+          <option value="Asia/Singapore">Asia/Singapore — SGT (+08:00)</option>
+          <option value="Asia/Tokyo">Asia/Tokyo — JST (+09:00)</option>
+          <option value="Australia/Sydney">Australia/Sydney — AEST</option>
+        </select>
+      </div>
+
+      <div class="card-title" style="margin-top:6px;"><span>App URL &amp; Responsive Viewport</span></div>
       <div style="display:flex; gap:8px;">
-        <input id="url-in" type="text" placeholder="https://..." />
-        <select id="vp-in" style="max-width:140px;">
-          <option value="320x480">320×480 Mobile</option>
+        <input id="url-in" type="text" placeholder="https://www.google.com" aria-label="URL to load on T5" />
+        <select id="vp-in" style="max-width:146px;" aria-label="Browser viewport preset">
+          <option value="auto">Auto Responsive</option>
+          <option value="390x585">Mobile (390×585)</option>
+          <option value="320x480">320×480 Native</option>
           <option value="480x720">480×720 Compact</option>
           <option value="640x960">640×960 HiDPI</option>
-          <option value="960x1440">960×1440 Crisp</option>
         </select>
       </div>
       <div class="btn-row">
         <button class="primary" onclick="pushUrl()">Push URL to T5</button>
+        <button onclick="navCmd('google')">Open Google</button>
         <button onclick="saveShortcutPrompt()">+ Save Shortcut</button>
       </div>
       <div id="shortcuts-box" class="chip-list"></div>
@@ -362,6 +430,14 @@
           <div class="v" id="st-ip" style="font-size:13px;">Offline</div>
           <div class="s" id="st-ai">AI: STANDBY</div>
         </div>
+      </div>
+
+      <div class="sub-panel">
+        <div class="card-title">
+          <span>Saved Photos &amp; Paint Drawings</span>
+          <button style="padding:3px 9px; font-size:11px;" onclick="snapScreen()">+ Snap Now</button>
+        </div>
+        <div id="photos-strip" class="thumb-strip"></div>
       </div>
 
       <div class="card-title" style="margin-top:4px;"><span>T5 Wi-Fi, BLE &amp; Bridge</span></div>
@@ -428,8 +504,11 @@
     let ptrDown = false;
     function sendPtr(act, e) {
       const r = scr.getBoundingClientRect();
-      const x = Math.max(0, Math.min(319, Math.round(((e.clientX - r.left) / r.width) * 320)));
-      const y = Math.max(0, Math.min(479, Math.round(((e.clientY - r.top) / r.height) * 480)));
+      const rot = Number(scr.dataset.rot || 0);
+      const maxW = (rot === 90 || rot === 270) ? 480 : 320;
+      const maxH = (rot === 90 || rot === 270) ? 320 : 480;
+      const x = Math.max(0, Math.min(maxW - 1, Math.round(((e.clientX - r.left) / r.width) * maxW)));
+      const y = Math.max(0, Math.min(maxH - 1, Math.round(((e.clientY - r.top) / r.height) * maxH)));
       if (ws.readyState === WebSocket.OPEN) ws.send(JSON.stringify({ type: act, x, y }));
     }
     scr.addEventListener('pointerdown', (e) => { ptrDown = true; sendPtr('touch_start', e); });
@@ -453,6 +532,20 @@
         document.getElementById('sel-codec').value = c.codecMode;
         document.getElementById('val-codec').textContent = c.codecMode.toUpperCase();
       }
+      const tf = c.timeFormat === '24' ? '24' : '12';
+      document.getElementById('btn-fmt-12').classList.toggle('active', tf === '12');
+      document.getElementById('btn-fmt-24').classList.toggle('active', tf === '24');
+      if (c.timezone) {
+        const tzSel = document.getElementById('sel-tz');
+        if (![...tzSel.options].some((o) => o.value === c.timezone)) {
+          const opt = document.createElement('option');
+          opt.value = c.timezone;
+          opt.textContent = c.timezone;
+          tzSel.appendChild(opt);
+        }
+        tzSel.value = c.timezone;
+        document.getElementById('val-tz-now').textContent = c.timezone;
+      }
       document.getElementById('rng-q').value = c.jpegQuality;
       document.getElementById('rng-fps').value = c.targetFps;
       document.getElementById('rng-qcap').value = Math.round((c.maxQueueBytes || 24576) / 1024);
@@ -469,6 +562,7 @@
     }
 
     async function pushStreamConfig(extra = {}) {
+      const tf = document.getElementById('btn-fmt-24').classList.contains('active') ? '24' : '12';
       const payload = {
         preset: extra.preset || 'custom',
         codecMode: document.getElementById('sel-codec').value,
@@ -479,6 +573,8 @@
         mirrorQuality: Number(document.getElementById('rng-mq').value),
         mirrorFps: Number(document.getElementById('rng-mfps').value),
         dedupeFrames: document.getElementById('chk-dedupe').checked,
+        timeFormat: extra.timeFormat || tf,
+        timezone: extra.timezone || document.getElementById('sel-tz').value,
         ...extra
       };
       const r = await fetch('/api/stream/config', {
@@ -512,15 +608,70 @@
       await fetch('/api/load-url', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ url, width, height })
+        body: JSON.stringify(width && height ? { url, width, height } : { url })
       });
+    }
+
+    async function rotateScreen() {
+      const r = await fetch('/api/rotate', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' });
+      const d = await r.json();
+      if (d.ok) document.getElementById('btn-rot').textContent = `Rotate: ${d.rotationDeg}°`;
+    }
+
+    async function navCmd(action) {
+      await fetch('/api/nav', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action })
+      });
+    }
+
+    async function sendTypeText(enter) {
+      const el = document.getElementById('type-in');
+      const text = el.value;
+      if (!text && !enter) return;
+      await fetch('/api/type', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ text, enter: Boolean(enter) })
+      });
+      if (text) el.value = '';
+    }
+
+    async function snapScreen() {
+      await fetch('/api/photos/snap', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' });
+      refreshGallery();
+    }
+
+    async function refreshGallery() {
+      try {
+        const d = await (await fetch('/api/drawings')).json();
+        const strip = document.getElementById('photos-strip');
+        strip.innerHTML = '';
+        const items = (d.drawings || []).slice(0, 4);
+        if (!items.length) {
+          strip.innerHTML = '<div style="grid-column:1/-1; font-size:11px; color:var(--muted);">No saved snapshots or drawings yet.</div>';
+          return;
+        }
+        for (const it of items) {
+          const btn = document.createElement('button');
+          btn.className = 'thumb-item';
+          btn.title = it.id;
+          btn.setAttribute('aria-label', 'Open saved image ' + it.id);
+          btn.innerHTML = `<img src="${it.url}" alt="Saved capture" />`;
+          btn.onclick = () => window.open(it.url, '_blank');
+          strip.appendChild(btn);
+        }
+      } catch {}
     }
 
     function pushUrl() {
       const u = document.getElementById('url-in').value.trim();
       if (!u) return;
-      const [w, h] = document.getElementById('vp-in').value.split('x').map(Number);
-      loadUrl(u, w || 320, h || 480);
+      const vp = document.getElementById('vp-in').value;
+      if (vp === 'auto') { loadUrl(u, null, null); return; }
+      const [w, h] = vp.split('x').map(Number);
+      loadUrl(u, w || null, h || null);
     }
 
     function reloadActive() {
@@ -625,6 +776,13 @@
         document.getElementById('sys-log').textContent = `Active URL (${d.viewport.width}x${d.viewport.height}): ${currentUrl}`;
 
         if (online && typeof d.t5.ledOn === 'boolean') syncLedBtn(d.t5.ledOn);
+        if (typeof d.rotationDeg === 'number') {
+          document.getElementById('btn-rot').textContent = `Rotate: ${d.rotationDeg}°`;
+          scr.dataset.rot = String(d.rotationDeg);
+          const isLand = d.rotationDeg === 90 || d.rotationDeg === 270;
+          scr.style.width = isLand ? '320px' : '320px';
+          scr.style.height = isLand ? '213px' : '480px';
+        }
 
         const apBox = document.getElementById('ap-list');
         if (Array.isArray(d.aps) && d.aps.length > 0) {
@@ -651,8 +809,10 @@
     }
 
     refreshShortcuts();
+    refreshGallery();
     pollStatus();
     setInterval(pollStatus, 1000);
+    setInterval(refreshGallery, 8000);
   </script>
 </body>
 </html>

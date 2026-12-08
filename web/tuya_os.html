@@ -121,18 +121,18 @@
     }
 
     #dynamic-island {
-      position: relative; z-index: 60; margin: 5px auto 2px auto;
-      width: 128px; height: 22px; border-radius: 999px;
+      position: relative; z-index: 60; margin: 3px auto 1px auto;
+      width: 120px; height: 19px; border-radius: 999px;
       background: #09090B; color: #F4F4F6;
       border: 1px solid rgba(255, 255, 255, 0.12);
       box-shadow: 0 4px 12px rgba(0, 0, 0, 0.28);
       display: flex; align-items: center; justify-content: space-between;
       padding: 0 9px; cursor: pointer; overflow: hidden;
-      transition: width 340ms var(--ios-bounce), height 340ms var(--ios-bounce), border-radius 300ms var(--ios-spring), padding 240ms ease;
+      transition: width 360ms var(--ios-bounce), height 360ms var(--ios-bounce), border-radius 320ms var(--ios-spring), padding 240ms ease;
     }
 
     #dynamic-island.expanded {
-      width: 296px; height: 82px; border-radius: 20px; padding: 10px 14px;
+      width: 296px; height: 78px; border-radius: 18px; padding: 9px 13px;
       align-items: flex-start; flex-direction: column; justify-content: space-between;
     }
 
@@ -140,26 +140,49 @@
       background: var(--bg-surface);
       backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
       border: 1px solid var(--border-hairline);
-      border-radius: 16px; box-shadow: var(--shadow-glass);
-      transition: transform 200ms var(--ios-spring), background-color 200ms ease, border-color 200ms ease;
+      border-radius: 15px; box-shadow: var(--shadow-glass);
+      transition: transform 220ms var(--ios-spring), background-color 200ms ease, border-color 200ms ease, box-shadow 200ms ease;
     }
 
     .ios-app-tile {
-      display: flex; flex-direction: column; align-items: center; gap: 4px;
-      cursor: pointer; transition: transform 180ms var(--ios-spring);
+      display: flex; flex-direction: column; align-items: center; gap: 3px;
+      cursor: pointer; transition: transform 200ms var(--ios-bounce);
     }
-    .ios-app-tile:active { transform: scale(0.89); }
+    .ios-app-tile:hover { transform: translateY(-2px); }
+    .ios-app-tile:active { transform: scale(0.87); }
 
     .ios-squircle {
-      width: 54px; height: 54px; border-radius: 15px;
+      width: 58px; height: 58px; border-radius: 16px;
       background: var(--bg-solid); border: 1px solid var(--border-hairline);
-      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.07);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
       display: flex; align-items: center; justify-content: center;
       position: relative; overflow: hidden;
-      transition: border-color 180ms ease, box-shadow 180ms ease;
+      transition: border-color 180ms ease, box-shadow 180ms ease, transform 200ms var(--ios-spring);
     }
     .ios-app-tile:hover .ios-squircle {
-      border-color: var(--accent); box-shadow: 0 6px 14px var(--accent-soft);
+      border-color: var(--accent); box-shadow: 0 8px 18px var(--accent-soft);
+    }
+
+    .app-view { padding: 7px 9px !important; }
+    .home-page { padding: 3px 9px 3px 9px !important; }
+
+    /* Automatic Landscape (480x320) Responsive Reflow */
+    @media (min-aspect-ratio: 11/10) {
+      #home-page-1 {
+        display: grid !important;
+        grid-template-columns: 44% 56%;
+        gap: 10px;
+        align-items: center;
+      }
+      #home-hero-card { height: 100% !important; min-height: 206px; }
+      #home-clock { font-size: 54px !important; }
+      #home-grid-1 { gap: 8px 6px !important; }
+      .ios-squircle { width: 52px; height: 52px; border-radius: 14px; }
+      #view-radar { display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: auto 1fr; gap: 6px; }
+      #view-radar > div:first-child { grid-column: span 2; }
+      #radar-box { height: 100% !important; margin: 0 !important; }
+      #view-paint #paint-box { height: 165px !important; }
+      #view-rabbit #rabbit-box { height: 132px !important; }
     }
     .squircle-dither-bg {
       position: absolute; inset: 0; opacity: 0.12;
@@ -377,25 +400,25 @@
             <div class="flex-1 overflow-hidden relative" id="home-swipe-area">
               <div class="home-pager" id="home-pager">
 
-                <!-- HOME PAGE 1: 12H CLOCK HERO + 6 CORE APPS -->
-                <div class="home-page">
-                  <div class="glass-card relative overflow-hidden h-[138px] p-3 flex flex-col justify-between">
+                <!-- HOME PAGE 1: CLOCK HERO + 6 CORE PHONE APPS -->
+                <div class="home-page" id="home-page-1">
+                  <div id="home-hero-card" class="glass-card relative overflow-hidden h-[146px] p-3 flex flex-col justify-between">
                     <canvas id="hero-dither-canvas" class="absolute inset-0 w-full h-full block cursor-crosshair"></canvas>
 
                     <div class="relative z-10 flex items-center justify-between pointer-events-none">
                       <span id="home-date" class="font-mono-num text-[9px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded-full"
                         style="background: var(--bg-glass); color: var(--accent); border: 1px solid var(--border-hairline);">
-                        MON • DEC 07
+                        MON • DEC 08
                       </span>
                       <span id="home-ampm" class="font-mono-num text-[9px] font-semibold px-2 py-0.5 rounded-full"
                         style="background: var(--bg-glass); color: var(--text-primary); border: 1px solid var(--border-hairline);">
-                        PM
+                        PM • IST
                       </span>
                     </div>
 
                     <div class="relative z-10 flex items-end justify-between pointer-events-none">
                       <div>
-                        <div id="home-clock" class="font-editorial text-[50px] leading-[0.88] font-normal" style="color: var(--text-primary);">
+                        <div id="home-clock" class="font-editorial text-[52px] leading-[0.88] font-normal" style="color: var(--text-primary);">
                           12:00
                         </div>
                         <div id="home-hw-line" class="text-[10px] font-medium mt-1 truncate max-w-[215px]" style="color: var(--text-secondary);">
@@ -410,8 +433,8 @@
                   </div>
 
                   <!-- 3x2 App Grid -->
-                  <div class="grid grid-cols-3 gap-y-2.5 gap-x-2 px-1 my-auto">
-                    <div onclick="launchApp('clock')" class="ios-app-tile">
+                  <div id="home-grid-1" class="grid grid-cols-3 gap-y-2 gap-x-2 px-0.5 my-auto">
+                    <div onclick="launchApp('clock')" role="button" tabindex="0" aria-label="Timer and Clock" class="ios-app-tile">
                       <div class="ios-squircle">
                         <div class="squircle-dither-bg"></div>
                         <svg class="w-6 h-6 relative z-10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" style="color: var(--accent);">
@@ -421,7 +444,27 @@
                       <span class="text-[10px] font-medium">Timer</span>
                     </div>
 
-                    <div onclick="launchApp('radar')" class="ios-app-tile">
+                    <div onclick="launchApp('calendar')" role="button" tabindex="0" aria-label="Calendar" class="ios-app-tile">
+                      <div class="ios-squircle">
+                        <div class="squircle-dither-bg"></div>
+                        <svg class="w-6 h-6 relative z-10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" style="color: var(--accent);">
+                          <rect x="3" y="4" width="18" height="18" rx="3"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/>
+                        </svg>
+                      </div>
+                      <span class="text-[10px] font-medium">Calendar</span>
+                    </div>
+
+                    <div onclick="launchApp('browser')" role="button" tabindex="0" aria-label="Google Browser" class="ios-app-tile">
+                      <div class="ios-squircle">
+                        <div class="squircle-dither-bg"></div>
+                        <svg class="w-6 h-6 relative z-10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" style="color: var(--accent);">
+                          <circle cx="12" cy="12" r="9"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 3a14 14 0 0 1 0 18 14 14 0 0 1 0-18"/>
+                        </svg>
+                      </div>
+                      <span class="text-[10px] font-medium">Browser</span>
+                    </div>
+
+                    <div onclick="launchApp('radar')" role="button" tabindex="0" aria-label="RF Radar" class="ios-app-tile">
                       <div class="ios-squircle">
                         <div class="squircle-dither-bg"></div>
                         <svg class="w-6 h-6 relative z-10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" style="color: var(--accent);">
@@ -431,17 +474,7 @@
                       <span class="text-[10px] font-medium">RF Radar</span>
                     </div>
 
-                    <div onclick="launchApp('rabbit')" class="ios-app-tile">
-                      <div class="ios-squircle">
-                        <div class="squircle-dither-bg"></div>
-                        <svg class="w-6 h-6 relative z-10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" style="color: var(--accent);">
-                          <path d="M9 11V4a2 2 0 0 1 4 0v7"/><path d="M13 11V5a2 2 0 0 1 4 0v6"/><rect x="6" y="11" width="12" height="9" rx="4.5"/><circle cx="10" cy="15" r="0.9" fill="currentColor"/><circle cx="14" cy="15" r="0.9" fill="currentColor"/>
-                        </svg>
-                      </div>
-                      <span class="text-[10px] font-medium">Assistant</span>
-                    </div>
-
-                    <div onclick="launchApp('paint')" class="ios-app-tile">
+                    <div onclick="launchApp('paint')" role="button" tabindex="0" aria-label="Paint Studio" class="ios-app-tile">
                       <div class="ios-squircle">
                         <div class="squircle-dither-bg"></div>
                         <svg class="w-6 h-6 relative z-10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" style="color: var(--accent);">
@@ -451,7 +484,7 @@
                       <span class="text-[10px] font-medium">Paint</span>
                     </div>
 
-                    <div onclick="launchApp('photos')" class="ios-app-tile">
+                    <div onclick="launchApp('photos')" role="button" tabindex="0" aria-label="Photos" class="ios-app-tile">
                       <div class="ios-squircle">
                         <div class="squircle-dither-bg"></div>
                         <svg class="w-6 h-6 relative z-10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" style="color: var(--accent);">
@@ -460,32 +493,31 @@
                       </div>
                       <span class="text-[10px] font-medium">Photos</span>
                     </div>
-
-                    <div onclick="launchApp('news')" class="ios-app-tile">
-                      <div class="ios-squircle">
-                        <div class="squircle-dither-bg"></div>
-                        <svg class="w-6 h-6 relative z-10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" style="color: var(--accent);">
-                          <path d="M4 22h16a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v16a2 2 0 0 1-2 2Zm0 0a2 2 0 0 1-2-2v-9c0-1.1.9-2 2-2h2"/><path d="M10 6h8"/><path d="M10 10h8"/><path d="M10 14h4"/>
-                        </svg>
-                      </div>
-                      <span class="text-[10px] font-medium">News</span>
-                    </div>
                   </div>
                 </div>
 
-                <!-- HOME PAGE 2: UTILITIES + SAVED SHORTCUTS -->
+                <!-- HOME PAGE 2: MORE APPS + SAVED SHORTCUTS -->
                 <div class="home-page">
-                  <div class="grid grid-cols-4 gap-2 pt-1">
-                    <div onclick="launchApp('mirror')" class="ios-app-tile">
+                  <div class="grid grid-cols-3 gap-x-2 gap-y-2 pt-0.5">
+                    <div onclick="launchApp('news')" role="button" tabindex="0" aria-label="News" class="ios-app-tile">
                       <div class="ios-squircle !w-12 !h-12 !rounded-xl">
                         <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" style="color: var(--accent);">
-                          <rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/>
+                          <path d="M4 22h16a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v16a2 2 0 0 1-2 2Zm0 0a2 2 0 0 1-2-2v-9c0-1.1.9-2 2-2h2"/><path d="M10 6h8M10 10h8M10 14h4"/>
                         </svg>
                       </div>
-                      <span class="text-[9px] font-medium">Mirror</span>
+                      <span class="text-[9px] font-medium">News</span>
                     </div>
 
-                    <div onclick="launchApp('hw')" class="ios-app-tile">
+                    <div onclick="launchApp('rabbit')" role="button" tabindex="0" aria-label="AI Assistant" class="ios-app-tile">
+                      <div class="ios-squircle !w-12 !h-12 !rounded-xl">
+                        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" style="color: var(--accent);">
+                          <path d="M9 11V4a2 2 0 0 1 4 0v7"/><path d="M13 11V5a2 2 0 0 1 4 0v6"/><rect x="6" y="11" width="12" height="9" rx="4.5"/>
+                        </svg>
+                      </div>
+                      <span class="text-[9px] font-medium">Assistant</span>
+                    </div>
+
+                    <div onclick="launchApp('hw')" role="button" tabindex="0" aria-label="Device Hardware" class="ios-app-tile">
                       <div class="ios-squircle !w-12 !h-12 !rounded-xl">
                         <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" style="color: var(--accent);">
                           <rect x="4" y="4" width="16" height="16" rx="2"/><rect x="9" y="9" width="6" height="6"/><path d="M15 2v2M15 20v2M9 2v2M9 20v2M2 9h2M2 15h2M20 9h2M20 15h2"/>
@@ -494,7 +526,16 @@
                       <span class="text-[9px] font-medium">Device</span>
                     </div>
 
-                    <div onclick="launchApp('studio')" class="ios-app-tile">
+                    <div onclick="launchApp('mirror')" role="button" tabindex="0" aria-label="Mirror" class="ios-app-tile">
+                      <div class="ios-squircle !w-12 !h-12 !rounded-xl">
+                        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" style="color: var(--accent);">
+                          <rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/>
+                        </svg>
+                      </div>
+                      <span class="text-[9px] font-medium">Mirror</span>
+                    </div>
+
+                    <div onclick="launchApp('studio')" role="button" tabindex="0" aria-label="Visuals" class="ios-app-tile">
                       <div class="ios-squircle !w-12 !h-12 !rounded-xl">
                         <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" style="color: var(--accent);">
                           <circle cx="12" cy="12" r="9"/><path d="M2 12h20"/><path d="M12 3a14.5 14.5 0 0 0 0 18 14.5 14.5 0 0 0 0-18"/>
@@ -503,18 +544,18 @@
                       <span class="text-[9px] font-medium">Visuals</span>
                     </div>
 
-                    <div onclick="launchApp('web')" class="ios-app-tile">
+                    <div onclick="launchApp('web')" role="button" tabindex="0" aria-label="Web Shortcuts" class="ios-app-tile">
                       <div class="ios-squircle !w-12 !h-12 !rounded-xl">
                         <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" style="color: var(--accent);">
                           <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>
                         </svg>
                       </div>
-                      <span class="text-[9px] font-medium">Web</span>
+                      <span class="text-[9px] font-medium">Shortcuts</span>
                     </div>
                   </div>
 
                   <!-- Saved Shortcuts Card -->
-                  <div class="glass-card p-2.5 flex-1 my-2 flex flex-col justify-between overflow-hidden">
+                  <div class="glass-card p-2 flex-1 my-1.5 flex flex-col justify-between overflow-hidden">
                     <div class="flex items-center justify-between mb-1">
                       <span class="font-mono-num text-[9px] font-semibold uppercase" style="color: var(--text-secondary);">Saved Shortcuts</span>
                       <button onclick="launchApp('web')" class="font-mono-num text-[9px] font-semibold cursor-pointer" style="color: var(--accent);">+ Add</button>
@@ -524,15 +565,14 @@
                     </div>
                   </div>
 
-                  <!-- Built-in HTML Applets Quick Row -->
-                  <div class="grid grid-cols-2 gap-2">
-                    <button onclick="loadDemoHtmlApplet('matrix')" class="glass-card p-2.5 text-left cursor-pointer">
-                      <div class="font-mono-num text-[9px]" style="color: var(--accent);">LIVE MONITOR</div>
-                      <div class="text-[12px] font-semibold mt-0.5">T5 Telemetry</div>
+                  <div class="grid grid-cols-2 gap-1.5">
+                    <button onclick="loadDemoHtmlApplet('matrix')" class="glass-card p-2 text-left cursor-pointer">
+                      <div class="font-mono-num text-[8px]" style="color: var(--accent);">MONITOR</div>
+                      <div class="text-[11px] font-semibold">T5 Telemetry</div>
                     </button>
-                    <button onclick="loadDemoHtmlApplet('breathe')" class="glass-card p-2.5 text-left cursor-pointer">
-                      <div class="font-mono-num text-[9px]" style="color: var(--accent);">MINDFULNESS</div>
-                      <div class="text-[12px] font-semibold mt-0.5">Breath Pacer</div>
+                    <button onclick="loadDemoHtmlApplet('breathe')" class="glass-card p-2 text-left cursor-pointer">
+                      <div class="font-mono-num text-[8px]" style="color: var(--accent);">MINDFULNESS</div>
+                      <div class="text-[11px] font-semibold">Breath Pacer</div>
                     </button>
                   </div>
                 </div>
@@ -541,29 +581,29 @@
             </div>
 
             <!-- Page Dots + Dock -->
-            <div class="px-3 pb-1 pt-0.5 flex flex-col items-center gap-1.5 shrink-0">
+            <div class="px-3 pb-1 pt-0.5 flex flex-col items-center gap-1 shrink-0">
               <div class="flex items-center gap-1.5">
-                <button onclick="setHomePage(0)" id="dot-page-0" class="w-4 h-1.5 rounded-full transition-all cursor-pointer" style="background: var(--accent);"></button>
-                <button onclick="setHomePage(1)" id="dot-page-1" class="w-1.5 h-1.5 rounded-full transition-all cursor-pointer" style="background: var(--text-muted);"></button>
+                <button onclick="setHomePage(0)" id="dot-page-0" aria-label="Home Page 1" class="w-4 h-1.5 rounded-full transition-all cursor-pointer" style="background: var(--accent);"></button>
+                <button onclick="setHomePage(1)" id="dot-page-1" aria-label="Home Page 2" class="w-1.5 h-1.5 rounded-full transition-all cursor-pointer" style="background: var(--text-muted);"></button>
               </div>
 
               <div class="ios-dock w-full">
-                <button onclick="launchApp('rabbit')" class="dock-icon" title="Assistant">
+                <button onclick="launchApp('browser')" class="dock-icon" aria-label="Google Browser" title="Google Browser">
                   <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" style="color: var(--accent);">
+                    <circle cx="12" cy="12" r="9"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 3a14 14 0 0 1 0 18 14 14 0 0 1 0-18"/>
+                  </svg>
+                </button>
+                <button onclick="launchApp('rabbit')" class="dock-icon" aria-label="Assistant" title="Assistant">
+                  <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" style="color: var(--text-primary);">
                     <path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="22"/>
                   </svg>
                 </button>
-                <button onclick="launchApp('paint')" class="dock-icon" title="Paint">
+                <button onclick="launchApp('calendar')" class="dock-icon" aria-label="Calendar" title="Calendar">
                   <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" style="color: var(--text-primary);">
-                    <path d="M12 19l7-7 3 3-7 7-3-3z"/><path d="M18 13l-1.5-7.5L2 2l3.5 14.5L13 18l5-5z"/>
+                    <rect x="3" y="4" width="18" height="18" rx="3"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/>
                   </svg>
                 </button>
-                <button onclick="launchApp('photos')" class="dock-icon" title="Photos">
-                  <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" style="color: var(--text-primary);">
-                    <rect x="3" y="3" width="18" height="18" rx="4"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.1-3.1a2 2 0 0 0-2.8 0L6 21"/>
-                  </svg>
-                </button>
-                <button onclick="toggleControlCenter()" class="dock-icon" title="Control Center">
+                <button onclick="toggleControlCenter()" class="dock-icon" aria-label="Control Center" title="Control Center">
                   <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" style="color: var(--text-primary);">
                     <line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/>
                   </svg>
@@ -700,7 +740,7 @@
               </div>
             </div>
 
-            <div class="glass-card my-1.5 relative overflow-hidden" style="height: 186px;">
+            <div id="radar-box" class="glass-card my-1.5 relative overflow-hidden" style="height: 194px;">
               <canvas id="radar-canvas" class="w-full h-full block cursor-crosshair"></canvas>
               <div class="absolute top-2 left-2.5 font-mono-num text-[9px] pointer-events-none" id="radar-count-badge" style="color: var(--text-secondary);">
                 0 AP • 0 BLE
@@ -750,7 +790,7 @@
               </div>
             </div>
 
-            <div class="glass-card my-2 relative overflow-hidden" style="height: 174px;">
+            <div id="rabbit-box" class="glass-card my-1.5 relative overflow-hidden" style="height: 184px;">
               <canvas id="rabbit-canvas" class="w-full h-full block cursor-pointer" onclick="pokeRabbit()"></canvas>
               <div id="rabbit-mood-pill" class="absolute top-2.5 right-2.5 font-mono-num text-[9px] px-2 py-0.5 rounded-full uppercase"
                 style="background: var(--accent-soft); color: var(--accent);">IDLE</div>
@@ -793,7 +833,7 @@
               </div>
             </div>
 
-            <div class="glass-card my-1.5 overflow-hidden relative" style="height: 258px;">
+            <div id="paint-box" class="glass-card my-1.5 overflow-hidden relative flex-1" style="min-height: 220px;">
               <canvas id="paint-canvas" class="w-full h-full block cursor-crosshair" style="touch-action:none;"></canvas>
             </div>
 
@@ -1071,12 +1111,98 @@
             </div>
           </div>
 
+          <!-- VIEW 11: CALENDAR APP (TIMEZONE-SYNCED IST DEFAULT) -->
+          <div id="view-calendar" class="app-view p-2 justify-between">
+            <div class="flex items-center justify-between">
+              <button onclick="goHome()" aria-label="Back to Home" class="pill-btn px-2 py-0.5 text-[10px]">
+                <svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="15 18 9 12 15 6"/></svg>
+                Back
+              </button>
+              <span id="cal-month-label" class="font-semibold text-[12px]">December 2026</span>
+              <div class="flex items-center gap-1">
+                <button onclick="shiftCalMonth(-1)" aria-label="Previous Month" class="pill-btn px-2 py-0.5 text-[10px]">&lt;</button>
+                <button onclick="jumpCalToday()" class="pill-btn px-2 py-0.5 text-[9px]" style="color: var(--accent);">Today</button>
+                <button onclick="shiftCalMonth(1)" aria-label="Next Month" class="pill-btn px-2 py-0.5 text-[10px]">&gt;</button>
+              </div>
+            </div>
+
+            <div class="glass-card p-2 my-1.5 flex-1 flex flex-col justify-between">
+              <div class="grid grid-cols-7 text-center font-mono-num text-[9px] font-semibold pb-1" style="color: var(--text-muted);">
+                <span>S</span><span>M</span><span>T</span><span>W</span><span>T</span><span>F</span><span>S</span>
+              </div>
+              <div id="cal-grid" class="grid grid-cols-7 gap-1 flex-1 content-start"></div>
+            </div>
+
+            <div class="glass-card p-2.5 flex items-center justify-between gap-2">
+              <div class="min-w-0 flex-1">
+                <div id="cal-sel-title" class="text-[11px] font-semibold truncate">Today</div>
+                <div id="cal-sel-note" class="text-[10px] truncate" style="color: var(--text-secondary);">Tap + Note to add reminder</div>
+              </div>
+              <button onclick="addCalNotePrompt()" class="pill-btn pill-btn-accent px-2.5 py-1 text-[9px] shrink-0">+ Note</button>
+            </div>
+          </div>
+
+          <!-- VIEW 12: PHONE WEB BROWSER (GOOGLE + AUTO-FIT VIEWPORT) -->
+          <div id="view-browser" class="app-view p-2 justify-between">
+            <div class="flex items-center justify-between">
+              <button onclick="goHome()" aria-label="Back to Home" class="pill-btn px-2 py-0.5 text-[10px]">
+                <svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="15 18 9 12 15 6"/></svg>
+                Back
+              </button>
+              <span class="font-mono-num text-[10px] font-semibold uppercase" style="color: var(--text-secondary);">Phone Browser</span>
+              <button onclick="launchBrowserUrl('https://www.google.com')" class="pill-btn pill-btn-accent px-2.5 py-0.5 text-[9px]">Google</button>
+            </div>
+
+            <div class="glass-card p-2.5 my-1.5 space-y-2">
+              <div class="flex items-center gap-1.5">
+                <input id="browser-search-in" type="text" placeholder="Search Google or enter URL..."
+                  onfocus="openKeyboardFor(this, 'browser')"
+                  class="flex-1 min-w-0 px-3 py-1.5 text-[11px] rounded-full border outline-none"
+                  style="background: var(--bg-elevated); border-color: var(--border-hairline); color: var(--text-primary);" />
+                <button onclick="submitBrowserQuery()" class="pill-btn pill-btn-accent px-3.5 py-1.5 text-[11px]">Go</button>
+              </div>
+              <div class="flex items-center justify-between text-[9px] font-mono-num" style="color: var(--text-secondary);">
+                <span>Viewport Fit:</span>
+                <div class="flex gap-1">
+                  <button onclick="setBrowserFit('auto')" id="bfit-auto" class="pill-btn pill-btn-accent px-2 py-0.5 text-[9px]">Auto</button>
+                  <button onclick="setBrowserFit('390x585')" id="bfit-390" class="pill-btn px-2 py-0.5 text-[9px]">Mobile</button>
+                  <button onclick="setBrowserFit('640x960')" id="bfit-640" class="pill-btn px-2 py-0.5 text-[9px]">Wide</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="glass-card p-2.5 flex-1 flex flex-col justify-between overflow-hidden">
+              <div class="font-mono-num text-[9px] uppercase mb-1.5" style="color: var(--text-secondary);">Quick Launch</div>
+              <div class="grid grid-cols-2 gap-1.5 flex-1 content-start">
+                <button onclick="launchBrowserUrl('https://www.google.com')" class="glass-card p-2.5 text-left cursor-pointer">
+                  <div class="text-[11px] font-semibold">Google Search</div>
+                  <div class="font-mono-num text-[8px] mt-0.5" style="color: var(--accent);">google.com</div>
+                </button>
+                <button onclick="launchBrowserUrl('https://en.m.wikipedia.org')" class="glass-card p-2.5 text-left cursor-pointer">
+                  <div class="text-[11px] font-semibold">Wikipedia</div>
+                  <div class="font-mono-num text-[8px] mt-0.5" style="color: var(--accent);">m.wikipedia.org</div>
+                </button>
+                <button onclick="launchBrowserUrl('https://news.ycombinator.com')" class="glass-card p-2.5 text-left cursor-pointer">
+                  <div class="text-[11px] font-semibold">Hacker News</div>
+                  <div class="font-mono-num text-[8px] mt-0.5" style="color: var(--accent);">news.ycombinator.com</div>
+                </button>
+                <button onclick="launchBrowserUrl('https://github.com/trending')" class="glass-card p-2.5 text-left cursor-pointer">
+                  <div class="text-[11px] font-semibold">GitHub Trending</div>
+                  <div class="font-mono-num text-[8px] mt-0.5" style="color: var(--accent);">github.com</div>
+                </button>
+              </div>
+              <div class="text-[9px] pt-1.5 border-t font-mono-num" style="border-color: var(--border-hairline); color: var(--text-muted);">
+                Mobile responsive mode + permanent Back/Home/Type pill enabled.
+              </div>
+            </div>
+          </div>
+
         </div>
 
         <!-- 3. HOME GESTURE BAR -->
         <footer id="home-gesture-bar" onclick="goHome()"
-          class="h-[20px] shrink-0 flex items-center justify-center cursor-pointer z-50">
-          <div class="w-28 h-1 rounded-full transition-all duration-200 hover:w-32"
+          class="h-[14px] shrink-0 flex items-center justify-center cursor-pointer z-50">
+          <div class="w-24 h-1 rounded-full transition-all duration-200 hover:w-32"
             style="background-color: var(--text-primary); opacity: 0.35;"></div>
         </footer>
 
@@ -1087,7 +1213,10 @@
               <div class="text-[18px] font-bold leading-none">Control Center</div>
               <div class="font-mono-num text-[9px] mt-1" style="color: var(--text-secondary);" id="cc-hw-summary">TUYA T5-AI</div>
             </div>
-            <button onclick="toggleControlCenter()" class="pill-btn px-3 py-1 text-[11px]">Done</button>
+            <div class="flex items-center gap-1.5">
+              <button onclick="rotateScreen()" class="pill-btn px-2.5 py-1 text-[10px]">Rotate 90°</button>
+              <button onclick="toggleControlCenter()" class="pill-btn px-3 py-1 text-[11px]">Done</button>
+            </div>
           </div>
 
           <div class="grid grid-cols-2 gap-2 my-2">
@@ -1163,6 +1292,8 @@
       homePage: 0,
       aiEngine: 'groq',
       ledOn: false,
+      timeFormat: '12',
+      timezone: 'Asia/Kolkata',
       shortcuts: [],
       status: { connectedBoards: 0, t5: {}, aps: [], bleDevices: [], groqConfigured: false, fps: 0 },
       kbTargetInput: null,
@@ -1197,6 +1328,8 @@
       initRabbit();
       initPaint();
       initStudioCanvas();
+      initCalendar();
+      initAccessibility();
       setupHomeSwipe();
       setupBottomGesture();
 
@@ -1367,6 +1500,7 @@
       if (appId === 'paint') initPaintSize();
       if (appId === 'photos') loadPhotosGallery();
       if (appId === 'news' && newsState.items.length === 0) loadNewsFeed('top');
+      if (appId === 'calendar') renderCalendar();
     }
 
     function goHome() {
@@ -1469,6 +1603,17 @@
 
         if (Date.now() > ledManualLockUntil && typeof t5.ledOn === 'boolean') {
           syncLedVisual(t5.ledOn);
+        }
+
+        if (d.config) {
+          const tf = d.config.timeFormat === '24' ? '24' : '12';
+          const tz = d.config.timezone || 'Asia/Kolkata';
+          if (tf !== OS.timeFormat || tz !== OS.timezone) {
+            OS.timeFormat = tf;
+            OS.timezone = tz;
+            updateAllClocks();
+            if (OS.activeApp === 'calendar') renderCalendar();
+          }
         }
 
         const gBadge = document.getElementById('cc-key-badge');
@@ -1659,26 +1804,167 @@
       });
     }
 
-    /* ---------------- 12-Hour Clock ---------------- */
-    function updateAllClocks() {
+    /* ---------------- Timezone-Aware 12h / 24h Clock ---------------- */
+    function getTzDateParts(tz) {
       const now = new Date();
-      let h = now.getHours();
-      const ampm = h >= 12 ? 'PM' : 'AM';
-      h = h % 12 || 12;
-      const mm = String(now.getMinutes()).padStart(2, '0');
-      const ss = String(now.getSeconds()).padStart(2, '0');
-      const days = ['SUN', 'MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT'];
-      const months = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'];
+      try {
+        const fmt = new Intl.DateTimeFormat('en-US', {
+          timeZone: tz || 'Asia/Kolkata',
+          year: 'numeric', month: 'numeric', day: 'numeric',
+          weekday: 'short', hour: 'numeric', minute: '2-digit', second: '2-digit',
+          hour12: false
+        });
+        const map = {};
+        for (const p of fmt.formatToParts(now)) map[p.type] = p.value;
+        const h24 = Number(map.hour) % 24;
+        return {
+          year: Number(map.year),
+          month: Number(map.month) - 1,
+          day: Number(map.day),
+          weekday: String(map.weekday || '').toUpperCase().slice(0, 3),
+          hour24: h24,
+          minute: String(map.minute).padStart(2, '0'),
+          second: String(map.second).padStart(2, '0')
+        };
+      } catch {
+        const days = ['SUN', 'MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT'];
+        return {
+          year: now.getFullYear(), month: now.getMonth(), day: now.getDate(),
+          weekday: days[now.getDay()], hour24: now.getHours(),
+          minute: String(now.getMinutes()).padStart(2, '0'),
+          second: String(now.getSeconds()).padStart(2, '0')
+        };
+      }
+    }
 
-      document.getElementById('sb-time').textContent = `${h}:${mm} ${ampm}`;
-      document.getElementById('home-clock').textContent = `${h}:${mm}`;
-      document.getElementById('home-ampm').textContent = ampm;
-      document.getElementById('home-date').textContent = `${days[now.getDay()]} • ${months[now.getMonth()]} ${String(now.getDate()).padStart(2, '0')}`;
-      document.getElementById('home-sec-pill').textContent = `${ss}s`;
-      document.getElementById('chrono-main-time').textContent = `${h}:${mm}`;
-      document.getElementById('chrono-ampm').textContent = ampm;
-      document.getElementById('chrono-day').textContent = `${days[now.getDay()]} • ${months[now.getMonth()]} ${String(now.getDate()).padStart(2, '0')}`;
-      document.getElementById('chrono-sec-badge').textContent = `${ss}s`;
+    function updateAllClocks() {
+      const p = getTzDateParts(OS.timezone);
+      const months = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'];
+      const is24 = OS.timeFormat === '24';
+      const ampm = p.hour24 >= 12 ? 'PM' : 'AM';
+      const dispHr = is24 ? String(p.hour24).padStart(2, '0') : String(p.hour24 % 12 || 12);
+      const timeStr = `${dispHr}:${p.minute}`;
+      const zoneShort = OS.timezone === 'Asia/Kolkata' ? 'IST' : OS.timezone.split('/').pop().replace(/_/g, ' ').slice(0, 8).toUpperCase();
+
+      document.getElementById('sb-time').textContent = is24 ? timeStr : `${timeStr} ${ampm}`;
+      document.getElementById('home-clock').textContent = timeStr;
+      document.getElementById('home-ampm').textContent = is24 ? `24H • ${zoneShort}` : `${ampm} • ${zoneShort}`;
+      document.getElementById('home-date').textContent = `${p.weekday} • ${months[p.month]} ${String(p.day).padStart(2, '0')}`;
+      document.getElementById('home-sec-pill').textContent = `${p.second}s`;
+      document.getElementById('chrono-main-time').textContent = timeStr;
+      document.getElementById('chrono-ampm').textContent = is24 ? zoneShort : ampm;
+      document.getElementById('chrono-day').textContent = `${p.weekday} • ${months[p.month]} ${String(p.day).padStart(2, '0')} • ${zoneShort}`;
+      document.getElementById('chrono-sec-badge').textContent = `${p.second}s`;
+    }
+
+    /* ---------------- Calendar App ---------------- */
+    const calState = { year: 2026, month: 11, selectedKey: '' };
+    function initCalendar() {
+      const p = getTzDateParts(OS.timezone);
+      calState.year = p.year;
+      calState.month = p.month;
+      calState.selectedKey = `${p.year}-${String(p.month + 1).padStart(2, '0')}-${String(p.day).padStart(2, '0')}`;
+      renderCalendar();
+    }
+    function shiftCalMonth(delta) {
+      playClickSound(580);
+      calState.month += delta;
+      if (calState.month < 0) { calState.month = 11; calState.year--; }
+      if (calState.month > 11) { calState.month = 0; calState.year++; }
+      renderCalendar();
+    }
+    function jumpCalToday() {
+      playClickSound(640);
+      initCalendar();
+    }
+    function getCalNotes() {
+      try { return JSON.parse(localStorage.getItem('tuya_os_cal_notes') || '{}'); } catch { return {}; }
+    }
+    function addCalNotePrompt() {
+      const txt = prompt(`Reminder for ${calState.selectedKey}:`, '');
+      if (txt === null) return;
+      const notes = getCalNotes();
+      if (txt.trim()) notes[calState.selectedKey] = txt.trim().slice(0, 64);
+      else delete notes[calState.selectedKey];
+      localStorage.setItem('tuya_os_cal_notes', JSON.stringify(notes));
+      renderCalendar();
+    }
+    function renderCalendar() {
+      const monthNames = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+      document.getElementById('cal-month-label').textContent = `${monthNames[calState.month]} ${calState.year}`;
+      const p = getTzDateParts(OS.timezone);
+      const todayKey = `${p.year}-${String(p.month + 1).padStart(2, '0')}-${String(p.day).padStart(2, '0')}`;
+      const notes = getCalNotes();
+      const firstDay = new Date(calState.year, calState.month, 1).getDay();
+      const daysInMonth = new Date(calState.year, calState.month + 1, 0).getDate();
+      const grid = document.getElementById('cal-grid');
+      grid.innerHTML = '';
+
+      for (let i = 0; i < firstDay; i++) grid.appendChild(document.createElement('div'));
+      for (let d = 1; d <= daysInMonth; d++) {
+        const key = `${calState.year}-${String(calState.month + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+        const isToday = key === todayKey;
+        const isSel = key === calState.selectedKey;
+        const hasNote = Boolean(notes[key]);
+        const cell = document.createElement('button');
+        cell.className = 'h-7 rounded-lg font-mono-num text-[11px] font-semibold flex flex-col items-center justify-center relative cursor-pointer transition';
+        cell.style.cssText = isSel
+          ? 'background:var(--accent);color:#fff;'
+          : (isToday ? 'background:var(--accent-soft);color:var(--accent);border:1px solid var(--accent);' : 'color:var(--text-primary);');
+        cell.textContent = String(d);
+        if (hasNote) {
+          const dot = document.createElement('span');
+          dot.className = 'w-1 h-1 rounded-full';
+          dot.style.background = isSel ? '#fff' : 'var(--accent)';
+          cell.appendChild(dot);
+        }
+        cell.onclick = () => { calState.selectedKey = key; playClickSound(620); renderCalendar(); };
+        grid.appendChild(cell);
+      }
+      document.getElementById('cal-sel-title').textContent = calState.selectedKey === todayKey ? `Today (${calState.selectedKey})` : calState.selectedKey;
+      document.getElementById('cal-sel-note').textContent = notes[calState.selectedKey] || 'No reminder saved for this date';
+    }
+
+    /* ---------------- Phone Web Browser (Google + Auto-Fit) ---------------- */
+    let browserFitMode = 'auto';
+    function setBrowserFit(mode) {
+      browserFitMode = mode;
+      ['auto', '390', '640'].forEach(k => {
+        const id = k === 'auto' ? 'bfit-auto' : (k === '390' ? 'bfit-390' : 'bfit-640');
+        document.getElementById(id).classList.toggle('pill-btn-accent', (mode === 'auto' && k === 'auto') || mode.startsWith(k));
+      });
+    }
+    function launchBrowserUrl(url) {
+      playClickSound(680);
+      if (browserFitMode === '640x960') launchVpsUrl(640, 960, url);
+      else if (browserFitMode === '390x585') launchVpsUrl(390, 585, url);
+      else launchVpsUrl(null, null, url);
+    }
+    function submitBrowserQuery() {
+      const q = document.getElementById('browser-search-in').value.trim();
+      closeKeyboard();
+      if (!q) { launchBrowserUrl('https://www.google.com'); return; }
+      const isUrl = /^https?:\/\//i.test(q) || (!q.includes(' ') && q.includes('.'));
+      const target = isUrl ? (/^https?:\/\//i.test(q) ? q : `https://${q}`) : `https://www.google.com/search?q=${encodeURIComponent(q)}`;
+      launchBrowserUrl(target);
+    }
+
+    /* ---------------- Full Navigation Accessibility ---------------- */
+    function initAccessibility() {
+      document.querySelectorAll('[role="button"]').forEach(el => {
+        el.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            el.click();
+          }
+        });
+      });
+      window.addEventListener('keydown', (e) => {
+        if (document.activeElement && (document.activeElement.tagName === 'INPUT' || document.activeElement.tagName === 'SELECT')) return;
+        if (e.key === 'Escape') goHome();
+        else if (e.key === 'ArrowLeft' && OS.activeApp === 'home') setHomePage(0);
+        else if (e.key === 'ArrowRight' && OS.activeApp === 'home') setHomePage(1);
+      });
     }
 
     /* ---------------- TomatoTimers Pomodoro + iPhone Wheel Timer ---------------- */
@@ -2610,6 +2896,7 @@
         else if (OS.kbMode === 'chat') sendRabbitPrompt();
         else if (OS.kbMode === 'bridge') setT5BridgeTarget();
         else if (OS.kbMode === 'groq_key') saveGroqKey();
+        else if (OS.kbMode === 'browser') submitBrowserQuery();
       } else {
         const ch = (!OS.kbSymbols && key.length === 1 && OS.kbShift) ? key.toUpperCase() : key;
         OS.kbTargetInput.value += ch;
@@ -2619,12 +2906,29 @@
 
     function toggleKioskMode() {
       document.body.classList.toggle('kiosk-mode');
-      setTimeout(() => {
-        resizeCanvasById('hero-dither-canvas');
-        resizeCanvasById('radar-canvas');
-        resizeCanvasById('rabbit-canvas');
-        resizeCanvasById('studio-canvas');
-      }, 100);
+      setTimeout(resizeAllCanvases, 100);
+    }
+
+    function resizeAllCanvases() {
+      resizeCanvasById('hero-dither-canvas');
+      resizeCanvasById('radar-canvas');
+      resizeCanvasById('rabbit-canvas');
+      resizeCanvasById('studio-canvas');
+    }
+
+    window.addEventListener('resize', () => {
+      setTimeout(resizeAllCanvases, 80);
+    });
+
+    async function rotateScreen() {
+      playClickSound(700);
+      try {
+        const res = await fetch('/api/rotate', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' });
+        const d = await res.json();
+        if (d.ok) {
+          notifyDynamicIsland('Display Rotated', `${d.rotationDeg}° • ${d.viewport.width}×${d.viewport.height}`, `${d.rotationDeg}°`);
+        }
+      } catch {}
     }
 
     function escapeHtml(s) {

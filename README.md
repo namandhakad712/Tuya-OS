@@ -1,90 +1,115 @@
-# Tuya OS — Zero-Reflash Bridge OS + Hybrid Tuya AI (`T5-AI Board 3.5" LCD`)
+# Tuya OS — Tuya T5AI Cloud Display, Phone UI & Live Stream Bridge
 
-Always-online wireless display OS for the **Tuya T5-AI Board** (`320×480` `ILI9488` RGB565 + `GT1151` capacitive touch + dual mics + speaker + AEC).
-
-- **Zero Reflashing**: Flash `firmware/` once; stream any web UI (`web/tuya_os.html`, live URLs, `/mirror` screen mirror, or `640×960` Windows Fit VPS desktops) over `ws://` or `wss://`.
-- **On-Screen Touch Wi-Fi & Bridge Setup**: Built-in LVGL Wi-Fi scanner + touch keyboard right on the 3.5" LCD (saved in `tal_kv` flash).
-- **Hybrid AI (No OpenRouter)**: **Groq** (`llama-3.3-70b-versatile`, `llama-3.1-8b-instant`, `gpt-oss-120b`, `qwen3-32b`) in the Bridge UI + **Native Tuya AI Voice** (`ai_chat_init`) on the T5 dual mics & speaker.
-- **Persistent URL Shortcuts**: Save any URL with `320×480` or `640×960` scale to `shortcuts.json` + `localStorage`.
+Interactive `320×480` smart display OS and Playwright-powered cloud browser bridge for the **Tuya T5AI** (`TUYA_T5AI_BOARD`), pairing DMA2D-accelerated RLE/JPEG streaming and NimBLE/Wi-Fi telemetry with a responsive mobile-grade web desktop and live control dashboard.
 
 ---
 
-## Repository Structure
+## Interface & Dashboard Previews
+
+### Live Stream, Health & Control Dashboard (`/dashboard`)
+
+![Tuya OS Live Control Dashboard](docs/screenshots/dashboard.png)
+
+### Tuya OS Mobile Screens (`320×480` Portrait & `480×320` Landscape)
+
+| Home (`12h/24h` + `IST`) | Calendar & Reminders | iPhone Wheel Timer | TomatoTimer Pomodoro |
+| :---: | :---: | :---: | :---: |
+| ![Home Screen](docs/screenshots/os_home.png) | ![Calendar App](docs/screenshots/os_calendar.png) | ![Wheel Timer](docs/screenshots/os_timer_wheel.png) | ![Pomodoro Timer](docs/screenshots/os_pomodoro.png) |
+
+| Phone Browser Launcher | Mobile Google (`390×585` + Pill) | Live Wi-Fi & BLE RF Radar | Hardware-Rotated Landscape |
+| :---: | :---: | :---: | :---: |
+| ![Browser Launcher](docs/screenshots/os_browser_launcher.png) | ![Google Mobile Viewport](docs/screenshots/google_mobile.png) | ![RF Radar](docs/screenshots/os_rf_radar.png) | ![Landscape Orientation](docs/screenshots/os_landscape.png) |
+
+---
+
+## Key Capabilities
+
+### 1. Adaptive Cloud Browser & Permanent Overlay
+- **Responsive Viewport Auto-Scaling**: External sites launch in a mobile `390×585` portrait viewport (`600×400` in landscape) with a mobile Safari user agent so web apps, docs, and Google Search fit cleanly on the T5 screen.
+- **Persistent Shadow DOM Overlay**: Injects a tamper-resistant `< Back | Home | Type | Rotate` bar (`z-index: 2147483647`) onto every navigated page and `/preview-doc`, including a direct inline text-entry bar and remote keyboard typing via `/api/type`.
+- **Smooth Touch Scrolling & Orientation**: Translates touch drags into Playwright `mouse.wheel` + scrollable-container offsets, while supporting `0° / 90° / 180° / 270°` rotation across both the bridge output and touch coordinate inverse mapping.
+
+### 2. Built-in Phone Apps & Accessibility
+- **Clock & Timezone Engine**: Configurable `12h (AM/PM)` or `24h` format and IANA timezone selection (default `Asia/Kolkata`, `+05:30 IST`), synced between `/dashboard`, `/api/stream/config`, and all OS views.
+- **Timer Suite**: Ambient clock view, TomatoTimers-inspired Pomodoro ring (`25m / 5m / 15m` + `-1m / +1m`), and an iOS-style top-to-bottom 3-column scroll-wheel countdown (`Hours / Minutes / Seconds` + quick presets).
+- **Calendar (`view-calendar`)**: Monthly calendar grid with date selection and persistent per-day local reminders.
+- **Phone Browser (`view-browser`)**: Built-in Google search bar, viewport-fit selector (`Auto / Mobile / Wide`), and quick-launch tiles.
+- **RF Radar (`view-radar`)**: Real-time Wi-Fi AP and NimBLE BLE beacon radar (`rssi` + estimated distance), plus hardware Wi-Fi join controls.
+- **Paint Studio & Photos**: Touch-smooth HTML5 canvas synced to `/api/drawings` alongside live screen snapshots (`POST /api/photos/snap`).
+- **Accessibility**: Full `aria-label`, `role`, `tabindex`, `:focus-visible` focus rings, and keyboard navigation (`Arrow` keys, `Enter`, `Escape`).
+
+### 3. Hardware Integration (`TUYA_T5AI_BOARD`)
+- **Physical User Button (`BUTTON_NAME`)**:
+  - **Single Click**: Cycle hardware/bridge display orientation (`0° -> 90° -> 180° -> 270°`).
+  - **Double Click**: Return immediately to Tuya OS Home (`home_button`).
+  - **Long Press**: Wake Tuya Voice AI (`ai_wake`).
+- **Display & Streaming Pipeline**: Hybrid lossless RGB565 RLE tile + JPEG streaming over WebSockets (`0x02` dirty-rect RLE / `0x01` JPEG), `tal_dma2d_memcpy` acceleration, onboard LED state telemetry (`ledOn`), and live RSSI/Heap/PSRAM reporting.
+
+---
+
+## Project Structure
 
 ```text
 tuya-os/
-├── bridge/
-│   ├── bridge.js          # Express + Playwright CDP 320x480/640x960 screencast + WS + /mirror + Groq proxy
-│   ├── setup-ubuntu.sh    # Production setup for Ubuntu 24.04 / 26.04 LTS (root)
-│   ├── package.json
-│   └── .env.example
-├── firmware/
-│   ├── app_default.config # TUYA_T5AI_BOARD + 3.5" LCD (ILI9488 + GT1151) + LVGL + AI
-│   ├── include/
-│   └── src/               # LVGL Wi-Fi/Bridge UI, JPEG->RGB565 renderer, ws/wss transporter, Tuya AI
+├── firmware/                  # TuyaOpen T5AI embedded C firmware (BLE, DMA2D, WS, Button)
+│   ├── include/               # tuya_os_ws.h, tuya_os_ble.h, tuya_os_display.h
+│   ├── src/                   # tuya_app_main.c, tuya_os_display.c, tuya_os_ws.c, tuya_os_ble.c
+│   └── CMakeLists.txt
+├── bridge/                    # Node.js Express + WebSocket + Playwright-Core bridge
+│   ├── bridge.js              # CDP screencast, Shadow DOM overlay, /api/* endpoints
+│   ├── auto-update.sh         # pm2 continuous deployment watcher for origin/main
+│   └── package.json
 ├── web/
-│   └── tuya_os.html       # Halftone Editorial 320x480 Touch OS UI
-├── Dockerfile             # Optional container image (Node 22 + Chromium)
-└── README.md
+│   ├── tuya_os.html           # 320x480 / 480x320 responsive OS interface
+│   ├── dashboard.html         # Desktop health, stream tuning, timezone, clock & browser dashboard
+│   ├── preview.html           # Document/article reader
+│   └── simulator.html         # Standalone /sim test surface
+└── docs/screenshots/          # Captured live UI and dashboard screenshots
 ```
 
 ---
 
-## 1. Deploy Bridge on Ubuntu 24.04 / 26.04 LTS (Altare / VPS with `root`)
+## Quick Start
+
+### 1. Run the Bridge (`bridge/`)
 
 ```bash
-git clone <YOUR_PUBLIC_REPO_URL> tuya-os
-cd tuya-os/bridge
-PORT=8765 bash setup-ubuntu.sh
+cd bridge
+npm install
+node bridge.js
 ```
 
-> Replace `PORT=8765` with your allocated Altare/VPS TCP port if different.
+Open:
+- **Control Dashboard**: `http://localhost:8765/dashboard`
+- **Tuya OS UI**: `http://localhost:8765/tuya_os.html`
+- **Phone Simulator**: `http://localhost:8765/sim`
+- **Screen Mirror**: `http://localhost:8765/mirror`
 
-Add your Groq API key (`https://console.groq.com/keys`):
-```bash
-nano .env
-# Set GROQ_API_KEY=gsk_...
-pm2 restart tuya-os-bridge
-```
+### 2. Enable Auto-Update Deployment (`pm2`)
 
-Endpoints once running:
-- **Desktop Simulator**: `http://<SERVER_IP>:<PORT>/sim`
-- **Live Screen Mirror Broadcaster**: `http://<SERVER_IP>:<PORT>/mirror`
-- **T5 Hardware WebSocket**: `ws://<SERVER_IP>:<PORT>/ws` *(or `wss://<DOMAIN>/ws` behind TLS)*
-
----
-
-## 2. Deploy via Docker (Optional)
-
-Build context is the repository root (`tuya-os/`):
+To automatically pull and redeploy when new commits land on `origin/main`:
 
 ```bash
-docker build -t tuya-os-bridge .
-docker run -d --name tuya-os-bridge -p 7860:7860 -e GROQ_API_KEY=gsk_... tuya-os-bridge
+chmod +x /root/tuya-os/bridge/auto-update.sh
+pm2 start /root/tuya-os/bridge/bridge.js --name tuya-os-bridge
+pm2 start /root/tuya-os/bridge/auto-update.sh --name tuya-os-autoupdate --interpreter bash
+pm2 save --force
 ```
 
----
+`auto-update.sh` polls `origin/main` every 20s, runs `git reset --hard origin/main` on new commits, installs production npm dependencies when `bridge/package.json` changes, and restarts `tuya-os-bridge`.
 
-## 3. Build & Flash T5-AI Firmware (One-Time)
+### 3. Build or Flash Firmware (`firmware/`)
 
-Requires [TuyaOpen SDK](https://github.com/tuya/TuyaOpen). On Windows PowerShell:
+Build from source using TuyaOpen:
 
-```powershell
+```bash
 cd firmware
-$env:PYTHONUTF8 = "1"
-$env:PYTHONIOENCODING = "utf-8"
-$sdk = "$env:USERPROFILE\TuyaOpenIDE\TuyaOpenSDK"
-$env:PATH = "$sdk\.venv\Scripts;$sdk\.tools\python\3.12.13\cpython-3.12.13-windows-x86_64-none;$sdk\.tools\make\4.4.1;$env:PATH"
-
-python "$sdk\tos.py" build
-& "$sdk\tools\tyutool\tyutool_cli.exe" --plain write -d t5 -p COM3 -f dist\tuya_os_t5_1.0.0\tuya_os_t5_QIO_1.0.0.bin
+tos.py check
+tos.py build
 ```
 
----
+Flash a compiled QIO binary (`tuya_os_t5_QIO_1.0.0.bin` from **GitHub Releases**) over USB serial at `921600` baud:
 
-## 4. Connect T5 Board on the 3.5" Touchscreen
-
-1. Power on the T5-AI Board — the native LVGL Setup Screen appears.
-2. Tap **Scan Wi-Fi** → tap your **2.4 GHz** SSID → type password on the on-screen keyboard → tap **Join** (persisted in flash).
-3. Tap the Bridge URL field, enter `ws://<SERVER_IP>:<PORT>/ws` (or `wss://<DOMAIN>/ws`), and tap **Set**.
-4. `tuya_os.html` streams live onto the 3.5" LCD immediately.
+```bash
+tyutool_cli write -d T5 -p COMx -b 921600 -f tuya_os_t5_QIO_1.0.0.bin
+```

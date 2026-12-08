@@ -37,6 +37,16 @@ function clamp(n, lo, hi, fallback) {
   return Math.max(lo, Math.min(hi, Math.round(v)));
 }
 
+function isValidTimeZone(tz) {
+  if (!tz || typeof tz !== 'string') return false;
+  try {
+    Intl.DateTimeFormat(undefined, { timeZone: tz });
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 function loadStreamConfig() {
   const base = {
     preset: 'balanced',
@@ -47,12 +57,16 @@ function loadStreamConfig() {
     maxQueueBytes: 24576,
     dedupeFrames: true,
     mirrorQuality: 82,
-    mirrorFps: 24
+    mirrorFps: 24,
+    timeFormat: '12',
+    timezone: 'Asia/Kolkata'
   };
   try {
     if (fs.existsSync(STREAM_CFG_FILE)) {
       const saved = JSON.parse(fs.readFileSync(STREAM_CFG_FILE, 'utf8'));
       const codecMode = ['hybrid', 'rle', 'jpeg'].includes(saved.codecMode) ? saved.codecMode : base.codecMode;
+      const timeFormat = ['12', '24'].includes(String(saved.timeFormat)) ? String(saved.timeFormat) : base.timeFormat;
+      const timezone = isValidTimeZone(saved.timezone) ? saved.timezone : base.timezone;
       return {
         ...base,
         preset: String(saved.preset || base.preset),
@@ -63,7 +77,9 @@ function loadStreamConfig() {
         maxQueueBytes: clamp(saved.maxQueueBytes, 8192, 65536, base.maxQueueBytes),
         dedupeFrames: saved.dedupeFrames !== undefined ? Boolean(saved.dedupeFrames) : base.dedupeFrames,
         mirrorQuality: clamp(saved.mirrorQuality, 35, 92, base.mirrorQuality),
-        mirrorFps: clamp(saved.mirrorFps, 5, 30, base.mirrorFps)
+        mirrorFps: clamp(saved.mirrorFps, 5, 30, base.mirrorFps),
+        timeFormat,
+        timezone
       };
     }
   } catch {}
@@ -204,6 +220,7 @@ let page = null;
 let cdpSession = null;
 let activeUrl = HOME_URL;
 let currentViewport = { width: LCD_WIDTH, height: LCD_HEIGHT };
+let rotationDeg = 0; // 0, 90, 180, 270
 let mirrorModeActive = false;
 let mirrorTimeout = null;
 let previewHtml = '';
@@ -321,6 +338,9 @@ function encodeRleRgb565Rect(rgb565, rx, ry, rw, rh) {
 }
 
 async function encodePacketForT5(jpegBuffer, forceFull) {
+  if (rotationDeg !== 0 && sharp) {
+    jpegBuffer = await sharp(jpegBuffer).rotate(rotationDeg).jpeg({ quality: streamConfig.jpegQuality }).toBuffer();
+  }
   const fullJpegPkt = Buffer.concat([Buffer.from([0x01]), jpegBuffer]);
   if (!sharp || streamConfig.codecMode === 'jpeg') {
     lastCodecUsed = '0x01 JPEG';
@@ -473,70 +493,158 @@ function broadcastJpegToDisplays(jpegBuffer, force = false) {
   }
 }
 
+function isLandscape() {
+  return rotationDeg === 90 || rotationDeg === 270;
+}
+
+function defaultViewportForUrl(url) {
+  const land = isLandscape();
+  const isLocal = !url || url.includes(`127.0.0.1:${PORT}`) || url.includes('/tuya_os.html');
+  if (isLocal) {
+    return land ? { width: LCD_HEIGHT, height: LCD_WIDTH } : { width: LCD_WIDTH, height: LCD_HEIGHT };
+  }
+  // Auto-responsive mobile viewport (exact 2:3 / 3:2 ratio scaled crisply into 320x480)
+  return land ? { width: 600, height: 400 } : { width: 390, height: 585 };
+}
+
+const PERSISTENT_OVERLAY_SCRIPT = `
+(() => {
+  if (window.__tuyaNavInstalled) return;
+  window.__tuyaNavInstalled = true;
+
+  function ensureOverlay() {
+    if (location.pathname.includes('/tuya_os.html')) {
+      const old = document.getElementById('__tuya_nav_host');
+      if (old) old.remove();
+      return;
+    }
+    if (!document.documentElement) return;
+
+    // Auto-responsive safeguard & viewport meta on external websites
+    if (!/^(127\\.0\\.0\\.1|localhost)$/i.test(location.hostname)) {
+      if (!document.getElementById('__tuya_fit_css')) {
+        const st = document.createElement('style');
+        st.id = '__tuya_fit_css';
+        st.textContent = 'html, body { max-width: 100vw !important; overflow-x: clip !important; } img, video, svg, pre, table { max-width: 100% !important; } body { padding-bottom: 52px !important; }';
+        document.documentElement.appendChild(st);
+      }
+      if (document.head && !document.querySelector('meta[name="viewport"]')) {
+        const m = document.createElement('meta');
+        m.name = 'viewport';
+        m.content = 'width=device-width, initial-scale=1.0, maximum-scale=2.0';
+        document.head.appendChild(m);
+      }
+    }
+
+    if (document.getElementById('__tuya_nav_host')) return;
+    const host = document.createElement('div');
+    host.id = '__tuya_nav_host';
+    host.style.cssText = 'position:fixed;bottom:6px;left:50%;transform:translateX(-50%);z-index:2147483647;pointer-events:auto;';
+    const root = host.attachShadow({ mode: 'open' });
+    root.innerHTML = \`
+      <style>
+        .wrap { display:flex; flex-direction:column; align-items:center; gap:6px; font-family:-apple-system,BlinkMacSystemFont,sans-serif; }
+        .kb { display:none; align-items:center; gap:4px; padding:4px 6px; border-radius:14px;
+          background:rgba(12,16,26,0.95); border:1px solid rgba(255,255,255,0.22); width:292px; box-sizing:border-box; }
+        .kb.open { display:flex; }
+        .kb input { flex:1; min-width:0; background:#1e293b; color:#fff; border:1px solid #334155; border-radius:8px; padding:5px 8px; font-size:11px; outline:none; }
+        .bar { display:flex; align-items:center; gap:3px; padding:3px 4px; border-radius:999px;
+          background:rgba(12,16,26,0.88); border:1px solid rgba(255,255,255,0.22);
+          box-shadow:0 6px 20px rgba(0,0,0,0.42); backdrop-filter:blur(10px); }
+        button { background:rgba(255,255,255,0.10); color:#f8fafc; border:none; border-radius:999px;
+          padding:5px 9px; font-size:10px; font-weight:600; cursor:pointer; line-height:1; white-space:nowrap; }
+        button:active { background:#2563eb; }
+        .home { background:rgba(37,99,235,0.88); }
+      </style>
+      <div class="wrap">
+        <div class="kb" id="kb">
+          <input id="kb-in" type="text" placeholder="Type text &amp; press Go..." />
+          <button id="kb-go" class="home">Go</button>
+        </div>
+        <div class="bar">
+          <button id="b-back">&larr; Back</button>
+          <button id="b-home" class="home">Home</button>
+          <button id="b-type">Type</button>
+          <button id="b-rot">Rotate</button>
+        </div>
+      </div>
+    \`;
+    root.getElementById('b-back').addEventListener('click', (e) => {
+      e.preventDefault(); e.stopPropagation();
+      if (window.history.length > 1) window.history.back();
+      else if (typeof window.__tuyaBridgeAction === 'function') window.__tuyaBridgeAction('home');
+      else location.href = '${HOME_URL}';
+    });
+    root.getElementById('b-home').addEventListener('click', (e) => {
+      e.preventDefault(); e.stopPropagation();
+      if (typeof window.__tuyaBridgeAction === 'function') window.__tuyaBridgeAction('home');
+      else location.href = '${HOME_URL}';
+    });
+    root.getElementById('b-rot').addEventListener('click', (e) => {
+      e.preventDefault(); e.stopPropagation();
+      if (typeof window.__tuyaBridgeAction === 'function') window.__tuyaBridgeAction('rotate');
+    });
+    const kbBox = root.getElementById('kb');
+    const kbIn = root.getElementById('kb-in');
+    root.getElementById('b-type').addEventListener('click', (e) => {
+      e.preventDefault(); e.stopPropagation();
+      kbBox.classList.toggle('open');
+      if (kbBox.classList.contains('open')) kbIn.focus();
+    });
+    root.getElementById('kb-go').addEventListener('click', (e) => {
+      e.preventDefault(); e.stopPropagation();
+      const val = kbIn.value;
+      kbIn.value = '';
+      kbBox.classList.remove('open');
+      if (val && typeof window.__tuyaTypeText === 'function') window.__tuyaTypeText(val, true);
+    });
+    document.documentElement.appendChild(host);
+  }
+
+  ensureOverlay();
+  setInterval(ensureOverlay, 600);
+  try {
+    new MutationObserver(ensureOverlay).observe(document.documentElement, { childList: true });
+  } catch {}
+})();
+`;
+
 async function injectHomeOverlay() {
   if (!page) return;
-  const url = page.url();
-  if (url.includes('/tuya_os.html')) return;
   try {
-    await page.evaluate((homeUrl) => {
-      if (document.getElementById('__tuya_os_home_fab')) return;
-      const bar = document.createElement('div');
-      bar.id = '__tuya_os_home_fab';
-      Object.assign(bar.style, {
-        position: 'fixed',
-        bottom: '8px',
-        left: '50%',
-        transform: 'translateX(-50%)',
-        zIndex: '2147483647',
-        display: 'flex',
-        alignItems: 'center',
-        gap: '4px',
-        padding: '3px',
-        background: 'rgba(15, 23, 42, 0.84)',
-        border: '1px solid rgba(255,255,255,0.22)',
-        borderRadius: '999px',
-        backdropFilter: 'blur(10px)',
-        boxShadow: '0 6px 18px rgba(0,0,0,0.35)'
-      });
-
-      const mkBtn = (label, onClick) => {
-        const b = document.createElement('button');
-        b.textContent = label;
-        Object.assign(b.style, {
-          background: 'rgba(255,255,255,0.08)',
-          color: '#f8fafc',
-          border: 'none',
-          borderRadius: '999px',
-          padding: '4px 10px',
-          fontSize: '11px',
-          fontWeight: '600',
-          fontFamily: '-apple-system,BlinkMacSystemFont,sans-serif',
-          cursor: 'pointer'
-        });
-        b.onclick = onClick;
-        return b;
-      };
-
-      bar.appendChild(mkBtn('< Back', () => {
-        if (window.history.length > 1) window.history.back();
-        else window.location.href = homeUrl;
-      }));
-      bar.appendChild(mkBtn('Home', () => { window.location.href = homeUrl; }));
-      document.body.appendChild(bar);
-    }, HOME_URL);
+    await page.evaluate(PERSISTENT_OVERLAY_SCRIPT);
   } catch {}
 }
 
 async function startScreencastSession() {
   if (!cdpSession) return;
+  const land = isLandscape();
   try { await cdpSession.send('Page.stopScreencast'); } catch {}
   await cdpSession.send('Page.startScreencast', {
     format: 'jpeg',
     quality: streamConfig.jpegQuality,
-    maxWidth: LCD_WIDTH,
-    maxHeight: LCD_HEIGHT,
+    maxWidth: land ? LCD_HEIGHT : LCD_WIDTH,
+    maxHeight: land ? LCD_WIDTH : LCD_HEIGHT,
     everyNthFrame: streamConfig.everyNthFrame
   });
+}
+
+async function setRotationDeg(deg) {
+  rotationDeg = ((Number(deg) % 360) + 360) % 360;
+  if (![0, 90, 180, 270].includes(rotationDeg)) rotationDeg = 0;
+  hasPrevRgb565 = false;
+  if (page) {
+    currentViewport = defaultViewportForUrl(activeUrl);
+    await page.setViewportSize(currentViewport);
+    await startScreencastSession();
+    const shot = await page.screenshot({ type: 'jpeg', quality: streamConfig.jpegQuality });
+    dispatchJpegBuffer(shot, true);
+  }
+  return rotationDeg;
+}
+
+async function rotateDisplay() {
+  return await setRotationDeg((rotationDeg + 90) % 360);
 }
 
 async function initHeadlessDisplay() {
@@ -551,7 +659,13 @@ async function initHeadlessDisplay() {
       '--disable-background-timer-throttling',
       '--disable-backgrounding-occluded-windows',
       '--disable-renderer-backgrounding',
-      '--disable-features=CalculateNativeWinOcclusion'
+      '--disable-features=CalculateNativeWinOcclusion,Translate,BackForwardCache',
+      '--enable-unsafe-swiftshader',
+      '--disable-gpu-vsync',
+      '--disable-ipc-flooding-protection',
+      '--disable-extensions',
+      '--mute-audio',
+      '--js-flags=--max-old-space-size=512'
     ]
   };
   if (exe) {
@@ -560,22 +674,37 @@ async function initHeadlessDisplay() {
     launchOpts.channel = process.env.BROWSER_CHANNEL || 'msedge';
   }
 
-  console.log('[bridge] Launching browser:', launchOpts.executablePath || launchOpts.channel);
+  console.log('[bridge] Launching performance Chromium:', launchOpts.executablePath || launchOpts.channel);
   browser = await chromium.launch(launchOpts);
   context = await browser.newContext({
     viewport: { width: currentViewport.width, height: currentViewport.height },
     deviceScaleFactor: 2,
+    userAgent: 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.5 Mobile/15E148 Safari/604.1',
     isMobile: true,
     hasTouch: true,
     ignoreHTTPSErrors: true
   });
+  await context.addInitScript(PERSISTENT_OVERLAY_SCRIPT);
   page = await context.newPage();
+  await page.exposeFunction('__tuyaBridgeAction', async (act) => {
+    try {
+      if (act === 'home') await navigateActiveUrl(HOME_URL);
+      else if (act === 'rotate') await rotateDisplay();
+    } catch {}
+  });
+  await page.exposeFunction('__tuyaTypeText', async (txt, enter) => {
+    try {
+      if (txt) await page.keyboard.type(String(txt), { delay: 12 });
+      if (enter) await page.keyboard.press('Enter');
+    } catch {}
+  });
   page.on('framenavigated', (frame) => {
     if (frame === page.mainFrame()) {
       activeUrl = frame.url();
-      setTimeout(injectHomeOverlay, 350);
+      setTimeout(injectHomeOverlay, 250);
     }
   });
+  page.on('load', () => { setTimeout(injectHomeOverlay, 150); });
 
   cdpSession = await context.newCDPSession(page);
   cdpSession.on('Page.screencastFrame', async ({ data, sessionId }) => {
@@ -597,41 +726,108 @@ async function navigateActiveUrl(targetUrl, viewportWidth = null, viewportHeight
   if (!page) throw new Error('Headless display not initialized');
   mirrorModeActive = false;
 
-  if (viewportWidth && viewportHeight) {
-    currentViewport = {
-      width: Math.max(320, Math.min(1280, Number(viewportWidth))),
-      height: Math.max(480, Math.min(1920, Number(viewportHeight)))
-    };
-    await page.setViewportSize(currentViewport);
-  }
-
   const formatted = /^https?:\/\//i.test(targetUrl) ? targetUrl : `https://${targetUrl}`;
-  await page.goto(formatted, { waitUntil: 'domcontentloaded', timeout: 20000 });
+  const isLocal = formatted.includes(`127.0.0.1:${PORT}`) || formatted.includes('/tuya_os.html');
+  if (viewportWidth && viewportHeight && !(Number(viewportWidth) === 320 && Number(viewportHeight) === 480 && !isLocal)) {
+    const reqW = Math.max(320, Math.min(1280, Number(viewportWidth)));
+    const reqH = Math.max(320, Math.min(1920, Number(viewportHeight)));
+    currentViewport = isLandscape() && reqW < reqH ? { width: reqH, height: reqW } : { width: reqW, height: reqH };
+  } else {
+    currentViewport = defaultViewportForUrl(formatted);
+  }
+  await page.setViewportSize(currentViewport);
+
+  await page.goto(formatted, { waitUntil: 'domcontentloaded', timeout: 22000 });
   activeUrl = page.url();
   await injectHomeOverlay();
   return activeUrl;
 }
 
-async function handlePointer(action, rawX, rawY) {
-  if (!page) return;
+const ptrState = { down: false, startX: 0, startY: 0, lastX: 0, lastY: 0, isDrag: false, directDrag: false };
+let ptrChain = Promise.resolve();
+
+function mapTouchToViewport(rawX, rawY) {
   const cx = Math.max(0, Math.min(LCD_WIDTH - 1, Number(rawX) || 0));
   const cy = Math.max(0, Math.min(LCD_HEIGHT - 1, Number(rawY) || 0));
-  const x = Math.round((cx / LCD_WIDTH) * currentViewport.width);
-  const y = Math.round((cy / LCD_HEIGHT) * currentViewport.height);
+  let lx = cx, ly = cy, lw = LCD_WIDTH, lh = LCD_HEIGHT;
+  if (rotationDeg === 90) {
+    lx = cy; ly = (LCD_WIDTH - 1) - cx; lw = LCD_HEIGHT; lh = LCD_WIDTH;
+  } else if (rotationDeg === 180) {
+    lx = (LCD_WIDTH - 1) - cx; ly = (LCD_HEIGHT - 1) - cy;
+  } else if (rotationDeg === 270) {
+    lx = (LCD_HEIGHT - 1) - cy; ly = cx; lw = LCD_HEIGHT; lh = LCD_WIDTH;
+  }
+  return {
+    x: Math.round((lx / lw) * currentViewport.width),
+    y: Math.round((ly / lh) * currentViewport.height)
+  };
+}
 
-  try {
-    if (action === 'touch_start' || action === 'down') {
-      await page.mouse.move(x, y);
-      await page.mouse.down();
-    } else if (action === 'touch_move' || action === 'move') {
-      await page.mouse.move(x, y);
-    } else if (action === 'touch_end' || action === 'up') {
-      await page.mouse.move(x, y);
-      await page.mouse.up();
-    } else if (action === 'click') {
-      await page.mouse.click(x, y);
-    }
-  } catch {}
+function handlePointer(action, rawX, rawY) {
+  if (!page) return Promise.resolve();
+  ptrChain = ptrChain.then(async () => {
+    const { x, y } = mapTouchToViewport(rawX, rawY);
+    try {
+      if (action === 'touch_start' || action === 'down') {
+        const direct = await page.evaluate(({ px, py }) => {
+          const el = document.elementFromPoint(px, py);
+          if (!el) return false;
+          if (el.tagName === 'CANVAS') return true;
+          if (el.tagName === 'INPUT' && el.type === 'range') return true;
+          if (el.closest('.wheel-col, #home-swipe-area')) return true;
+          return false;
+        }, { px: x, py: y });
+        ptrState.down = true;
+        ptrState.startX = ptrState.lastX = x;
+        ptrState.startY = ptrState.lastY = y;
+        ptrState.isDrag = false;
+        ptrState.directDrag = Boolean(direct);
+        if (ptrState.directDrag) {
+          await page.mouse.move(x, y);
+          await page.mouse.down();
+        }
+      } else if (action === 'touch_move' || action === 'move') {
+        if (!ptrState.down) return;
+        const dx = x - ptrState.lastX;
+        const dy = y - ptrState.lastY;
+        ptrState.lastX = x;
+        ptrState.lastY = y;
+        if (ptrState.directDrag) {
+          await page.mouse.move(x, y);
+        } else {
+          if (Math.hypot(x - ptrState.startX, y - ptrState.startY) > 6) {
+            ptrState.isDrag = true;
+          }
+          if (ptrState.isDrag && (dx !== 0 || dy !== 0)) {
+            await page.mouse.move(x, y);
+            await page.mouse.wheel(Math.round(-dx * 1.45), Math.round(-dy * 1.45));
+            await page.evaluate(({ px, py, sx, sy }) => {
+              let node = document.elementFromPoint(px, py);
+              while (node && node !== document.documentElement) {
+                if (node.scrollHeight > node.clientHeight + 2 || node.scrollWidth > node.clientWidth + 2) {
+                  node.scrollTop += sy;
+                  node.scrollLeft += sx;
+                }
+                node = node.parentElement;
+              }
+            }, { px: ptrState.startX, py: ptrState.startY, sx: Math.round(-dx * 1.45), sy: Math.round(-dy * 1.45) });
+          }
+        }
+      } else if (action === 'touch_end' || action === 'up') {
+        if (!ptrState.down) return;
+        ptrState.down = false;
+        if (ptrState.directDrag) {
+          await page.mouse.move(x, y);
+          await page.mouse.up();
+        } else if (!ptrState.isDrag) {
+          await page.mouse.click(x, y);
+        }
+      } else if (action === 'click') {
+        await page.mouse.click(x, y);
+      }
+    } catch {}
+  });
+  return ptrChain;
 }
 
 /* ---------------- HTTP API Routes ---------------- */
@@ -672,6 +868,8 @@ app.post('/api/stream/config', async (req, res) => {
     if (body.dedupeFrames !== undefined) next.dedupeFrames = Boolean(body.dedupeFrames);
     if (body.mirrorQuality !== undefined) next.mirrorQuality = clamp(body.mirrorQuality, 35, 92, next.mirrorQuality);
     if (body.mirrorFps !== undefined) next.mirrorFps = clamp(body.mirrorFps, 5, 30, next.mirrorFps);
+    if (['12', '24'].includes(String(body.timeFormat))) next.timeFormat = String(body.timeFormat);
+    if (isValidTimeZone(body.timezone)) next.timezone = body.timezone;
 
     const needCdpRestart =
       next.jpegQuality !== streamConfig.jpegQuality ||
@@ -693,12 +891,68 @@ app.post('/api/stream/config', async (req, res) => {
   }
 });
 
+app.post('/api/rotate', async (req, res) => {
+  try {
+    const next = (req.body && req.body.deg !== undefined) ? await setRotationDeg(req.body.deg) : await rotateDisplay();
+    res.json({ ok: true, rotationDeg: next, viewport: currentViewport });
+  } catch (err) {
+    res.status(500).json({ ok: false, error: err.message });
+  }
+});
+
+app.post('/api/home', async (_req, res) => {
+  try {
+    await navigateActiveUrl(HOME_URL);
+    res.json({ ok: true, activeUrl: HOME_URL });
+  } catch (err) {
+    res.status(500).json({ ok: false, error: err.message });
+  }
+});
+
+app.post('/api/nav', async (req, res) => {
+  if (!page) return res.status(500).json({ ok: false, error: 'Page not ready' });
+  try {
+    const action = (req.body && req.body.action) || 'home';
+    if (action === 'back') await page.goBack({ waitUntil: 'domcontentloaded' }).catch(() => navigateActiveUrl(HOME_URL));
+    else if (action === 'forward') await page.goForward({ waitUntil: 'domcontentloaded' }).catch(() => {});
+    else if (action === 'reload') await page.reload({ waitUntil: 'domcontentloaded' }).catch(() => {});
+    else if (action === 'google') await navigateActiveUrl('https://www.google.com');
+    else await navigateActiveUrl(HOME_URL);
+    res.json({ ok: true, activeUrl: page.url(), viewport: currentViewport });
+  } catch (err) {
+    res.status(500).json({ ok: false, error: err.message });
+  }
+});
+
+app.post('/api/type', async (req, res) => {
+  if (!page) return res.status(500).json({ ok: false, error: 'Page not ready' });
+  try {
+    const { text, key, enter } = req.body || {};
+    if (text) await page.keyboard.type(String(text), { delay: 10 });
+    if (key) await page.keyboard.press(String(key));
+    if (enter) await page.keyboard.press('Enter');
+    res.json({ ok: true });
+  } catch (err) {
+    res.status(500).json({ ok: false, error: err.message });
+  }
+});
+
+app.get('/api/snapshot.png', async (_req, res) => {
+  if (!page) return res.status(500).send('Not ready');
+  try {
+    const png = await page.screenshot({ type: 'png' });
+    res.type('png').send(png);
+  } catch (err) {
+    res.status(500).send(err.message);
+  }
+});
+
 app.post('/api/load-url', async (req, res) => {
   try {
     const { url, width, height } = req.body || {};
     if (!url) return res.status(400).json({ ok: false, error: 'Missing url' });
-    const loaded = await navigateActiveUrl(url, width || 320, height || 480);
-    res.json({ ok: true, activeUrl: loaded, viewport: currentViewport, connectedBoards: t5Clients.size });
+    const loaded = await navigateActiveUrl(url, width || null, height || null);
+    res.json({ ok: true, activeUrl: loaded, viewport: currentViewport, rotationDeg, connectedBoards: t5Clients.size });
   } catch (err) {
     res.status(500).json({ ok: false, error: err.message });
   }
@@ -754,6 +1008,7 @@ app.get('/api/status', (_req, res) => {
     activeUrl,
     homeUrl: HOME_URL,
     viewport: currentViewport,
+    rotationDeg,
     mirrorModeActive,
     connectedBoards: t5Clients.size,
     simClients: simClients.size,
@@ -1231,7 +1486,9 @@ wss.on('connection', (ws, req) => {
         scannedBle = msg.devices;
         t5State.lastSeen = Date.now();
       } else if (msg.type === 'home_button') {
-        await navigateActiveUrl(HOME_URL, LCD_WIDTH, LCD_HEIGHT);
+        await navigateActiveUrl(HOME_URL);
+      } else if (msg.type === 'rotate_button') {
+        await rotateDisplay();
       } else if (msg.type === 'load_url' && msg.url) {
         await navigateActiveUrl(msg.url, msg.width || 320, msg.height || 480);
       } else if (msg.type === 'touch_start' || msg.type === 'touch_move' || msg.type === 'touch_end' || msg.type === 'touch') {
