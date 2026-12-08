@@ -19,7 +19,7 @@ const SHORTCUTS_FILE = path.resolve(__dirname, 'shortcuts.json');
 const STREAM_CFG_FILE = path.resolve(__dirname, 'stream-config.json');
 const DRAWINGS_DIR = path.resolve(__dirname, 'drawings');
 const DRAWINGS_META = path.join(DRAWINGS_DIR, 'drawings.json');
-const HOME_URL = `http://127.0.0.1:${PORT}/tuya_os.html?kiosk=1`;
+const HOME_URL = `http://127.0.0.1:${PORT}/browser`;
 
 try { fs.mkdirSync(DRAWINGS_DIR, { recursive: true }); } catch {}
 
@@ -116,6 +116,7 @@ let streamConfig = loadStreamConfig();
 /* Native LVGL OS <-> On-Demand Cloud Browser state */
 let t5BrowserMode = false;   // T5 LCD currently showing the Altare Cloud Browser stream
 let screencastRunning = false;
+let lastNativeShotAt = 0;
 
 const app = express();
 app.use(express.json({ limit: '6mb' }));
@@ -531,7 +532,7 @@ function isLandscape() {
 
 function defaultViewportForUrl(url) {
   const land = isLandscape();
-  const isLocal = !url || url.includes(`127.0.0.1:${PORT}`) || url.includes('/tuya_os.html');
+  const isLocal = !url || url.includes('/tuya_os.html');
   if (isLocal) {
     return land ? { width: LCD_HEIGHT, height: LCD_WIDTH } : { width: LCD_WIDTH, height: LCD_HEIGHT };
   }
@@ -573,63 +574,83 @@ const PERSISTENT_OVERLAY_SCRIPT = `
     host.id = '__tuya_nav_host';
     host.style.cssText = 'position:fixed;bottom:6px;left:50%;transform:translateX(-50%);z-index:2147483647;pointer-events:auto;';
     const root = host.attachShadow({ mode: 'open' });
-    root.innerHTML = \`
-      <style>
-        .wrap { display:flex; flex-direction:column; align-items:center; gap:6px; font-family:-apple-system,BlinkMacSystemFont,sans-serif; }
-        .kb { display:none; align-items:center; gap:4px; padding:4px 6px; border-radius:14px;
-          background:rgba(12,16,26,0.95); border:1px solid rgba(255,255,255,0.22); width:292px; box-sizing:border-box; }
-        .kb.open { display:flex; }
-        .kb input { flex:1; min-width:0; background:#1e293b; color:#fff; border:1px solid #334155; border-radius:8px; padding:5px 8px; font-size:11px; outline:none; }
-        .bar { display:flex; align-items:center; gap:3px; padding:3px 4px; border-radius:999px;
-          background:rgba(12,16,26,0.88); border:1px solid rgba(255,255,255,0.22);
-          box-shadow:0 6px 20px rgba(0,0,0,0.42); backdrop-filter:blur(10px); }
-        button { background:rgba(255,255,255,0.10); color:#f8fafc; border:none; border-radius:999px;
-          padding:5px 9px; font-size:10px; font-weight:600; cursor:pointer; line-height:1; white-space:nowrap; }
-        button:active { background:#2563eb; }
-        .home { background:rgba(37,99,235,0.88); }
-      </style>
-      <div class="wrap">
-        <div class="kb" id="kb">
-          <input id="kb-in" type="text" placeholder="Type text &amp; press Go..." />
-          <button id="kb-go" class="home">Go</button>
-        </div>
-        <div class="bar">
-          <button id="b-back">&larr; Back</button>
-          <button id="b-home" class="home">Home</button>
-          <button id="b-type">Type</button>
-          <button id="b-rot">Rotate</button>
-        </div>
-      </div>
-    \`;
-    root.getElementById('b-back').addEventListener('click', (e) => {
+
+    const st = document.createElement('style');
+    st.textContent = '.wrap{display:flex;flex-direction:column;align-items:center;gap:6px;font-family:-apple-system,BlinkMacSystemFont,sans-serif}'
+      + '.kb{display:none;align-items:center;gap:4px;padding:4px 6px;border-radius:14px;background:rgba(12,16,26,0.95);border:1px solid rgba(255,255,255,0.22);width:292px;box-sizing:border-box}'
+      + '.kb.open{display:flex}'
+      + '.kb input{flex:1;min-width:0;background:#1e293b;color:#fff;border:1px solid #334155;border-radius:8px;padding:5px 8px;font-size:11px;outline:none}'
+      + '.bar{display:flex;align-items:center;gap:3px;padding:3px 4px;border-radius:999px;background:rgba(12,16,26,0.88);border:1px solid rgba(255,255,255,0.22);box-shadow:0 6px 20px rgba(0,0,0,0.42);backdrop-filter:blur(10px)}'
+      + 'button{background:rgba(255,255,255,0.10);color:#f8fafc;border:none;border-radius:999px;padding:5px 9px;font-size:10px;font-weight:600;cursor:pointer;line-height:1;white-space:nowrap}'
+      + 'button:active{background:#2563eb}'
+      + '.home{background:rgba(37,99,235,0.88)}';
+    root.appendChild(st);
+
+    const wrap = document.createElement('div');
+    wrap.className = 'wrap';
+
+    const kb = document.createElement('div');
+    kb.className = 'kb';
+    kb.id = 'kb';
+    const kbIn = document.createElement('input');
+    kbIn.id = 'kb-in';
+    kbIn.type = 'text';
+    kbIn.placeholder = 'Type text & press Go...';
+    const kbGo = document.createElement('button');
+    kbGo.id = 'kb-go';
+    kbGo.className = 'home';
+    kbGo.textContent = 'Go';
+    kb.appendChild(kbIn);
+    kb.appendChild(kbGo);
+
+    const bar = document.createElement('div');
+    bar.className = 'bar';
+    function mkBtn(id, text, cls) {
+      const b = document.createElement('button');
+      b.id = id;
+      if (cls) b.className = cls;
+      b.textContent = text;
+      bar.appendChild(b);
+      return b;
+    }
+    const bBack = mkBtn('b-back', '\\u2190 Back');
+    const bHome = mkBtn('b-home', 'Home', 'home');
+    const bType = mkBtn('b-type', 'Type');
+    const bRot = mkBtn('b-rot', 'Rotate');
+
+    wrap.appendChild(kb);
+    wrap.appendChild(bar);
+    root.appendChild(wrap);
+
+    bBack.addEventListener('click', (e) => {
       e.preventDefault(); e.stopPropagation();
-      if (window.history.length > 1) window.history.back();
-      else if (typeof window.__tuyaBridgeAction === 'function') window.__tuyaBridgeAction('home');
+      if (typeof window.__tuyaBridgeAction === 'function') window.__tuyaBridgeAction('back');
       else location.href = '${HOME_URL}';
     });
-    root.getElementById('b-home').addEventListener('click', (e) => {
+    bHome.addEventListener('click', (e) => {
       e.preventDefault(); e.stopPropagation();
       if (typeof window.__tuyaBridgeAction === 'function') window.__tuyaBridgeAction('home');
       else location.href = '${HOME_URL}';
     });
-    root.getElementById('b-rot').addEventListener('click', (e) => {
+    bRot.addEventListener('click', (e) => {
       e.preventDefault(); e.stopPropagation();
       if (typeof window.__tuyaBridgeAction === 'function') window.__tuyaBridgeAction('rotate');
     });
-    const kbBox = root.getElementById('kb');
-    const kbIn = root.getElementById('kb-in');
-    root.getElementById('b-type').addEventListener('click', (e) => {
+    bType.addEventListener('click', (e) => {
       e.preventDefault(); e.stopPropagation();
-      kbBox.classList.toggle('open');
-      if (kbBox.classList.contains('open')) kbIn.focus();
+      kb.classList.toggle('open');
+      if (kb.classList.contains('open')) kbIn.focus();
     });
-    root.getElementById('kb-go').addEventListener('click', (e) => {
+    kbGo.addEventListener('click', (e) => {
       e.preventDefault(); e.stopPropagation();
       const val = kbIn.value;
       kbIn.value = '';
-      kbBox.classList.remove('open');
+      kb.classList.remove('open');
       if (val && typeof window.__tuyaTypeText === 'function') window.__tuyaTypeText(val, true);
     });
+    if (/^\\/browser\\/?$/.test(location.pathname)) {
+      bBack.style.display = 'none';
+    }
     document.documentElement.appendChild(host);
   }
 
@@ -994,25 +1015,43 @@ function handleChimeRequest(kind) {
     .catch(() => {});
 }
 
-/* ---- Paint Studio upload: T5 streams RGB565 in hex chunks over /ws ---- */
+/* ---- RGB565 hex-chunk uploads from the T5 (Paint Studio + native screenshots) ---- */
 let paintUpload = null;
+let shotUpload = null;
 
-function beginPaintUpload(msg) {
-  paintUpload = {
+function beginChunkUpload(msg, target) {
+  target = {
     w: Math.min(480, Math.max(16, Number(msg.w) || 0)),
     h: Math.min(480, Math.max(16, Number(msg.h) || 0)),
     chunks: Math.max(1, Number(msg.chunks) || 0),
     next: 0,
     parts: []
   };
+  return target;
 }
 
-function appendPaintChunk(msg) {
-  if (!paintUpload) return;
+function appendChunk(upload, msg) {
+  if (!upload) return;
   const seq = Number(msg.seq);
-  if (!Number.isFinite(seq) || seq !== paintUpload.next) return;
-  paintUpload.parts.push(Buffer.from(String(msg.data), 'hex'));
-  paintUpload.next++;
+  if (!Number.isFinite(seq) || seq !== upload.next) return;
+  upload.parts.push(Buffer.from(String(msg.data), 'hex'));
+  upload.next++;
+}
+
+function beginPaintUpload(msg) { paintUpload = beginChunkUpload(msg); }
+function appendPaintChunk(msg) { appendChunk(paintUpload, msg); }
+function beginShotUpload(msg) { shotUpload = beginChunkUpload(msg); }
+function appendShotChunk(msg) { appendChunk(shotUpload, msg); }
+
+async function rgb565ToPng(raw, w, h) {
+  const rgb = Buffer.allocUnsafe(w * h * 3);
+  for (let i = 0, p = 0; p < w * h; i += 2, p += 1) {
+    const v = raw[i] | (raw[i + 1] << 8);
+    rgb[p * 3] = ((v >> 11) & 0x1f) * 255 / 31;
+    rgb[p * 3 + 1] = ((v >> 5) & 0x3f) * 255 / 63;
+    rgb[p * 3 + 2] = (v & 0x1f) * 255 / 31;
+  }
+  return sharp(rgb, { raw: { width: w, height: h, channels: 3 } }).png().toBuffer();
 }
 
 async function finishPaintUpload() {
@@ -1021,26 +1060,14 @@ async function finishPaintUpload() {
   paintUpload = null;
   if (up.w <= 0 || up.h <= 0) return;
   const raw = Buffer.concat(up.parts);
-  const need = up.w * up.h * 2;
-  if (raw.length < need) {
-    sendT5Json({ cmd: 'paint_saved', ok: false });
-    return;
-  }
-  if (!sharp) {
+  if (raw.length < up.w * up.h * 2 || !sharp) {
     sendT5Json({ cmd: 'paint_saved', ok: false });
     return;
   }
   try {
-    const rgb = Buffer.allocUnsafe(up.w * up.h * 3);
-    for (let i = 0, p = 0; p < up.w * up.h; i += 2, p += 1) {
-      const v = raw[i] | (raw[i + 1] << 8);
-      rgb[p * 3] = ((v >> 11) & 0x1f) * 255 / 31;
-      rgb[p * 3 + 1] = ((v >> 5) & 0x3f) * 255 / 63;
-      rgb[p * 3 + 2] = (v & 0x1f) * 255 / 31;
-    }
+    const png = await rgb565ToPng(raw, up.w, up.h);
     const id = String(Date.now());
     const file = `paint-${id}.png`;
-    const png = await sharp(rgb, { raw: { width: up.w, height: up.h, channels: 3 } }).png().toBuffer();
     fs.writeFileSync(path.join(DRAWINGS_DIR, file), png);
     const list = readDrawings();
     list.unshift({
@@ -1055,6 +1082,26 @@ async function finishPaintUpload() {
     sendT5Json({ cmd: 'paint_saved', ok: true, id });
   } catch (err) {
     sendT5Json({ cmd: 'paint_saved', ok: false });
+  }
+}
+
+async function finishShotUpload() {
+  if (!shotUpload) return;
+  const up = shotUpload;
+  shotUpload = null;
+  const raw = Buffer.concat(up.parts);
+  if (up.w <= 0 || up.h <= 0 || raw.length < up.w * up.h * 2 || !sharp) {
+    sendT5Json({ cmd: 'shot_saved', ok: false });
+    return;
+  }
+  try {
+    const png = await rgb565ToPng(raw, up.w, up.h);
+    fs.writeFileSync(path.join(DRAWINGS_DIR, 'native.png'), png);
+    lastNativeShotAt = Date.now();
+    sendT5Json({ cmd: 'shot_saved', ok: true, url: '/drawings/native.png' });
+    console.log('[bridge] native screenshot saved', up.w + 'x' + up.h);
+  } catch (err) {
+    sendT5Json({ cmd: 'shot_saved', ok: false });
   }
 }
 
@@ -1112,6 +1159,7 @@ async function initHeadlessDisplay() {
 
   console.log('[bridge] Launching performance Chromium:', launchOpts.executablePath || launchOpts.channel);
   browser = await chromium.launch(launchOpts);
+  currentViewport = defaultViewportForUrl(HOME_URL);
   context = await browser.newContext({
     viewport: { width: currentViewport.width, height: currentViewport.height },
     deviceScaleFactor: 2,
@@ -1129,6 +1177,11 @@ async function initHeadlessDisplay() {
         sendT5Json({ type: 'cmd', cmd: 'exit_browser' });
         await navigateActiveUrl(HOME_URL);
         await syncScreencastState();
+      } else if (act === 'back') {
+        if (t5BrowserMode) {
+          await navigateActiveUrl(HOME_URL);
+          await syncScreencastState();
+        }
       } else if (act === 'rotate') await rotateDisplay();
     } catch {}
   });
@@ -1145,6 +1198,7 @@ async function initHeadlessDisplay() {
     }
   });
   page.on('load', () => { setTimeout(injectHomeOverlay, 150); });
+  page.on('pageerror', (err) => { console.log('[pageerror]', String(err && err.message || err).slice(0, 220)); });
 
   cdpSession = await context.newCDPSession(page);
   cdpSession.on('Page.screencastFrame', async ({ data, sessionId }) => {
@@ -1278,6 +1332,9 @@ app.get('/health', (_req, res) => {
 app.get('/dashboard', (_req, res) => {
   res.sendFile(path.join(WEB_DIR, 'dashboard.html'));
 });
+app.get('/browser', (_req, res) => {
+  res.sendFile(path.join(WEB_DIR, 'browser_home.html'));
+});
 app.get('/dash', (_req, res) => {
   res.redirect('/dashboard');
 });
@@ -1375,8 +1432,9 @@ app.post('/api/nav', async (req, res) => {
       t5BrowserMode = false;
       sendT5Json({ type: 'cmd', cmd: 'exit_browser' });
       await navigateActiveUrl(HOME_URL);
-    } else if (action === 'back') await page.goBack({ waitUntil: 'domcontentloaded' }).catch(() => navigateActiveUrl(HOME_URL));
-    else if (action === 'forward') await page.goForward({ waitUntil: 'domcontentloaded' }).catch(() => {});
+    } else if (action === 'back') {
+      await navigateActiveUrl(HOME_URL);
+    } else if (action === 'forward') await page.goForward({ waitUntil: 'domcontentloaded' }).catch(() => {});
     else if (action === 'reload') await page.reload({ waitUntil: 'domcontentloaded' }).catch(() => {});
     else if (action === 'google') { t5BrowserMode = true; sendT5Json({ type: 'cmd', cmd: 'open_browser' }); await navigateActiveUrl('https://www.google.com'); }
     else await navigateActiveUrl(HOME_URL);
@@ -1408,6 +1466,12 @@ app.get('/api/snapshot.png', async (_req, res) => {
   } catch (err) {
     res.status(500).send(err.message);
   }
+});
+
+app.post('/api/native/snapshot', (_req, res) => {
+  const sent = t5Clients.size;
+  sendT5Json({ type: 'cmd', cmd: 'screenshot' });
+  res.json({ ok: sent > 0, sent });
 });
 
 app.post('/api/load-url', async (req, res) => {
@@ -1466,13 +1530,18 @@ function getContainerMemMb() {
   };
 }
 
-app.get('/api/status', (_req, res) => {
+app.get('/api/status', async (_req, res) => {
   if (t5Clients.size === 0) t5State.lastSeen = 0;
   const mem = getContainerMemMb();
+  let overlayPresent = null;
+  try {
+    if (page) overlayPresent = await page.evaluate(() => Boolean(document.getElementById('__tuya_nav_host')));
+  } catch {}
   res.json({
     ok: true,
     activeUrl,
     homeUrl: HOME_URL,
+    overlayPresent,
     viewport: currentViewport,
     rotationDeg,
     mirrorModeActive,
@@ -1480,6 +1549,8 @@ app.get('/api/status', (_req, res) => {
     simClients: simClients.size,
     t5BrowserMode,
     screencastRunning,
+    nativeShotAt: lastNativeShotAt,
+    nativeShotUrl: lastNativeShotAt ? `/drawings/native.png?v=${lastNativeShotAt}` : null,
     fps: stats.txFps || stats.cdpFps,
     stream: stats,
     config: streamConfig,
@@ -1976,6 +2047,12 @@ wss.on('connection', (ws, req) => {
         appendPaintChunk(msg);
       } else if (msg.type === 'paint_end') {
         await finishPaintUpload();
+      } else if (msg.type === 'shot_begin' && Number(msg.w) > 0 && Number(msg.h) > 0) {
+        beginShotUpload(msg);
+      } else if (msg.type === 'shot_chunk' && msg.data) {
+        appendShotChunk(msg);
+      } else if (msg.type === 'shot_end') {
+        await finishShotUpload();
       } else if (msg.type === 'os_setting' && msg.key) {
         applyOsSetting(String(msg.key), msg.value);
       } else if (msg.type === 'touch_start' || msg.type === 'touch_move' || msg.type === 'touch_end' || msg.type === 'touch') {

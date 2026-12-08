@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<title>Tuya OS — Browser</title>
+<style>
+  :root{
+    --bg:#06070a; --panel:rgba(255,255,255,.055); --panel2:rgba(255,255,255,.028);
+    --line:rgba(255,255,255,.085); --text:#f3f5fa; --muted:#8b93a7; --accent:#6f8dff;
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent}
+  html,body{margin:0; min-height:100%; background:var(--bg); color:var(--text);
+    font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","Segoe UI",Roboto,sans-serif;}
+  body{position:relative; padding:0 0 72px; overflow-x:hidden}
+  .glow{position:fixed; inset:-30% -30% auto -30%; height:60%; pointer-events:none;
+    background:radial-gradient(60% 60% at 50% 0%, rgba(111,141,255,.28), rgba(111,141,255,0) 70%);}
+  header{padding:18px 16px 10px; position:relative}
+  .eyebrow{font-size:10px; letter-spacing:.18em; text-transform:uppercase; color:var(--muted);
+    display:flex; align-items:center; gap:7px}
+  .eyebrow i{width:6px; height:6px; border-radius:50%; background:#4ade80; box-shadow:0 0 8px #4ade80}
+  h1{font-size:25px; line-height:1.1; margin:9px 0 3px; letter-spacing:-.02em; font-weight:700}
+  .sub{font-size:11.5px; color:var(--muted); margin:0}
+  .search{margin:14px 16px 0; display:flex; align-items:center; gap:9px; height:44px;
+    padding:0 12px; border-radius:22px; background:var(--panel); border:1px solid var(--line);
+    backdrop-filter:blur(14px)}
+  .search svg{width:16px; height:16px; flex:none; opacity:.85}
+  .search input{flex:1; min-width:0; border:0; outline:0; background:transparent; color:var(--text);
+    font-size:14px}
+  .search input::placeholder{color:#6d7488}
+  .search .go{flex:none; font-size:11px; font-weight:650; color:#0a0b0f; background:#e8ecf9;
+    border:0; border-radius:14px; padding:7px 12px}
+  .section{display:flex; align-items:baseline; justify-content:space-between;
+    padding:20px 18px 9px}
+  .section span{font-size:10px; letter-spacing:.16em; text-transform:uppercase; color:var(--muted)}
+  .section em{font-style:normal; font-size:10px; color:#5d6478}
+  .grid{display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:10px; padding:0 16px}
+  .site{position:relative; display:flex; flex-direction:column; align-items:center; gap:8px;
+    padding:13px 6px 11px; border-radius:18px; text-decoration:none; color:inherit; min-width:0; overflow:hidden;
+    background:linear-gradient(180deg,var(--panel),var(--panel2)); border:1px solid var(--line);
+    transition:transform .14s ease, background .2s ease, border-color .2s ease}
+  .site:active{transform:scale(.955); background:rgba(255,255,255,.09); border-color:rgba(111,141,255,.45)}
+  .fav{width:46px; height:46px; border-radius:14px; display:grid; place-items:center;
+    background:#0e1017; border:1px solid rgba(255,255,255,.08); overflow:hidden; position:relative}
+  .fav img{width:26px; height:26px; display:block}
+  .fav b{font-size:19px; font-weight:700; color:#fff}
+  .fav b[data-tone="0"]{background:linear-gradient(145deg,#4f8cff,#7c5cff)}
+  .fav b[data-tone="1"]{background:linear-gradient(145deg,#10b981,#0ea5a5)}
+  .fav b[data-tone="2"]{background:linear-gradient(145deg,#f59e0b,#f43f5e)}
+  .fav b[data-tone="3"]{background:linear-gradient(145deg,#8b5cf6,#ec4899)}
+  .fav b{position:absolute; inset:0; display:grid; place-items:center; border-radius:14px}
+  .name{font-size:12px; font-weight:620; width:100%; text-align:center; max-width:100%;
+    overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+  .host{font-size:9.5px; color:#727a8f; width:100%; text-align:center; max-width:100%;
+    overflow:hidden; text-overflow:ellipsis; white-space:nowrap; margin-top:-4px}
+  .hint{margin:22px 18px 0; font-size:10.5px; line-height:1.6; color:#69718a}
+  .hint b{color:#a8b1c7; font-weight:600}
+  .empty{padding:26px 18px; font-size:12px; color:var(--muted); line-height:1.6}
+  @media (prefers-reduced-motion: reduce){ .site{transition:none} }
+</style>
+</head>
+<body>
+  <div class="glow"></div>
+  <header>
+    <div class="eyebrow"><i></i> Tuya OS · Cloud Browser</div>
+    <h1>Pinned</h1>
+    <p class="sub">Your saved pages, one tap away.</p>
+  </header>
+
+  <form class="search" id="search-form" autocomplete="off">
+    <svg viewBox="0 0 24 24" fill="none" stroke="#c9cfe0" stroke-width="2" stroke-linecap="round">
+      <circle cx="11" cy="11" r="7"></circle><path d="M20 20l-3.5-3.5"></path>
+    </svg>
+    <input id="q" type="search" enterkeyhint="go" placeholder="Search Google or type a URL" />
+    <button class="go" type="submit">Go</button>
+  </form>
+
+  <div class="section"><span>Saved shortcuts</span><em id="count"></em></div>
+  <div class="grid" id="grid"></div>
+  <div class="hint">Tap <b>Home</b> in the top bar to return to the native OS. Add or remove pins from the <b>/dashboard</b> on your server.</div>
+
+<script>
+(function () {
+  var DEFAULTS = [
+    { name: 'Google',      url: 'https://www.google.com' },
+    { name: 'Wikipedia',   url: 'https://en.m.wikipedia.org' },
+    { name: 'Hacker News', url: 'https://news.ycombinator.com' },
+    { name: 'GitHub',      url: 'https://github.com/trending' },
+    { name: 'YouTube',     url: 'https://m.youtube.com' },
+    { name: 'Reddit',      url: 'https://www.reddit.com' }
+  ];
+
+  function hostOf(u) {
+    try { return new URL(u).hostname.replace(/^www\./, ''); } catch (e) { return ''; }
+  }
+  function favUrl(h) {
+    return 'https://www.google.com/s2/favicons?domain=' + encodeURIComponent(h) + '&sz=64';
+  }
+
+  function mkTile(item, idx) {
+    var host = hostOf(item.url);
+    var label = niceName(item, host);
+    var a = document.createElement('a');
+    a.className = 'site';
+    a.href = item.url;
+    a.setAttribute('aria-label', label);
+
+    var fav = document.createElement('div');
+    fav.className = 'fav';
+    var letter = document.createElement('b');
+    letter.textContent = label.trim().charAt(0).toUpperCase();
+    letter.setAttribute('data-tone', String(idx % 4));
+    fav.appendChild(letter);
+
+    if (host) {
+      var img = new Image();
+      img.alt = '';
+      img.referrerPolicy = 'no-referrer';
+      img.onload = function () { fav.innerHTML = ''; fav.appendChild(img); };
+      img.onerror = function () {};
+      img.src = favUrl(host);
+    }
+
+    var name = document.createElement('div');
+    name.className = 'name';
+    name.textContent = label;
+
+    var hs = document.createElement('div');
+    hs.className = 'host';
+    hs.textContent = host || '';
+
+    a.appendChild(fav);
+    a.appendChild(name);
+    a.appendChild(hs);
+    return a;
+  }
+
+  function niceName(item, host) {
+    var n = String(item.name || '').trim();
+    if (!n || /^https?:\/\//i.test(n) || n.indexOf('/') >= 0) n = host || 'Site';
+    n = n.replace(/^www\./i, '');
+    if (n.length > 22) n = n.slice(0, 21) + '\u2026';
+    return n.charAt(0).toUpperCase() + n.slice(1);
+  }
+
+  function render(list) {
+    var grid = document.getElementById('grid');
+    grid.innerHTML = '';
+    var items = (list && list.length) ? list : DEFAULTS;
+    items.slice(0, 12).forEach(function (it, i) {
+      var url = String(it.url || '');
+      if (!/^https?:\/\//i.test(url)) url = 'https://' + url;
+      grid.appendChild(mkTile({ name: it.name, url: url }, i));
+    });
+    document.getElementById('count').textContent = items.slice(0, 12).length + ' pins';
+  }
+
+  document.getElementById('search-form').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var q = (document.getElementById('q').value || '').trim();
+    if (!q) return;
+    if (/^https?:\/\//i.test(q)) location.href = q;
+    else if (/^[\w-]+(\.[\w-]+)+(\/\S*)?$/.test(q)) location.href = 'https://' + q;
+    else location.href = 'https://www.google.com/search?q=' + encodeURIComponent(q);
+  });
+
+  fetch('/api/shortcuts', { cache: 'no-store' })
+    .then(function (r) { return r.json(); })
+    .then(function (d) { render(d && d.shortcuts); })
+    .catch(function () { render(DEFAULTS); });
+})();
+</script>
+</body>
+</html>

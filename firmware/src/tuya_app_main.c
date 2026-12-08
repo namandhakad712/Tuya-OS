@@ -583,38 +583,41 @@ static void __inject_ai_text(const char *text)
     tuya_ai_text_input((BYTE_T *)text, strlen(text), strlen(text));
 }
 
-/* ---------------- Paint Studio save (chunked RGB565 over the bridge WS) ---------------- */
-#define PAINT_CHUNK_BYTES 3072
+/* ---------------- Chunked RGB565 uploads (paint save + native screenshot) ---------------- */
+#define UPLOAD_CHUNK_BYTES 3072
 
 typedef struct {
-    uint16_t w;
-    uint16_t h;
-    uint32_t chunks;
-    uint32_t len;
-    uint8_t *raw;
-} __paint_job_t;
+    const char *type; /* "paint" or "shot" */
+    uint16_t    w;
+    uint16_t    h;
+    uint32_t    chunks;
+    uint32_t    len;
+    uint8_t    *raw;
+} __upload_job_t;
 
-static void __paint_send_work(void *arg)
+static void __upload_send_job(__upload_job_t *job)
 {
-    __paint_job_t *job = (__paint_job_t *)arg;
     if (job == NULL) {
         return;
     }
     static const char hexd[] = "0123456789abcdef";
-    char hdr[96];
-    snprintf(hdr, sizeof(hdr), "{\"type\":\"paint_begin\",\"w\":%u,\"h\":%u,\"chunks\":%u}",
-             (unsigned)job->w, (unsigned)job->h, (unsigned)job->chunks);
+    char hdr[112];
+    PR_NOTICE("upload: %s %ux%u chunks=%u len=%u", job->type,
+              (unsigned)job->w, (unsigned)job->h, (unsigned)job->chunks, (unsigned)job->len);
+    snprintf(hdr, sizeof(hdr), "{\"type\":\"%s_begin\",\"w\":%u,\"h\":%u,\"chunks\":%u}",
+             job->type, (unsigned)job->w, (unsigned)job->h, (unsigned)job->chunks);
     tuya_os_ws_send_text(hdr);
 
-    char *msg = (char *)tal_psram_malloc(2 * PAINT_CHUNK_BYTES + 96);
+    char *msg = (char *)tal_psram_malloc(2 * UPLOAD_CHUNK_BYTES + 112);
     if (msg != NULL) {
         for (uint32_t c = 0; c < job->chunks; c++) {
             if (!tuya_os_ws_is_connected()) {
                 break;
             }
-            uint32_t off = c * PAINT_CHUNK_BYTES;
-            uint32_t n   = (job->len - off > PAINT_CHUNK_BYTES) ? PAINT_CHUNK_BYTES : (job->len - off);
-            int      pos = snprintf(msg, 96, "{\"type\":\"paint_chunk\",\"seq\":%u,\"data\":\"", (unsigned)c);
+            uint32_t off = c * UPLOAD_CHUNK_BYTES;
+            uint32_t n   = (job->len - off > UPLOAD_CHUNK_BYTES) ? UPLOAD_CHUNK_BYTES : (job->len - off);
+            int      pos = snprintf(msg, 112, "{\"type\":\"%s_chunk\",\"seq\":%u,\"data\":\"",
+                                    job->type, (unsigned)c);
             for (uint32_t i = 0; i < n; i++) {
                 uint8_t b = job->raw[off + i];
                 msg[pos++] = hexd[b >> 4];
@@ -627,12 +630,105 @@ static void __paint_send_work(void *arg)
             tal_system_sleep(2);
         }
         if (tuya_os_ws_is_connected()) {
-            tuya_os_ws_send_text("{\"type\":\"paint_end\"}");
+            char tail[48];
+            snprintf(tail, sizeof(tail), "{\"type\":\"%s_end\"}", job->type);
+            tuya_os_ws_send_text(tail);
         }
         tal_psram_free(msg);
     }
     tal_psram_free(job->raw);
     tal_psram_free(job);
+}
+
+static SEM_HANDLE       sg_upload_sem   = NULL;
+static __upload_job_t  *sg_upload_job   = NULL;
+static THREAD_HANDLE    sg_upload_thrd  = NULL;
+static volatile bool    sg_shot_req     = false;
+
+static void __upload_capture_and_send(void)
+{
+    uint16_t    *buf = NULL;
+    uint16_t     w   = 0;
+    uint16_t     h   = 0;
+    OPERATE_RET  rt  = tuya_os_display_capture_rgb565(&buf, &w, &h);
+    PR_NOTICE("screenshot: capture rt=%d w=%u h=%u buf=%p", rt, (unsigned)w, (unsigned)h, (void *)buf);
+    if (rt != OPRT_OK || buf == NULL) {
+        tuya_os_display_toast("Snapshot failed");
+        return;
+    }
+    uint32_t len  = (uint32_t)w * (uint32_t)h * 2u;
+    uint8_t *copy = (uint8_t *)tal_psram_malloc(len);
+    if (copy == NULL) {
+        tal_psram_free(buf);
+        tuya_os_display_toast("PSRAM full");
+        return;
+    }
+    memcpy(copy, buf, len);
+    tal_psram_free(buf);
+
+    __upload_job_t *job = (__upload_job_t *)tal_psram_malloc(sizeof(__upload_job_t));
+    if (job == NULL) {
+        tal_psram_free(copy);
+        return;
+    }
+    job->type   = "shot";
+    job->w      = w;
+    job->h      = h;
+    job->len    = len;
+    job->chunks = (len + UPLOAD_CHUNK_BYTES - 1u) / UPLOAD_CHUNK_BYTES;
+    job->raw    = copy;
+    sg_upload_job = job;
+    tal_semaphore_post(sg_upload_sem);
+}
+
+static void __upload_thread(void *arg)
+{
+    (void)arg;
+    for (;;) {
+        tal_semaphore_wait_forever(sg_upload_sem);
+        if (sg_shot_req) {
+            sg_shot_req = false;
+            __upload_capture_and_send();
+            continue;
+        }
+        __upload_job_t *job = sg_upload_job;
+        sg_upload_job = NULL;
+        if (job != NULL) {
+            __upload_send_job(job);
+        }
+    }
+}
+
+static void __ui_upload_start(const char *type, const uint8_t *src, uint16_t w, uint16_t h)
+{
+    uint32_t len  = (uint32_t)w * (uint32_t)h * 2u;
+    uint8_t *copy = (uint8_t *)tal_psram_malloc(len);
+    if (copy == NULL) {
+        PR_WARN("upload: psram alloc %u failed", (unsigned)len);
+        tuya_os_display_toast("PSRAM full");
+        return;
+    }
+    memcpy(copy, src, len);
+
+    __upload_job_t *job = (__upload_job_t *)tal_psram_malloc(sizeof(__upload_job_t));
+    if (job == NULL) {
+        tal_psram_free(copy);
+        return;
+    }
+    job->type   = type;
+    job->w      = w;
+    job->h      = h;
+    job->len    = len;
+    job->chunks = (len + UPLOAD_CHUNK_BYTES - 1u) / UPLOAD_CHUNK_BYTES;
+    job->raw    = copy;
+    if (sg_upload_job != NULL) {
+        PR_WARN("upload: busy, dropping %s", type);
+        tal_psram_free(job->raw);
+        tal_psram_free(job);
+        return;
+    }
+    sg_upload_job = job;
+    tal_semaphore_post(sg_upload_sem);
 }
 
 static void __ui_paint_save(uint16_t w, uint16_t h, const uint16_t *rgb565)
@@ -644,26 +740,19 @@ static void __ui_paint_save(uint16_t w, uint16_t h, const uint16_t *rgb565)
         tuya_os_native_ui_show_toast("Connect Bridge to save");
         return;
     }
-    uint32_t len  = (uint32_t)w * (uint32_t)h * 2u;
-    uint8_t *copy = (uint8_t *)tal_psram_malloc(len);
-    if (copy == NULL) {
-        tuya_os_native_ui_show_toast("PSRAM full");
-        return;
-    }
-    memcpy(copy, rgb565, len);
-
-    __paint_job_t *job = (__paint_job_t *)tal_psram_malloc(sizeof(__paint_job_t));
-    if (job == NULL) {
-        tal_psram_free(copy);
-        return;
-    }
-    job->w      = w;
-    job->h      = h;
-    job->len    = len;
-    job->chunks = (len + PAINT_CHUNK_BYTES - 1u) / PAINT_CHUNK_BYTES;
-    job->raw    = copy;
+    __ui_upload_start("paint", (const uint8_t *)rgb565, w, h);
     tuya_os_native_ui_show_toast("Saving painting...");
-    tal_workq_schedule(WORKQ_SYSTEM, __paint_send_work, job);
+}
+
+static void __ui_screenshot(void)
+{
+    PR_NOTICE("screenshot: requested");
+    if (!tuya_os_ws_is_connected()) {
+        tuya_os_display_toast("Connect Bridge to capture");
+        return;
+    }
+    sg_shot_req = true;
+    tal_semaphore_post(sg_upload_sem);
 }
 
 /* ---------------- Periodic Native OS status refresh ---------------- */
@@ -774,6 +863,8 @@ static void __on_bridge_cmd(const char *json_text)
         tuya_os_display_open_app(TUYA_OS_APP_HOME);
     } else if (strcmp(cmd, "open_browser") == 0) {
         tuya_os_display_set_browser_mode(true);
+    } else if (strcmp(cmd, "screenshot") == 0) {
+        __ui_screenshot();
     } else if (strcmp(cmd, "groq_resp") == 0) {
         cJSON *txt = cJSON_GetObjectItem(root, "text");
         if (cJSON_IsString(txt)) {
@@ -1013,6 +1104,15 @@ void user_main(void)
         tal_sw_timer_start(status_timer, 2000, TAL_TIMER_CYCLE);
     }
     __status_tick(NULL, NULL);
+
+    tal_semaphore_create_init(&sg_upload_sem, 0, 1);
+    THREAD_CFG_T up_cfg = {
+        .thrdname   = "tuya_upload",
+        .priority   = THREAD_PRIO_2,
+        .stackDepth = 4096,
+        .psram_mode = 1,
+    };
+    tal_thread_create_and_start(&sg_upload_thrd, NULL, NULL, __upload_thread, NULL, &up_cfg);
 
 #if defined(BUTTON_NAME)
     TDL_BUTTON_CFG_T usr_btn_cfg = {

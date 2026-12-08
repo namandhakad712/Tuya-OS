@@ -794,6 +794,16 @@ void tuya_os_display_sync_hw(int volume, bool muted, int brightness, bool led_on
     lv_vendor_disp_unlock();
 }
 
+void tuya_os_display_toast(const char *msg)
+{
+    if (!msg) {
+        return;
+    }
+    lv_vendor_disp_lock();
+    tuya_os_native_ui_show_toast(msg);
+    lv_vendor_disp_unlock();
+}
+
 OPERATE_RET tuya_os_display_set_brightness(uint8_t percent)
 {
     TDL_DISP_HANDLE_T hdl = (sg_disp_hdl != NULL) ? sg_disp_hdl : tdl_disp_find_dev(DISPLAY_NAME);
@@ -817,4 +827,44 @@ void tuya_os_display_get_stats(tuya_os_disp_stats_t *out)
     out->last_dec_ms      = sg_stat_dec_ms;
     out->last_frame_bytes = sg_stat_fbytes;
     out->hw_dec           = sg_stat_hw_used;
+}
+
+OPERATE_RET tuya_os_display_capture_rgb565(uint16_t **out_buf, uint16_t *out_w, uint16_t *out_h)
+{
+#if LV_USE_SNAPSHOT
+    if (out_buf == NULL || out_w == NULL || out_h == NULL) {
+        return OPRT_INVALID_PARM;
+    }
+    lv_vendor_disp_lock();
+    lv_draw_buf_t *snap = lv_snapshot_take(lv_screen_active(), LV_COLOR_FORMAT_RGB565);
+    if (snap == NULL) {
+        lv_vendor_disp_unlock();
+        return OPRT_COM_ERROR;
+    }
+    uint32_t w      = snap->header.w;
+    uint32_t h      = snap->header.h;
+    uint32_t stride = snap->header.stride;
+    uint32_t row    = w * 2u;
+    uint32_t len    = row * h;
+    uint16_t *copy  = (uint16_t *)tal_psram_malloc(len);
+    if (copy == NULL) {
+        lv_draw_buf_destroy(snap);
+        lv_vendor_disp_unlock();
+        return OPRT_MALLOC_FAILED;
+    }
+    for (uint32_t y = 0; y < h; y++) {
+        memcpy((uint8_t *)copy + y * row, snap->data + y * stride, row);
+    }
+    lv_draw_buf_destroy(snap);
+    lv_vendor_disp_unlock();
+    *out_buf = copy;
+    *out_w   = (uint16_t)w;
+    *out_h   = (uint16_t)h;
+    return OPRT_OK;
+#else
+    (void)out_buf;
+    (void)out_w;
+    (void)out_h;
+    return OPRT_NOT_SUPPORTED;
+#endif
 }

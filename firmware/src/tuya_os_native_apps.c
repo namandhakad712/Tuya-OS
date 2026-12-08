@@ -1455,10 +1455,14 @@ void native_apps_tick_1s(void)
 
 void native_apps_tick_anim(void)
 {
+    static uint8_t sg_anim_div = 0;
     sg_orb_phase++;
+    sg_anim_div ^= 1;
     if (g_native_os.active_app == TUYA_OS_APP_RF_RADAR) {
-        sg_radar_angle = (uint16_t)((sg_radar_angle + 12) % 360);
-        __redraw_radar();
+        if (sg_anim_div) {
+            sg_radar_angle = (uint16_t)((sg_radar_angle + 6) % 360);
+            __redraw_radar();
+        }
     } else if (g_native_os.active_app == TUYA_OS_APP_ORB_AI && sg_orb_arc1 && sg_orb_arc2) {
         uint16_t spd1 = (sg_orb_mode == 2) ? 16 : (sg_orb_mode == 1 ? 10 : 4);
         uint16_t a1 = (uint16_t)((sg_orb_phase * spd1) % 360);

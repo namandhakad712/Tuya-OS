@@ -272,6 +272,19 @@
           onchange="sendT5Cmd({cmd:'backlight', value:Number(this.value)})" />
       </div>
 
+      <div class="card-title" style="margin-top:8px;">
+        <span>Native LVGL Screen</span>
+        <span id="native-shot-badge" style="font-family:var(--mono); color:var(--muted);">--</span>
+      </div>
+      <div style="display:flex; gap:10px; align-items:flex-start;">
+        <img id="native-shot" alt="Native Tuya OS screen capture"
+          style="width:150px; height:225px; border-radius:12px; border:1px solid var(--border); background:#05060a; object-fit:cover;" />
+        <div style="display:flex; flex-direction:column; gap:6px; flex:1;">
+          <button class="primary" onclick="captureNative()" aria-label="Capture the native LVGL screen">Capture Native Screen</button>
+          <span style="font-size:11px; line-height:1.5; color:var(--muted);">Reads the live LVGL framebuffer over WS. Works while the T5 is on the native OS.</span>
+        </div>
+      </div>
+
       <div class="card-title"><span>Groq AI Quick Test</span><span id="groq-badge" style="font-family:var(--mono)">--</span></div>
       <div style="display:flex; gap:8px;">
         <select id="groq-model">
@@ -510,9 +523,10 @@
   </main>
 
   <script>
-    let homeUrl = 'http://127.0.0.1:8765/tuya_os.html?kiosk=1';
+    let homeUrl = 'http://127.0.0.1:8765/browser';
     let currentUrl = '';
     let cfgLoaded = false;
+    let lastNativeShotAt = 0;
 
     const scr = document.getElementById('scr');
     let ws = null, prevBlobUrl = null, ledState = false;
@@ -717,6 +731,22 @@
       refreshGallery();
     }
 
+    async function captureNative() {
+      const badge = document.getElementById('native-shot-badge');
+      badge.textContent = 'CAPTURING...';
+      badge.style.color = 'var(--accent)';
+      const d = await (await fetch('/api/native/snapshot', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}'
+      })).json();
+      if (!d.ok) { badge.textContent = 'T5 OFFLINE'; badge.style.color = 'var(--warn)'; return; }
+      setTimeout(() => {
+        const img = document.getElementById('native-shot');
+        img.src = '/drawings/native.png?v=' + Date.now();
+        badge.textContent = 'CAPTURED';
+        badge.style.color = 'var(--ok)';
+      }, 2600);
+    }
+
     function toggleDashMute() {
       const next = !document.getElementById('btn-mute').classList.contains('active');
       pushStreamConfig({ muted: next });
@@ -835,6 +865,11 @@
         if (!cfgLoaded && d.config) { applyConfigToUi(d.config); cfgLoaded = true; }
 
         const online = d.connectedBoards > 0;
+        if (d.nativeShotAt && d.nativeShotAt !== lastNativeShotAt) {
+          lastNativeShotAt = d.nativeShotAt;
+          const nimg = document.getElementById('native-shot');
+          if (nimg) nimg.src = d.nativeShotUrl || ('/drawings/native.png?v=' + d.nativeShotAt);
+        }
         const badge = document.getElementById('stream-badge');
         if (badge) {
           badge.textContent = !online ? 'T5 OFFLINE' : (d.t5BrowserMode ? 'CLOUD BROWSER' : 'NATIVE LVGL OS');

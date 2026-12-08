@@ -63,6 +63,7 @@ void tuya_os_display_on_ai_text(bool is_user, const char *text);
 void tuya_os_display_on_news(const char *json_payload);
 void tuya_os_display_on_sync(const char *json_payload);
 void tuya_os_display_sync_hw(int volume, bool muted, int brightness, bool led_on);
+void tuya_os_display_toast(const char *msg);
 
 /**
  * @brief Update status labels on the native setup screen.
@@ -98,6 +99,12 @@ typedef struct {
  * @brief Read current streaming & hardware decode performance telemetry.
  */
 void tuya_os_display_get_stats(tuya_os_disp_stats_t *out);
+
+/**
+ * @brief Take a full-screen RGB565 snapshot of the active LVGL screen into PSRAM.
+ *        The caller owns *out_buf and must free it with tal_psram_free().
+ */
+OPERATE_RET tuya_os_display_capture_rgb565(uint16_t **out_buf, uint16_t *out_w, uint16_t *out_h);
 
 #ifdef __cplusplus
 }
