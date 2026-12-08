@@ -124,7 +124,7 @@ static void __on_user_btn_event(char *name, TDL_BUTTON_TOUCH_EVENT_E event, void
     } else if (event == TDL_BUTTON_LONG_PRESS_START) {
         PR_NOTICE("User button long-press -> Wake AI");
         if (!tuya_os_display_is_browser_mode()) {
-            tuya_os_display_open_app(TUYA_OS_APP_ORB_AI);
+            tuya_os_display_open_app(TUYA_OS_APP_AI);
         }
         ai_mode_handle_key(TDL_BUTTON_PRESS_SINGLE_CLICK, NULL);
     }
