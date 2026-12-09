@@ -17,7 +17,7 @@
     <preview name="key" width="76" height="56" style_bg_color="0xF7F7F4" style_pad_all="4"/>
   </previews>
 
-  <view extends="lv_button" width="68" height="46" flex_flow="row" style_flex_main_place="center" style_flex_cross_place="center" style_radius="{radius_md}">
+  <view extends="lv_button" width="68" height="52" flex_flow="row" style_flex_main_place="center" style_flex_cross_place="center" style_radius="{radius_md}">
     <style name="style_card" enabled="{kind == num}"/>
     <style name="style_card_dark" enabled="{kind == num AND subject_theme_dark == 1}"/>
     <style name="style_pill_cobalt" enabled="{kind == op}"/>

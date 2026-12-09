@@ -5,7 +5,7 @@
 
     <top_bar title="Climate" right_tag="46% RH"/>
 
-    <lv_obj width="100%" height="276" style_clip_corner="true" style_pad_all="0" scrollable="false">
+    <lv_obj width="100%" height="232" style_clip_corner="true" style_pad_all="0" scrollable="false">
       <style name="style_card"/>
       <style name="style_card_dark" enabled="{subject_theme_dark == 1}"/>
 
@@ -35,7 +35,7 @@
     </lv_obj>
 
     <!-- 24h trend: LVGL chart + scale, bound later to real sensor history -->
-    <lv_obj width="100%" height="112" flex_flow="column" style_pad_all="8" style_pad_row="4" scrollable="false">
+    <lv_obj width="100%" height="124" flex_flow="column" style_pad_all="8" style_pad_row="4" scrollable="false">
       <style name="style_card"/>
       <style name="style_card_dark" enabled="{subject_theme_dark == 1}"/>
 

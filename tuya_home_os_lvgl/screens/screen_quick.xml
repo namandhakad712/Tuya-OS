@@ -1,5 +1,5 @@
 <screen permanent="true">
-  <view name="screen_quick" style_bg_color="{col_bg_dark}" style_bg_opa="100%" style_pad_all="14" scrollable="false">
+  <view name="screen_quick" style_bg_color="{col_bg_dark}" style_bg_opa="100%" style_pad_all="0" scrollable="false">
     <screen_load_event screen="screen_home" trigger="gesture_up" anim_type="over_bottom" duration="260"/>
 
     <!-- dither backdrop so the frosted cards have something real to blur -->

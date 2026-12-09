@@ -12,7 +12,7 @@
     <style name="style_clean"/>
 
     <!-- Permanent circular back button -->
-    <lv_button width="content" height="30" style_bg_color="{col_subtle_light}" style_bg_opa="100%" style_radius="{radius_pill}" style_border_width="1" style_border_color="{col_border_light}" style_pad_all="0" style_pad_left="8" style_pad_right="10" flex_flow="row" style_flex_cross_place="center" style_pad_column="4">
+    <lv_button width="content" height="40" style_bg_color="{col_subtle_light}" style_bg_opa="100%" style_radius="{radius_pill}" style_border_width="1" style_border_color="{col_border_light}" style_pad_all="0" style_pad_left="8" style_pad_right="10" flex_flow="row" style_flex_cross_place="center" style_pad_column="4">
       <style name="style_subtle_dark" enabled="{subject_theme_dark == 1}"/>
       <style name="style_pill_pressed" selector="pressed"/>
       <style name="style_press" selector="pressed"/>

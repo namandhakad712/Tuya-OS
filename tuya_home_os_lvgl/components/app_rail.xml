@@ -11,6 +11,7 @@
     <style name="tint_emerald" image_recolor="0x10B981" image_recolor_opa="100%"/>
     <style name="tint_ochre" image_recolor="0xB47B2B" image_recolor_opa="100%"/>
     <style name="tint_ink" image_recolor="0x111113" image_recolor_opa="100%"/>
+    <style name="tint_ink_dark" image_recolor="0xF5F5F7" image_recolor_opa="100%"/>
   </styles>
 
   <previews>
@@ -30,6 +31,7 @@
         <style name="tint_emerald" enabled="{accent == 'emerald'}"/>
         <style name="tint_ochre" enabled="{accent == 'ochre'}"/>
         <style name="tint_ink" enabled="{accent == 'ink'}"/>
+        <style name="tint_ink_dark" enabled="{accent == 'ink' AND subject_theme_dark == 1}"/>
       </lv_image>
     </lv_obj>
 

@@ -9,7 +9,7 @@
     <preview name="empty" width="296" height="140" style_bg_color="0xF7F7F4"/>
   </previews>
 
-  <view extends="lv_obj" width="100%" height="100%" flex_flow="column" style_flex_main_place="center" style_flex_cross_place="center" style_pad_row="8" style_pad_all="16" scrollable="false">
+  <view extends="lv_obj" width="100%" height="content" flex_flow="column" style_flex_main_place="center" style_flex_cross_place="center" style_pad_row="8" style_pad_all="16" scrollable="false">
     <style name="style_card"/>
     <style name="style_card_dark" enabled="{subject_theme_dark == 1}"/>
 
