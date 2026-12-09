@@ -35,7 +35,7 @@ extern "C" {
  * GLOBAL PROTOTYPES
  **********************/
 
-lv_obj_t * app_squircle_create(lv_obj_t * parent, const char * code, const char * label, const char * accent);
+lv_obj_t * app_squircle_create(lv_obj_t * parent, const void * icon, const char * label, const char * accent);
 
 /**********************
  *      MACROS

@@ -3,55 +3,51 @@
     <style name="style_scr"/>
     <style name="style_scr_dark" enabled="{subject_theme_dark == 1}"/>
 
-    <top_bar title="T5-AI PCB LEDs" right_tag="{'PWM ' . subject_led_pwm . '%'}"/>
+    <top_bar title="LED Studio" right_tag="{'PWM ' . subject_led_pwm . '%'}"/>
 
-    <!-- Schematic Solder-Mask Board with Central T5-E1 Chip &amp; Live Copper Traces -->
-    <lv_obj width="100%" height="168" scrollable="false">
-      <style name="style_pcb_board"/>
+    <!-- Live LED orb with mode-specific animation -->
+    <lv_obj width="100%" height="136" flex_flow="column" style_flex_main_place="center" style_flex_cross_place="center" style_pad_all="0" scrollable="false">
+      <style name="style_card"/>
+      <style name="style_card_dark" enabled="{subject_theme_dark == 1}"/>
 
-      <lv_label text="TUYA T5-AI REV 2.4" align="top_left">
-        <style name="style_txt_pcb"/>
+      <led_orb on="{subject_led_io4}" color="0x10B981" pulse="none" hidden="{subject_led_mode != 0}"/>
+      <led_orb on="{subject_led_io4}" color="0x10B981" pulse="blink" hidden="{subject_led_mode != 1}"/>
+      <led_orb on="{subject_led_io4}" color="0x10B981" pulse="chase" hidden="{subject_led_mode != 2}"/>
+      <led_orb on="{subject_led_io4}" color="0x10B981" pulse="soothe" hidden="{subject_led_mode != 3}"/>
+
+      <lv_label text="D1 / IO4 • 480MHz" align="bottom_mid" y="-4">
+        <style name="style_txt_muted"/>
       </lv_label>
-
-      <!-- Copper Trace Rails Lighting Up Dynamically -->
-      <lv_obj x="32" y="64" width="66" height="3" style_bg_color="{subject_led_io4 == 1 ? 0x10B981 : 0x1F4D3A}" style_border_width="0"/>
-      <lv_obj x="32" y="102" width="66" height="3" style_bg_color="{subject_led_io7 == 1 ? 0x294BFF : 0x1F4D3A}" style_border_width="0"/>
-      <lv_obj x="180" y="64" width="66" height="3" style_bg_color="{subject_led_io12 == 1 ? 0xEAB308 : 0x1F4D3A}" style_border_width="0"/>
-      <lv_obj x="180" y="102" width="66" height="3" style_bg_color="{subject_led_rgb == 1 ? 0xFF6B35 : 0x1F4D3A}" style_border_width="0"/>
-
-      <!-- Central T5-E1 Cortex-M33 Package -->
-      <lv_obj width="84" height="68" align="center" flex_flow="column" style_flex_main_place="center" style_flex_cross_place="center" style_bg_color="0x18181D" style_border_color="0x9CA3AF" style_border_width="1" style_radius="6" scrollable="false">
-        <lv_label text="T5-E1" style_text_color="0xFFFFFF" style_text_font="font_body_14"/>
-        <lv_label text="480MHz">
-          <style name="style_txt_pcb"/>
-        </lv_label>
-      </lv_obj>
-
-      <!-- On-Board Schematic LED Indicators -->
-      <lv_led x="16" y="56" width="16" height="16" color="0x10B981" brightness="{subject_led_io4 == 1 ? 255 : 25}"/>
-      <lv_led x="16" y="94" width="16" height="16" color="0x294BFF" brightness="{subject_led_io7 == 1 ? 255 : 25}"/>
-      <lv_led x="246" y="56" width="16" height="16" color="0xEAB308" brightness="{subject_led_io12 == 1 ? 255 : 25}"/>
-      <lv_led x="246" y="94" width="16" height="16" color="0xFF6B35" brightness="{subject_led_rgb == 1 ? 255 : 25}"/>
     </lv_obj>
 
-    <!-- 2x2 Tactile GPIO Switch Matrix -->
-    <lv_obj width="100%" height="112" flex_flow="row_wrap" style_flex_main_place="space_between" style_flex_track_place="space_between" scrollable="false">
+    <!-- Animation mode segmented pills -->
+    <lv_obj width="100%" height="30" flex_flow="row" style_flex_main_place="space_between" scrollable="false">
       <style name="style_clean"/>
-      <pcb_led_node pin_name="D1 • IO4" led_color="0x10B981" on="{subject_led_io4}">
-        <set_subject_event subject="subject_led_io4" value="{!subject_led_io4}" trigger="clicked"/>
-      </pcb_led_node>
-      <pcb_led_node pin_name="D2 • IO7" led_color="0x294BFF" on="{subject_led_io7}">
-        <set_subject_event subject="subject_led_io7" value="{!subject_led_io7}" trigger="clicked"/>
-      </pcb_led_node>
-      <pcb_led_node pin_name="D3 • IO12" led_color="0xEAB308" on="{subject_led_io12}">
-        <set_subject_event subject="subject_led_io12" value="{!subject_led_io12}" trigger="clicked"/>
-      </pcb_led_node>
-      <pcb_led_node pin_name="RGB • PWM" led_color="0xFF6B35" on="{subject_led_rgb}">
-        <set_subject_event subject="subject_led_rgb" value="{!subject_led_rgb}" trigger="clicked"/>
-      </pcb_led_node>
+      <pill_button label="Solid" tone="{subject_led_mode == 0 ? 'jet' : 'ghost'}" size="sm">
+        <set_subject_event subject="subject_led_mode" value="0" trigger="clicked"/>
+      </pill_button>
+      <pill_button label="Blink" tone="{subject_led_mode == 1 ? 'jet' : 'ghost'}" size="sm">
+        <set_subject_event subject="subject_led_mode" value="1" trigger="clicked"/>
+      </pill_button>
+      <pill_button label="Chase" tone="{subject_led_mode == 2 ? 'jet' : 'ghost'}" size="sm">
+        <set_subject_event subject="subject_led_mode" value="2" trigger="clicked"/>
+      </pill_button>
+      <pill_button label="Soothe" tone="{subject_led_mode == 3 ? 'jet' : 'ghost'}" size="sm">
+        <set_subject_event subject="subject_led_mode" value="3" trigger="clicked"/>
+      </pill_button>
     </lv_obj>
 
-    <!-- Hardware PWM Dimmer Row -->
-    <setting_slider_row title="GPIO PWM Duty" target="subject_led_pwm" min_val="10" max_val="100"/>
+    <!-- Channel rows -->
+    <lv_obj width="100%" height="152" flex_flow="column" style_pad_row="4" scrollable="false">
+      <style name="style_clean"/>
+      <led_channel_row label="D1 / IO4" color="0x10B981" target="subject_led_io4"/>
+      <led_channel_row label="D2 / IO7" color="0x294BFF" target="subject_led_io7"/>
+      <led_channel_row label="D3 / IO12" color="0xEAB308" target="subject_led_io12"/>
+      <led_channel_row label="RGB / PWM" color="0xFF6B35" target="subject_led_rgb"/>
+    </lv_obj>
+
+    <setting_slider_row title="PWM Duty" target="subject_led_pwm" min_val="10" max_val="100"/>
+
+    <nav_strip/>
   </view>
 </screen>

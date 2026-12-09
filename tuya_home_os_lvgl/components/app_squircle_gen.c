@@ -29,13 +29,13 @@
 static lv_style_t * app_squircle_style_subtle_dark_ref; /* set in create(), read by a binding callback */
 static lv_style_t * app_squircle_style_txt_sub_dark_ref; /* set in create(), read by a binding callback */
 static void app_squircle_lv_obj_0_style_enabled_cb(lv_observer_t * observer, lv_subject_t * subject);
-static void app_squircle_lv_label_1_style_enabled_cb(lv_observer_t * observer, lv_subject_t * subject);
+static void app_squircle_lv_label_0_style_enabled_cb(lv_observer_t * observer, lv_subject_t * subject);
 
 /**********************
  *   GLOBAL FUNCTIONS
  **********************/
 
-lv_obj_t * app_squircle_create(lv_obj_t * parent, const char * code, const char * label, const char * accent)
+lv_obj_t * app_squircle_create(lv_obj_t * parent, const void * icon, const char * label, const char * accent)
 {
     LV_TRACE_OBJ_CREATE("begin");
 
@@ -70,17 +70,17 @@ lv_obj_t * app_squircle_create(lv_obj_t * parent, const char * code, const char 
         app_squircle_style_subtle_dark_ref = &style_subtle_dark;
         lv_subject_add_observer_obj(subject_theme_dark, app_squircle_lv_obj_0_style_enabled_cb, lv_obj_0, NULL);
         lv_obj_add_style(lv_obj_0, &style_card_pressed, LV_STATE_PRESSED);
-        lv_obj_t * lv_label_0 = lv_label_create(lv_obj_0);
-        lv_label_set_text(lv_label_0, code);
-        lv_obj_set_style_text_font(lv_label_0, font_body_14, 0);
-        lv_obj_set_style_text_color(lv_label_0, lv_streq(accent, "coral") ? lv_color_hex(0xFF6B35) : lv_streq(accent, "emerald" ? 0x10B981 : (accent == "ochre" ? 0xB47B2B : (accent == "ink" ? 0x111113 : 0x294BFF))), 0);
+        lv_obj_t * lv_image_0 = lv_image_create(lv_obj_0);
+        lv_image_set_src(lv_image_0, icon);
+        lv_obj_set_style_image_recolor_opa(lv_image_0, (255 * 100 / 100), 0);
+        lv_obj_set_style_image_recolor(lv_image_0, lv_streq(accent, "coral") ? lv_color_hex(0xFF6B35) : lv_streq(accent, "emerald" ? 0x10B981 : (accent == "ochre" ? 0xB47B2B : (accent == "ink" ? 0x111113 : 0x294BFF))), 0);
 
-        lv_obj_t * lv_label_1 = lv_label_create(lv_button_0);
-        lv_label_set_text(lv_label_1, label);
-        lv_obj_add_style(lv_label_1, &style_txt_sub, 0);
-        lv_obj_add_style(lv_label_1, &style_txt_sub_dark, 0);
+        lv_obj_t * lv_label_0 = lv_label_create(lv_button_0);
+        lv_label_set_text(lv_label_0, label);
+        lv_obj_add_style(lv_label_0, &style_txt_sub, 0);
+        lv_obj_add_style(lv_label_0, &style_txt_sub_dark, 0);
         app_squircle_style_txt_sub_dark_ref = &style_txt_sub_dark;
-        lv_subject_add_observer_obj(subject_theme_dark, app_squircle_lv_label_1_style_enabled_cb, lv_label_1, NULL);
+        lv_subject_add_observer_obj(subject_theme_dark, app_squircle_lv_label_0_style_enabled_cb, lv_label_0, NULL);
 
         the_root = lv_button_0;
     }
@@ -102,7 +102,7 @@ static void app_squircle_lv_obj_0_style_enabled_cb(lv_observer_t * observer, lv_
     lv_obj_set_style_enabled(obj, app_squircle_style_subtle_dark_ref, 0, lv_subject_get_int(subject_theme_dark) == 1);
 }
 
-static void app_squircle_lv_label_1_style_enabled_cb(lv_observer_t * observer, lv_subject_t * subject)
+static void app_squircle_lv_label_0_style_enabled_cb(lv_observer_t * observer, lv_subject_t * subject)
 {
     LV_UNUSED(subject);
     lv_obj_t * obj = lv_observer_get_target_obj(observer);

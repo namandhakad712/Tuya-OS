@@ -32,6 +32,11 @@ extern "C" {
  **********************/
 
 typedef enum {
+    BAYER_WALLPAPER_TIMELINE_TIMELINE_BREATH = 0,
+    _BAYER_WALLPAPER_TIMELINE_CNT = 1
+}bayer_wallpaper_timeline_t;
+
+typedef enum {
     BAYER_WALLPAPER_PATTERN_PERIWINKLE_WAVE = 0,
     BAYER_WALLPAPER_PATTERN_THERMAL_OBSIDIAN = 1,
     BAYER_WALLPAPER_PATTERN_TILE_GLOBE = 2,
@@ -58,6 +63,14 @@ void bayer_wallpaper_set_pattern(lv_obj_t * obj, bayer_wallpaper_pattern_t patte
  * @return          the current option, or the first one if `obj` is not in a bayer_wallpaper
  */
 bayer_wallpaper_pattern_t bayer_wallpaper_get_pattern(lv_obj_t * obj);
+
+/**
+ * Get a timeline of a bayer_wallpaper
+ * @param obj          pointer to a bayer_wallpaper component
+ * @param timeline_id  ID of the timeline
+ * @return             pointer to the timeline or NULL if not found
+ */
+lv_anim_timeline_t * bayer_wallpaper_get_timeline(lv_obj_t * obj, bayer_wallpaper_timeline_t timeline_id);
 
 /**********************
  *      MACROS

@@ -124,6 +124,7 @@ static inline int32_t tuya_home_os_style_transition_bezier_path_helper(const lv_
  *------------------*/
 
 extern lv_obj_t * screen_ai_rabbit;
+extern lv_obj_t * screen_browser;
 extern lv_obj_t * screen_calc;
 extern lv_obj_t * screen_calendar;
 extern lv_obj_t * screen_climate;
@@ -199,7 +200,23 @@ extern lv_font_t * font_micro;
  * Images
  *----------------*/
 
-
+/* Targets: any */
+extern const void * icon_timer;
+extern const void * icon_calendar;
+extern const void * icon_radar;
+extern const void * icon_cpu;
+extern const void * icon_globe;
+extern const void * icon_brush;
+extern const void * icon_file_text;
+extern const void * icon_calculator;
+extern const void * icon_newspaper;
+extern const void * icon_lamp;
+extern const void * icon_thermometer;
+extern const void * icon_zap;
+extern const void * icon_lock;
+extern const void * icon_settings;
+extern const void * icon_mic;
+extern const void * icon_sun;
 
 /*----------------
  * Subjects
@@ -286,6 +303,7 @@ void tuya_home_os_init_gen(const char * asset_path);
 #include "components/status_island_gen.h"
 #include "components/top_bar_gen.h"
 #include "screens/screen_ai_rabbit_gen.h"
+#include "screens/screen_browser_gen.h"
 #include "screens/screen_calc_gen.h"
 #include "screens/screen_calendar_gen.h"
 #include "screens/screen_climate_gen.h"

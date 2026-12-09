@@ -54,6 +54,7 @@ static uint32_t tuya_home_os_target = TUYA_HOME_OS_COMPILE_TARGET;
  *-------------------*/
 
 lv_obj_t * screen_ai_rabbit = NULL;
+lv_obj_t * screen_browser = NULL;
 lv_obj_t * screen_calc = NULL;
 lv_obj_t * screen_calendar = NULL;
 lv_obj_t * screen_climate = NULL;
@@ -87,7 +88,39 @@ extern lv_font_t font_micro_data;
  * Images
  *----------------*/
 
-
+/* Targets: any */
+const void * icon_timer = NULL;
+extern const void * icon_timer_data;
+const void * icon_calendar = NULL;
+extern const void * icon_calendar_data;
+const void * icon_radar = NULL;
+extern const void * icon_radar_data;
+const void * icon_cpu = NULL;
+extern const void * icon_cpu_data;
+const void * icon_globe = NULL;
+extern const void * icon_globe_data;
+const void * icon_brush = NULL;
+extern const void * icon_brush_data;
+const void * icon_file_text = NULL;
+extern const void * icon_file_text_data;
+const void * icon_calculator = NULL;
+extern const void * icon_calculator_data;
+const void * icon_newspaper = NULL;
+extern const void * icon_newspaper_data;
+const void * icon_lamp = NULL;
+extern const void * icon_lamp_data;
+const void * icon_thermometer = NULL;
+extern const void * icon_thermometer_data;
+const void * icon_zap = NULL;
+extern const void * icon_zap_data;
+const void * icon_lock = NULL;
+extern const void * icon_lock_data;
+const void * icon_settings = NULL;
+extern const void * icon_settings_data;
+const void * icon_mic = NULL;
+extern const void * icon_mic_data;
+const void * icon_sun = NULL;
+extern const void * icon_sun_data;
 
 /*----------------
  * Global styles
@@ -245,7 +278,75 @@ void tuya_home_os_init_gen(const char * asset_path)
      * Images
      *----------------*/
 
-
+    /* Targets: any */
+    #if TUYA_HOME_OS_CHECK_COMPILE_TARGET(TUYA_HOME_OS_TARGET_ALL)
+    if (tuya_home_os_check_target(TUYA_HOME_OS_TARGET_ALL)) {
+        /* icon_timer */
+        if (!icon_timer) {
+            icon_timer = &icon_timer_data;
+        }
+        /* icon_calendar */
+        if (!icon_calendar) {
+            icon_calendar = &icon_calendar_data;
+        }
+        /* icon_radar */
+        if (!icon_radar) {
+            icon_radar = &icon_radar_data;
+        }
+        /* icon_cpu */
+        if (!icon_cpu) {
+            icon_cpu = &icon_cpu_data;
+        }
+        /* icon_globe */
+        if (!icon_globe) {
+            icon_globe = &icon_globe_data;
+        }
+        /* icon_brush */
+        if (!icon_brush) {
+            icon_brush = &icon_brush_data;
+        }
+        /* icon_file_text */
+        if (!icon_file_text) {
+            icon_file_text = &icon_file_text_data;
+        }
+        /* icon_calculator */
+        if (!icon_calculator) {
+            icon_calculator = &icon_calculator_data;
+        }
+        /* icon_newspaper */
+        if (!icon_newspaper) {
+            icon_newspaper = &icon_newspaper_data;
+        }
+        /* icon_lamp */
+        if (!icon_lamp) {
+            icon_lamp = &icon_lamp_data;
+        }
+        /* icon_thermometer */
+        if (!icon_thermometer) {
+            icon_thermometer = &icon_thermometer_data;
+        }
+        /* icon_zap */
+        if (!icon_zap) {
+            icon_zap = &icon_zap_data;
+        }
+        /* icon_lock */
+        if (!icon_lock) {
+            icon_lock = &icon_lock_data;
+        }
+        /* icon_settings */
+        if (!icon_settings) {
+            icon_settings = &icon_settings_data;
+        }
+        /* icon_mic */
+        if (!icon_mic) {
+            icon_mic = &icon_mic_data;
+        }
+        /* icon_sun */
+        if (!icon_sun) {
+            icon_sun = &icon_sun_data;
+        }
+    }
+    #endif
 
     /*----------------
      * Global styles
@@ -640,6 +741,22 @@ void tuya_home_os_init_gen(const char * asset_path)
      * While running in the editor skip this step to update the preview when the XML changes */
 #if defined(LV_USE_XML) && LV_USE_XML && !defined(LV_EDITOR_PREVIEW)
     /* Register images */
+    lv_xml_register_image(NULL, "icon_timer", icon_timer);
+    lv_xml_register_image(NULL, "icon_calendar", icon_calendar);
+    lv_xml_register_image(NULL, "icon_radar", icon_radar);
+    lv_xml_register_image(NULL, "icon_cpu", icon_cpu);
+    lv_xml_register_image(NULL, "icon_globe", icon_globe);
+    lv_xml_register_image(NULL, "icon_brush", icon_brush);
+    lv_xml_register_image(NULL, "icon_file_text", icon_file_text);
+    lv_xml_register_image(NULL, "icon_calculator", icon_calculator);
+    lv_xml_register_image(NULL, "icon_newspaper", icon_newspaper);
+    lv_xml_register_image(NULL, "icon_lamp", icon_lamp);
+    lv_xml_register_image(NULL, "icon_thermometer", icon_thermometer);
+    lv_xml_register_image(NULL, "icon_zap", icon_zap);
+    lv_xml_register_image(NULL, "icon_lock", icon_lock);
+    lv_xml_register_image(NULL, "icon_settings", icon_settings);
+    lv_xml_register_image(NULL, "icon_mic", icon_mic);
+    lv_xml_register_image(NULL, "icon_sun", icon_sun);
 #endif
 
 #if !defined(LV_USE_XML) || LV_USE_XML == 0
@@ -650,6 +767,7 @@ void tuya_home_os_init_gen(const char * asset_path)
      * manually from XML using lv_xml_create() */
     /* Create all the permanent screens first so that they can reference each other */
     screen_ai_rabbit = lv_obj_create(NULL);
+    screen_browser = lv_obj_create(NULL);
     screen_calc = lv_obj_create(NULL);
     screen_calendar = lv_obj_create(NULL);
     screen_climate = lv_obj_create(NULL);
@@ -663,6 +781,7 @@ void tuya_home_os_init_gen(const char * asset_path)
     screen_timer = lv_obj_create(NULL);
 
     screen_ai_rabbit_create();
+    screen_browser_create();
     screen_calc_create();
     screen_calendar_create();
     screen_climate_create();

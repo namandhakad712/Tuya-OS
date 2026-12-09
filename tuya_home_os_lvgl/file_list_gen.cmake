@@ -27,7 +27,24 @@ list(
   ${CMAKE_CURRENT_LIST_DIR}/fonts/font_micro_data.c
   ${CMAKE_CURRENT_LIST_DIR}/fonts/font_serif_32_data.c
   ${CMAKE_CURRENT_LIST_DIR}/fonts/font_serif_64_data.c
+  ${CMAKE_CURRENT_LIST_DIR}/images/icon_brush_data.c
+  ${CMAKE_CURRENT_LIST_DIR}/images/icon_calculator_data.c
+  ${CMAKE_CURRENT_LIST_DIR}/images/icon_calendar_data.c
+  ${CMAKE_CURRENT_LIST_DIR}/images/icon_cpu_data.c
+  ${CMAKE_CURRENT_LIST_DIR}/images/icon_file_text_data.c
+  ${CMAKE_CURRENT_LIST_DIR}/images/icon_globe_data.c
+  ${CMAKE_CURRENT_LIST_DIR}/images/icon_lamp_data.c
+  ${CMAKE_CURRENT_LIST_DIR}/images/icon_lock_data.c
+  ${CMAKE_CURRENT_LIST_DIR}/images/icon_mic_data.c
+  ${CMAKE_CURRENT_LIST_DIR}/images/icon_newspaper_data.c
+  ${CMAKE_CURRENT_LIST_DIR}/images/icon_radar_data.c
+  ${CMAKE_CURRENT_LIST_DIR}/images/icon_settings_data.c
+  ${CMAKE_CURRENT_LIST_DIR}/images/icon_sun_data.c
+  ${CMAKE_CURRENT_LIST_DIR}/images/icon_thermometer_data.c
+  ${CMAKE_CURRENT_LIST_DIR}/images/icon_timer_data.c
+  ${CMAKE_CURRENT_LIST_DIR}/images/icon_zap_data.c
   ${CMAKE_CURRENT_LIST_DIR}/screens/screen_ai_rabbit_gen.c
+  ${CMAKE_CURRENT_LIST_DIR}/screens/screen_browser_gen.c
   ${CMAKE_CURRENT_LIST_DIR}/screens/screen_calc_gen.c
   ${CMAKE_CURRENT_LIST_DIR}/screens/screen_calendar_gen.c
   ${CMAKE_CURRENT_LIST_DIR}/screens/screen_climate_gen.c

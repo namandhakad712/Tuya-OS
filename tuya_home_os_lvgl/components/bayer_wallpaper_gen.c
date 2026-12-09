@@ -21,6 +21,10 @@
 typedef struct {
     /* <variant>: the option index, so a binding can follow it */
     lv_subject_t * pattern;
+
+    /* Index is the <COMP>_TIMELINE_* enum. Kept here rather than the root's
+     * user_data, which stays free for the user. */
+    lv_anim_timeline_t ** timelines;
 } bayer_wallpaper_t;
 
 /***********************
@@ -31,11 +35,16 @@ typedef struct {
  *  STATIC PROTOTYPES
  **********************/
 
+static lv_anim_timeline_t * timeline_timeline_breath_create(lv_obj_t * obj);
+
 static uint32_t bayer_wallpaper_get_instance_event;
 static void bayer_wallpaper_get_instance_cb(lv_event_t * e);
 static bayer_wallpaper_t * bayer_wallpaper_get_instance(lv_obj_t * obj);
 static void bayer_wallpaper_destroy_instance(bayer_wallpaper_t * inst);
 static void bayer_wallpaper_delete_cb(lv_event_t * e);
+/* Private event code for a condition trigger. One per XML element, never per
+ * instance, so it cannot run away. */
+static lv_event_code_t bayer_wallpaper_play_timeline_event_trigger_code;
 static void bayer_wallpaper_lv_obj_1_hidden_binding_cb(lv_observer_t * observer, lv_subject_t * subject);
 static void bayer_wallpaper_lv_obj_74_hidden_binding_cb(lv_observer_t * observer, lv_subject_t * subject);
 static void bayer_wallpaper_lv_obj_135_hidden_binding_cb(lv_observer_t * observer, lv_subject_t * subject);
@@ -73,6 +82,7 @@ lv_obj_t * bayer_wallpaper_create(lv_obj_t * parent)
         lv_obj_set_scrollable(lv_obj_0, false);
         lv_obj_set_clickable(lv_obj_0, false);
 
+        if(bayer_wallpaper_play_timeline_event_trigger_code == 0) bayer_wallpaper_play_timeline_event_trigger_code = lv_event_register_id();
         lv_obj_add_style(lv_obj_0, &style_clean, 0);
         lv_obj_t * lv_obj_1 = lv_obj_create(lv_obj_0);
         lv_obj_set_width(lv_obj_1, lv_pct(100));
@@ -3673,6 +3683,15 @@ lv_obj_t * bayer_wallpaper_create(lv_obj_t * parent)
         lv_obj_set_style_radius(lv_obj_328, 1, 0);
         lv_obj_set_clickable(lv_obj_328, false);
 
+
+        /* create animation timeline(s) */
+        lv_anim_timeline_t ** at_array = lv_malloc(sizeof(lv_anim_timeline_t *) * _BAYER_WALLPAPER_TIMELINE_CNT);
+        at_array[BAYER_WALLPAPER_TIMELINE_TIMELINE_BREATH] = timeline_timeline_breath_create(lv_obj_0);
+        inst->timelines = at_array;
+
+        lv_obj_add_play_timeline_event(lv_obj_0, bayer_wallpaper_play_timeline_event_trigger_code, bayer_wallpaper_get_timeline(lv_obj_0, BAYER_WALLPAPER_TIMELINE_TIMELINE_BREATH), 0, false);
+        if(true) lv_obj_send_event(lv_obj_0, bayer_wallpaper_play_timeline_event_trigger_code, NULL);
+
         the_root = lv_obj_0;
     }
     #endif
@@ -3697,9 +3716,64 @@ bayer_wallpaper_pattern_t bayer_wallpaper_get_pattern(lv_obj_t * obj)
     return inst ? (bayer_wallpaper_pattern_t)lv_subject_get_int(inst->pattern) : (bayer_wallpaper_pattern_t)0;
 }
 
+lv_anim_timeline_t * bayer_wallpaper_get_timeline(lv_obj_t * obj, bayer_wallpaper_timeline_t timeline_id)
+{
+    if ((uint32_t)timeline_id >= _BAYER_WALLPAPER_TIMELINE_CNT) {
+        LV_LOG_WARN("bayer_wallpaper has no timeline with %d ID", timeline_id);
+        return NULL;
+    }
+
+    bayer_wallpaper_t * inst = bayer_wallpaper_get_instance(obj);
+    return inst ? inst->timelines[timeline_id] : NULL;
+}
+
 /**********************
  *   STATIC FUNCTIONS
  **********************/
+
+/* Helper function to execute animations */
+static void int_anim_exec_cb(lv_anim_t * a, int32_t v)
+{
+    uint32_t data = (lv_uintptr_t)lv_anim_get_user_data(a);
+    lv_style_prop_t prop = data >> 24;
+    lv_style_selector_t selector = data & 0x00ffffff;
+
+    lv_style_value_t style_value;
+    style_value.num = v;
+    lv_obj_set_local_style_prop(a->var, prop, style_value, selector);
+}
+
+static lv_anim_timeline_t * timeline_timeline_breath_create(lv_obj_t * obj)
+{
+    lv_anim_timeline_t * at = lv_anim_timeline_create();
+    lv_anim_timeline_set_repeat_count(at, LV_ANIM_REPEAT_INFINITE);
+    lv_anim_timeline_t * at_to_merge = NULL;
+
+    lv_anim_t a;
+    uint32_t selector_and_prop;
+
+    selector_and_prop = ((LV_STYLE_OPA & 0xff) << 24) | 0;
+    lv_anim_init(&a);
+    lv_anim_set_custom_exec_cb(&a, int_anim_exec_cb);
+    lv_anim_set_var(&a, obj);
+    lv_anim_set_values(&a, 150, 255);
+    lv_anim_set_duration(&a, 3200);
+    lv_anim_set_user_data(&a, (void *)((uintptr_t)selector_and_prop));
+    lv_anim_set_path_cb(&a, lv_anim_path_ease_in_out);
+    lv_anim_timeline_add(at, 0, &a);
+
+    selector_and_prop = ((LV_STYLE_OPA & 0xff) << 24) | 0;
+    lv_anim_init(&a);
+    lv_anim_set_custom_exec_cb(&a, int_anim_exec_cb);
+    lv_anim_set_var(&a, obj);
+    lv_anim_set_values(&a, 255, 150);
+    lv_anim_set_duration(&a, 3200);
+    lv_anim_set_user_data(&a, (void *)((uintptr_t)selector_and_prop));
+    lv_anim_set_path_cb(&a, lv_anim_path_ease_in_out);
+    lv_anim_timeline_add(at, 3200, &a);
+
+    return at;
+}
 
 static void bayer_wallpaper_get_instance_cb(lv_event_t * e)
 {
@@ -3719,6 +3793,10 @@ static bayer_wallpaper_t * bayer_wallpaper_get_instance(lv_obj_t * obj)
 static void bayer_wallpaper_destroy_instance(bayer_wallpaper_t * inst)
 {
     lv_subject_delete(inst->pattern);
+    if(inst->timelines) {
+        for(uint32_t i = 0; i < 1; i++) lv_anim_timeline_delete(inst->timelines[i]);
+        lv_free(inst->timelines);
+    }
     lv_free(inst);
 }
 

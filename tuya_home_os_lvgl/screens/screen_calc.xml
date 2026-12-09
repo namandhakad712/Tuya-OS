@@ -5,43 +5,48 @@
 
     <top_bar title="Calculator" right_tag="BRAUN"/>
 
-    <!-- Display Tape -->
-    <lv_obj width="100%" height="88" flex_flow="column" style_flex_main_place="end" style_flex_cross_place="end" scrollable="false">
+    <!-- Display tape: full expression + result -->
+    <lv_obj width="100%" height="96" flex_flow="column" style_flex_main_place="center" style_flex_cross_place="end" style_pad_all="12" scrollable="false">
       <style name="style_card"/>
       <style name="style_card_dark" enabled="{subject_theme_dark == 1}"/>
-      <lv_label text="{subject_calc_display}">
-        <style name="style_txt_hero"/>
+      <lv_label bind_text="{subject_calc_expr}">
+        <style name="style_txt_stat"/>
         <style name="style_txt_dark" enabled="{subject_theme_dark == 1}"/>
+      </lv_label>
+      <lv_label text="{'= ' . subject_calc_display}">
+        <style name="style_txt_sub"/>
       </lv_label>
     </lv_obj>
 
     <!-- 4x5 Tactile Matrix -->
-    <lv_obj width="100%" height="266" flex_flow="row_wrap" style_flex_main_place="space_between" style_flex_track_place="space_between" scrollable="false">
+    <lv_obj width="100%" height="258" flex_flow="row_wrap" style_flex_main_place="space_between" style_flex_track_place="space_between" scrollable="false">
       <style name="style_clean"/>
-      <calc_key label="C" kind="op"><set_subject_event subject="subject_calc_display" value="0" trigger="clicked"/></calc_key>
-      <calc_key label="(" kind="op"/>
-      <calc_key label=")" kind="op"/>
-      <calc_key label="/" kind="op"/>
+      <calc_key label="C" kind="op"><set_subject_event subject="subject_calc_expr" value="0" trigger="clicked"/></calc_key>
+      <calc_key label="(" kind="op"><set_subject_event subject="subject_calc_expr" value="{subject_calc_expr . '('}" trigger="clicked"/></calc_key>
+      <calc_key label=")" kind="op"><set_subject_event subject="subject_calc_expr" value="{subject_calc_expr . ')'}" trigger="clicked"/></calc_key>
+      <calc_key label="/" kind="op"><set_subject_event subject="subject_calc_expr" value="{subject_calc_expr . '/'}" trigger="clicked"/></calc_key>
 
-      <calc_key label="7" kind="num"><set_subject_event subject="subject_calc_display" value="7" trigger="clicked"/></calc_key>
-      <calc_key label="8" kind="num"><set_subject_event subject="subject_calc_display" value="8" trigger="clicked"/></calc_key>
-      <calc_key label="9" kind="num"><set_subject_event subject="subject_calc_display" value="9" trigger="clicked"/></calc_key>
-      <calc_key label="x" kind="op"/>
+      <calc_key label="7" kind="num"><set_subject_event subject="subject_calc_expr" value="{subject_calc_expr . '7'}" trigger="clicked"/></calc_key>
+      <calc_key label="8" kind="num"><set_subject_event subject="subject_calc_expr" value="{subject_calc_expr . '8'}" trigger="clicked"/></calc_key>
+      <calc_key label="9" kind="num"><set_subject_event subject="subject_calc_expr" value="{subject_calc_expr . '9'}" trigger="clicked"/></calc_key>
+      <calc_key label="x" kind="op"><set_subject_event subject="subject_calc_expr" value="{subject_calc_expr . '*'}" trigger="clicked"/></calc_key>
 
-      <calc_key label="4" kind="num"><set_subject_event subject="subject_calc_display" value="4" trigger="clicked"/></calc_key>
-      <calc_key label="5" kind="num"><set_subject_event subject="subject_calc_display" value="5" trigger="clicked"/></calc_key>
-      <calc_key label="6" kind="num"><set_subject_event subject="subject_calc_display" value="6" trigger="clicked"/></calc_key>
-      <calc_key label="-" kind="op"/>
+      <calc_key label="4" kind="num"><set_subject_event subject="subject_calc_expr" value="{subject_calc_expr . '4'}" trigger="clicked"/></calc_key>
+      <calc_key label="5" kind="num"><set_subject_event subject="subject_calc_expr" value="{subject_calc_expr . '5'}" trigger="clicked"/></calc_key>
+      <calc_key label="6" kind="num"><set_subject_event subject="subject_calc_expr" value="{subject_calc_expr . '6'}" trigger="clicked"/></calc_key>
+      <calc_key label="-" kind="op"><set_subject_event subject="subject_calc_expr" value="{subject_calc_expr . '-'}" trigger="clicked"/></calc_key>
 
-      <calc_key label="1" kind="num"><set_subject_event subject="subject_calc_display" value="1" trigger="clicked"/></calc_key>
-      <calc_key label="2" kind="num"><set_subject_event subject="subject_calc_display" value="2" trigger="clicked"/></calc_key>
-      <calc_key label="3" kind="num"><set_subject_event subject="subject_calc_display" value="3" trigger="clicked"/></calc_key>
-      <calc_key label="+" kind="op"/>
+      <calc_key label="1" kind="num"><set_subject_event subject="subject_calc_expr" value="{subject_calc_expr . '1'}" trigger="clicked"/></calc_key>
+      <calc_key label="2" kind="num"><set_subject_event subject="subject_calc_expr" value="{subject_calc_expr . '2'}" trigger="clicked"/></calc_key>
+      <calc_key label="3" kind="num"><set_subject_event subject="subject_calc_expr" value="{subject_calc_expr . '3'}" trigger="clicked"/></calc_key>
+      <calc_key label="+" kind="op"><set_subject_event subject="subject_calc_expr" value="{subject_calc_expr . '+'}" trigger="clicked"/></calc_key>
 
-      <calc_key label="0" kind="num"><set_subject_event subject="subject_calc_display" value="0" trigger="clicked"/></calc_key>
-      <calc_key label="." kind="num"/>
-      <calc_key label="DEL" kind="op"><set_subject_event subject="subject_calc_display" value="0" trigger="clicked"/></calc_key>
+      <calc_key label="0" kind="num"><set_subject_event subject="subject_calc_expr" value="{subject_calc_expr . '0'}" trigger="clicked"/></calc_key>
+      <calc_key label="." kind="num"><set_subject_event subject="subject_calc_expr" value="{subject_calc_expr . '.'}" trigger="clicked"/></calc_key>
+      <calc_key label="DEL" kind="op"><set_subject_event subject="subject_calc_expr" value="0" trigger="clicked"/></calc_key>
       <calc_key label="=" kind="eq"/>
     </lv_obj>
+
+    <nav_strip/>
   </view>
 </screen>

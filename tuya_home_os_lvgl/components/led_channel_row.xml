@@ -1,0 +1,27 @@
+<component>
+  <api>
+    <prop name="label" type="string" default="D1 / IO4" help="Channel label"/>
+    <prop name="color" type="color" default="0x10B981" help="Channel color dot"/>
+    <prop name="target" type="subject" help="0/1 subject for the channel"/>
+  </api>
+
+  <previews>
+    <preview name="channel" width="290" height="44" style_bg_color="0xF7F7F4" style_pad_all="4"/>
+  </previews>
+
+  <view extends="lv_obj" width="100%" height="42" flex_flow="row" style_flex_main_place="space_between" style_flex_cross_place="center" style_pad_left="12" style_pad_right="8" scrollable="false">
+    <style name="style_subtle"/>
+    <style name="style_subtle_dark" enabled="{subject_theme_dark == 1}"/>
+
+    <lv_obj width="content" height="content" flex_flow="row" style_flex_cross_place="center" style_pad_column="10" clickable="false" scrollable="false">
+      <style name="style_clean"/>
+      <lv_obj width="10" height="10" style_radius="{radius_pill}" style_border_width="0" style_bg_color="{color}" style_bg_opa="100%"/>
+      <lv_label text="{label}">
+        <style name="style_txt_body"/>
+        <style name="style_txt_dark" enabled="{subject_theme_dark == 1}"/>
+      </lv_label>
+    </lv_obj>
+
+    <lv_switch width="42" height="22" bind_checked="{target}" style_bg_color="0xCECEC5" style_bg_color-indicator-checked="{col_emerald}" style_bg_color-knob="0xFFFFFF"/>
+  </view>
+</component>

@@ -5,7 +5,7 @@
 
     <top_bar title="Notes &amp; Dispatch" right_tag="SYNC"/>
 
-    <lv_obj width="100%" height="398" flex_flow="column" style_pad_row="8" scrollable="true">
+    <lv_obj width="100%" height="372" flex_flow="column" style_pad_row="8" scrollable="true">
       <style name="style_clean"/>
 
       <note_card title="Tuya T5-AI Pinout" snippet="GPIO 4, 7, 12 LEDs • GPIO 15 PWM RGB" date_tag="Today"/>
@@ -19,5 +19,6 @@
         <style name="style_card_dark" enabled="{subject_theme_dark == 1}"/>
       </lv_textarea>
     </lv_obj>
+    <nav_strip/>
   </view>
 </screen>

@@ -1,0 +1,42 @@
+<component>
+  <api>
+    <prop name="on" type="int" bindable="true" default="1" help="1 = channel enabled"/>
+    <prop name="color" type="color" default="0x10B981" help="Orb color"/>
+    <prop name="pulse" type="string" default="none" help="none | blink | chase | soothe"/>
+  </api>
+
+  <previews>
+    <preview name="orb" width="160" height="160" style_bg_color="0x050507"/>
+  </previews>
+
+  <animations>
+    <timeline name="timeline_blink" repeat_count="infinite">
+      <animation prop="opa" target="self" start="255" end="40" duration="320" easing="ease_in_out"/>
+      <animation prop="opa" target="self" start="40" end="255" duration="320" delay="320" easing="ease_in_out"/>
+    </timeline>
+    <timeline name="timeline_soothe" repeat_count="infinite">
+      <animation prop="opa" target="self" start="120" end="255" duration="2400" easing="ease_in_out"/>
+      <animation prop="opa" target="self" start="255" end="120" duration="2400" delay="2400" easing="ease_in_out"/>
+    </timeline>
+    <timeline name="timeline_chase" repeat_count="infinite">
+      <animation prop="bg_color" target="orb" start="0x10B981" end="0x294BFF" duration="900" easing="linear"/>
+      <animation prop="bg_color" target="orb" start="0x294BFF" end="0xFF6B35" duration="900" delay="900" easing="linear"/>
+      <animation prop="bg_color" target="orb" start="0xFF6B35" end="0x10B981" duration="900" delay="1800" easing="linear"/>
+    </timeline>
+  </animations>
+
+  <view extends="lv_obj" width="140" height="140" style_bg_opa="0" style_border_width="0" style_pad_all="0" clickable="false" scrollable="false">
+    <play_timeline_event timeline="timeline_blink" target="self" trigger="{pulse == 'blink' AND on == 1}"/>
+    <play_timeline_event timeline="timeline_soothe" target="self" trigger="{pulse == 'soothe' AND on == 1}"/>
+    <play_timeline_event timeline="timeline_chase" target="self" trigger="{pulse == 'chase' AND on == 1}"/>
+
+    <lv_obj width="120" height="120" align="center" style_radius="{radius_pill}" style_border_width="0"
+            style_bg_color="{color}" style_bg_opa="{on == 1 ? 26 : 10}" clickable="false"/>
+    <lv_obj width="86" height="86" align="center" style_radius="{radius_pill}" style_border_width="0"
+            style_bg_color="{color}" style_bg_opa="{on == 1 ? 56 : 20}" clickable="false"/>
+    <lv_obj width="56" height="56" align="center" style_radius="{radius_pill}" style_border_width="0"
+            style_bg_color="{color}" style_bg_opa="{on == 1 ? 140 : 46}" clickable="false"/>
+    <lv_obj name="orb" width="34" height="34" align="center" style_radius="{radius_pill}" style_border_width="0"
+            style_bg_color="{on == 1 ? color : 0x2A3340}" style_bg_opa="100%" clickable="false"/>
+  </view>
+</component>

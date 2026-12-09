@@ -56,5 +56,6 @@
         <style name="style_txt_emerald"/>
       </lv_label>
     </lv_obj>
+    <nav_strip/>
   </view>
 </screen>
