@@ -1,0 +1,26 @@
+<screen permanent="true">
+  <view name="screen_calendar" flex_flow="column" style_flex_main_place="space_between" scrollable="false">
+    <style name="style_scr"/>
+    <style name="style_scr_dark" enabled="{subject_theme_dark == 1}"/>
+
+    <top_bar title="December 2026" right_tag="TODAY 09"/>
+
+    <!-- Native LVGL 9.6 Calendar Widget -->
+    <lv_calendar width="100%" height="236" today_year="2026" today_month="12" today_day="9" shown_year="2026" shown_month="12" style_radius="{radius_card}" style_border_width="1" style_border_color="{col_border_light}">
+      <style name="style_card"/>
+      <style name="style_card_dark" enabled="{subject_theme_dark == 1}"/>
+    </lv_calendar>
+
+    <!-- Daily Agenda Stack -->
+    <lv_obj width="100%" height="164" flex_flow="column" style_pad_row="6" scrollable="true">
+      <style name="style_card"/>
+      <style name="style_card_dark" enabled="{subject_theme_dark == 1}"/>
+
+      <lv_label text="UPCOMING AGENDA">
+        <style name="style_txt_cobalt"/>
+      </lv_label>
+      <agenda_row time="19:00" title="Tuya T5 LVGL Flash" rail_color="0x294BFF"/>
+      <agenda_row time="21:15" title="PCB GPIO Bench Test" rail_color="0x10B981"/>
+    </lv_obj>
+  </view>
+</screen>

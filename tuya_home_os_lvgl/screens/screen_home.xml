@@ -1,0 +1,60 @@
+<screen permanent="true">
+  <view name="screen_home" flex_flow="column" style_flex_main_place="space_between" scrollable="false">
+    <style name="style_scr"/>
+    <style name="style_scr_dark" enabled="{subject_theme_dark == 1}"/>
+
+    <status_island pill_text="24C • T5 Ready" tone="idle"/>
+
+    <!-- Hero Bayer Halftone Card (Tap to Open Lock / Wallpaper Studio) -->
+    <lv_button width="100%" height="114" style_clip_corner="true" style_pad_all="0">
+      <style name="style_card"/>
+      <style name="style_card_dark" enabled="{subject_theme_dark == 1}"/>
+      <screen_load_event screen="screen_lock" trigger="clicked" anim_type="over_bottom" duration="260"/>
+
+      <bayer_wallpaper pattern="{subject_lock_wp == 1 ? thermal_obsidian : (subject_lock_wp == 2 ? tile_globe : (subject_lock_wp == 3 ? botanical_stem : (subject_lock_wp == 4 ? ochre_arch : (subject_lock_wp == 5 ? mono_grid : periwinkle_wave))))}"/>
+
+      <lv_label text="{subject_date_str}" align="top_left" x="12" y="10">
+        <style name="style_txt_cobalt"/>
+      </lv_label>
+      <lv_label text="{subject_time_str}" align="bottom_left" x="12" y="-12">
+        <style name="style_txt_hero"/>
+        <style name="style_txt_dark" enabled="{subject_theme_dark == 1 OR subject_lock_wp == 1 OR subject_lock_wp == 2}"/>
+      </lv_label>
+      <lv_label text="480MHz • LVGL 9.6" align="bottom_right" x="-12" y="-12">
+        <style name="style_txt_sub"/>
+      </lv_label>
+    </lv_button>
+
+    <!-- 4x2 Tactile App Squircle Grid -->
+    <lv_obj width="100%" height="156" flex_flow="row_wrap" style_flex_main_place="space_between" style_flex_track_place="space_between" scrollable="false">
+      <style name="style_clean"/>
+
+      <app_squircle code="TM" label="Timer" accent="cobalt">
+        <screen_load_event screen="screen_timer" trigger="clicked" anim_type="move_left" duration="220"/>
+      </app_squircle>
+      <app_squircle code="CL" label="Calendar" accent="coral">
+        <screen_load_event screen="screen_calendar" trigger="clicked" anim_type="move_left" duration="220"/>
+      </app_squircle>
+      <app_squircle code="RF" label="Radar" accent="cobalt">
+        <screen_load_event screen="screen_radar" trigger="clicked" anim_type="move_left" duration="220"/>
+      </app_squircle>
+      <app_squircle code="IO" label="PCB LED" accent="emerald">
+        <screen_load_event screen="screen_pcb_led" trigger="clicked" anim_type="move_left" duration="220"/>
+      </app_squircle>
+      <app_squircle code="LT" label="Dimmer" accent="ochre">
+        <screen_load_event screen="screen_dimmer" trigger="clicked" anim_type="move_left" duration="220"/>
+      </app_squircle>
+      <app_squircle code="22" label="Climate" accent="coral">
+        <screen_load_event screen="screen_climate" trigger="clicked" anim_type="move_left" duration="220"/>
+      </app_squircle>
+      <app_squircle code="=" label="Calc" accent="ink">
+        <screen_load_event screen="screen_calc" trigger="clicked" anim_type="move_left" duration="220"/>
+      </app_squircle>
+      <app_squircle code="NT" label="Notes" accent="ochre">
+        <screen_load_event screen="screen_notes" trigger="clicked" anim_type="move_left" duration="220"/>
+      </app_squircle>
+    </lv_obj>
+
+    <bottom_dock/>
+  </view>
+</screen>

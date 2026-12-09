@@ -1,0 +1,43 @@
+<screen permanent="true">
+  <view name="screen_climate" flex_flow="column" style_flex_main_place="space_between" scrollable="false">
+    <style name="style_scr"/>
+    <style name="style_scr_dark" enabled="{subject_theme_dark == 1}"/>
+
+    <top_bar title="Climate" right_tag="46% RH"/>
+
+    <lv_obj width="100%" height="292" style_clip_corner="true" style_pad_all="0" scrollable="false">
+      <style name="style_card"/>
+      <style name="style_card_dark" enabled="{subject_theme_dark == 1}"/>
+
+      <bayer_wallpaper pattern="periwinkle_wave"/>
+
+      <lv_obj width="100%" height="100%" flex_flow="column" style_flex_main_place="space_between" style_flex_cross_place="center" style_pad_all="16" scrollable="false">
+        <style name="style_clean"/>
+        <lv_label text="TARGET TEMPERATURE">
+          <style name="style_txt_cobalt"/>
+        </lv_label>
+
+        <lv_label text="{(subject_climate_temp10 / 10) . '.' . (subject_climate_temp10 % 10) . 'C'}">
+          <style name="style_txt_hero"/>
+          <style name="style_txt_dark" enabled="{subject_theme_dark == 1}"/>
+        </lv_label>
+
+        <lv_obj width="content" height="content" flex_flow="row" style_pad_column="16" scrollable="false">
+          <style name="style_clean"/>
+          <pill_button label=" - 0.5 " tone="ghost" size="md">
+            <set_subject_event subject="subject_climate_temp10" value="{subject_climate_temp10 - 5}" trigger="clicked"/>
+          </pill_button>
+          <pill_button label=" + 0.5 " tone="jet" size="md">
+            <set_subject_event subject="subject_climate_temp10" value="{subject_climate_temp10 + 5}" trigger="clicked"/>
+          </pill_button>
+        </lv_obj>
+      </lv_obj>
+    </lv_obj>
+
+    <lv_obj width="100%" height="content" flex_flow="row" style_flex_main_place="space_between" scrollable="false">
+      <style name="style_clean"/>
+      <editorial_stat_card kicker="INDOOR" value_text="23.0C" footer="STABLE" accent="emerald"/>
+      <editorial_stat_card kicker="AIR AQI" value_text="28" footer="CLEAN" accent="cobalt"/>
+    </lv_obj>
+  </view>
+</screen>

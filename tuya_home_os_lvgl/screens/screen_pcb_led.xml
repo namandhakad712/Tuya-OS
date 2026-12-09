@@ -1,0 +1,49 @@
+<screen permanent="true">
+  <view name="screen_pcb_led" flex_flow="column" style_flex_main_place="space_between" scrollable="false">
+    <style name="style_scr"/>
+    <style name="style_scr_dark" enabled="{subject_theme_dark == 1}"/>
+
+    <top_bar title="T5-AI PCB LEDs" right_tag="{'PWM ' . subject_led_pwm . '%'}"/>
+
+    <!-- Schematic Solder-Mask Board with Central T5-E1 Chip & Live Copper Traces -->
+    <lv_obj width="100%" height="168" scrollable="false">
+      <style name="style_pcb_board"/>
+
+      <lv_label text="TUYA T5-AI REV 2.4" align="top_left">
+        <style name="style_txt_pcb"/>
+      </lv_label>
+
+      <!-- Copper Trace Rails Lighting Up Dynamically -->
+      <lv_obj x="32" y="64" width="66" height="3" style_bg_color="{subject_led_io4 == 1 ? 0x10B981 : 0x1F4D3A}" style_border_width="0"/>
+      <lv_obj x="32" y="102" width="66" height="3" style_bg_color="{subject_led_io7 == 1 ? 0x294BFF : 0x1F4D3A}" style_border_width="0"/>
+      <lv_obj x="180" y="64" width="66" height="3" style_bg_color="{subject_led_io12 == 1 ? 0xEAB308 : 0x1F4D3A}" style_border_width="0"/>
+      <lv_obj x="180" y="102" width="66" height="3" style_bg_color="{subject_led_rgb == 1 ? 0xFF6B35 : 0x1F4D3A}" style_border_width="0"/>
+
+      <!-- Central T5-E1 Cortex-M33 Package -->
+      <lv_obj width="84" height="68" align="center" flex_flow="column" style_flex_main_place="center" style_flex_cross_place="center" style_bg_color="0x18181D" style_border_color="0x9CA3AF" style_border_width="1" style_radius="6" scrollable="false">
+        <lv_label text="T5-E1" style_text_color="0xFFFFFF" style_text_font="lv_font_montserrat_14"/>
+        <lv_label text="480MHz">
+          <style name="style_txt_pcb"/>
+        </lv_label>
+      </lv_obj>
+
+      <!-- On-Board Schematic LED Indicators -->
+      <lv_led x="16" y="56" width="16" height="16" color="0x10B981" brightness="{subject_led_io4 == 1 ? 255 : 25}"/>
+      <lv_led x="16" y="94" width="16" height="16" color="0x294BFF" brightness="{subject_led_io7 == 1 ? 255 : 25}"/>
+      <lv_led x="246" y="56" width="16" height="16" color="0xEAB308" brightness="{subject_led_io12 == 1 ? 255 : 25}"/>
+      <lv_led x="246" y="94" width="16" height="16" color="0xFF6B35" brightness="{subject_led_rgb == 1 ? 255 : 25}"/>
+    </lv_obj>
+
+    <!-- 2x2 Tactile GPIO Switch Matrix -->
+    <lv_obj width="100%" height="112" flex_flow="row_wrap" style_flex_main_place="space_between" style_flex_track_place="space_between" scrollable="false">
+      <style name="style_clean"/>
+      <pcb_led_node pin_name="D1 • IO4" led_color="0x10B981" gpio_subj="subject_led_io4"/>
+      <pcb_led_node pin_name="D2 • IO7" led_color="0x294BFF" gpio_subj="subject_led_io7"/>
+      <pcb_led_node pin_name="D3 • IO12" led_color="0xEAB308" gpio_subj="subject_led_io12"/>
+      <pcb_led_node pin_name="RGB • PWM" led_color="0xFF6B35" gpio_subj="subject_led_rgb"/>
+    </lv_obj>
+
+    <!-- Hardware PWM Dimmer Row -->
+    <setting_slider_row title="GPIO PWM Duty" target="subject_led_pwm" min_val="10" max_val="100"/>
+  </view>
+</screen>

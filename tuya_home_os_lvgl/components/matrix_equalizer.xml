@@ -1,0 +1,38 @@
+<component>
+  <api>
+    <prop name="title" type="string" default="Speaker Gain" help="Meter label"/>
+    <prop name="level_subj" type="subject" help="0..100 numeric subject"/>
+  </api>
+
+  <previews>
+    <preview name="eq_card" width="296" height="92" style_bg_color="0xF7F7F4" style_pad_all="6"/>
+  </previews>
+
+  <view extends="lv_obj" width="100%" height="content" flex_flow="column" style_pad_row="8" scrollable="false">
+    <style name="style_card"/>
+    <style name="style_card_dark" enabled="{subject_theme_dark == 1}"/>
+
+    <lv_obj width="100%" height="content" flex_flow="row" style_flex_main_place="space_between" scrollable="false">
+      <style name="style_clean"/>
+      <lv_label text="{title}">
+        <style name="style_txt_body"/>
+        <style name="style_txt_dark" enabled="{subject_theme_dark == 1}"/>
+      </lv_label>
+      <lv_label text="{level_subj . '%'}">
+        <style name="style_txt_cobalt"/>
+      </lv_label>
+    </lv_obj>
+
+    <lv_obj width="100%" height="26" flex_flow="row" style_flex_main_place="space_between" style_flex_cross_place="end" scrollable="false">
+      <style name="style_clean"/>
+      <lv_obj width="28" height="8"  style_radius="2" style_border_width="0" style_bg_color="{level_subj GE 12 ? 0x294BFF : 0xCECEC5}"/>
+      <lv_obj width="28" height="11" style_radius="2" style_border_width="0" style_bg_color="{level_subj GE 25 ? 0x294BFF : 0xCECEC5}"/>
+      <lv_obj width="28" height="14" style_radius="2" style_border_width="0" style_bg_color="{level_subj GE 37 ? 0x294BFF : 0xCECEC5}"/>
+      <lv_obj width="28" height="17" style_radius="2" style_border_width="0" style_bg_color="{level_subj GE 50 ? 0x294BFF : 0xCECEC5}"/>
+      <lv_obj width="28" height="20" style_radius="2" style_border_width="0" style_bg_color="{level_subj GE 62 ? 0x294BFF : 0xCECEC5}"/>
+      <lv_obj width="28" height="22" style_radius="2" style_border_width="0" style_bg_color="{level_subj GE 75 ? 0x294BFF : 0xCECEC5}"/>
+      <lv_obj width="28" height="24" style_radius="2" style_border_width="0" style_bg_color="{level_subj GE 87 ? 0xFF6B35 : 0xCECEC5}"/>
+      <lv_obj width="28" height="26" style_radius="2" style_border_width="0" style_bg_color="{level_subj GE 95 ? 0xFF6B35 : 0xCECEC5}"/>
+    </lv_obj>
+  </view>
+</component>

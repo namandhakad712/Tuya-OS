@@ -1,0 +1,31 @@
+<screen permanent="true">
+  <view name="screen_settings" flex_flow="column" style_flex_main_place="space_between" scrollable="false">
+    <style name="style_scr"/>
+    <style name="style_scr_dark" enabled="{subject_theme_dark == 1}"/>
+
+    <top_bar title="Settings" right_tag="OS v3.0"/>
+
+    <lv_obj width="100%" height="404" flex_flow="column" style_pad_row="8" scrollable="true">
+      <style name="style_clean"/>
+
+      <emerald_switch title="Obsidian Dark Mode" subtitle="OLED Thermal Theme" target="subject_theme_dark"/>
+      <setting_slider_row title="ILI9488 Backlight" target="subject_backlight" min_val="20" max_val="100"/>
+      <matrix_equalizer title="Speaker Gain" level_subj="subject_volume"/>
+      <emerald_switch title="Wi-Fi 6 (2.4 GHz)" subtitle="Connected • 72 Mbps" target="subject_wifi_on"/>
+      <emerald_switch title="Bluetooth 5.4 LE" subtitle="Radar Scanner Ready" target="subject_ble_on"/>
+      <emerald_switch title="Touch Haptics" subtitle="640Hz Piezo Click" target="subject_haptics_on"/>
+
+      <!-- PSRAM Hardware Telemetry -->
+      <lv_obj width="100%" height="content" flex_flow="column" style_pad_row="6" scrollable="false">
+        <style name="style_card"/>
+        <style name="style_card_dark" enabled="{subject_theme_dark == 1}"/>
+        <lv_obj width="100%" height="content" flex_flow="row" style_flex_main_place="space_between" scrollable="false">
+          <style name="style_clean"/>
+          <lv_label text="PSRAM USAGE"><style name="style_txt_sub"/></lv_label>
+          <lv_label text="2.1 / 16.0 MB"><style name="style_txt_cobalt"/></lv_label>
+        </lv_obj>
+        <lv_bar width="100%" height="8" min_value="0" max_value="100" value="14" style_bg_color="0xE5E5DF" style_bg_color-indicator="{col_cobalt}"/>
+      </lv_obj>
+    </lv_obj>
+  </view>
+</screen>

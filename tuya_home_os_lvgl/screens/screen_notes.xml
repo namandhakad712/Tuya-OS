@@ -1,0 +1,23 @@
+<screen permanent="true">
+  <view name="screen_notes" flex_flow="column" style_flex_main_place="space_between" scrollable="false">
+    <style name="style_scr"/>
+    <style name="style_scr_dark" enabled="{subject_theme_dark == 1}"/>
+
+    <top_bar title="Notes &amp; Dispatch" right_tag="SYNC"/>
+
+    <lv_obj width="100%" height="398" flex_flow="column" style_pad_row="8" scrollable="true">
+      <style name="style_clean"/>
+
+      <note_card title="Tuya T5-AI Pinout" snippet="GPIO 4, 7, 12 LEDs • GPIO 15 PWM RGB" date_tag="Today"/>
+      <note_card title="LVGL 9.6 CLI Build" snippet="Run lvglpro validate . then generate ." date_tag="Dec 09"/>
+
+      <news_dispatch_card category="HARDWARE • 3 MIN" headline="Edge AI Chips Shrink to 480MHz Cortex-M33"/>
+      <news_dispatch_card category="DESIGN • 4 MIN" headline="Ordered Bayer Halftone on RGB565 Displays"/>
+
+      <lv_textarea width="100%" height="78" placeholder_text="Quick scratchpad note..." style_radius="{radius_md}">
+        <style name="style_card"/>
+        <style name="style_card_dark" enabled="{subject_theme_dark == 1}"/>
+      </lv_textarea>
+    </lv_obj>
+  </view>
+</screen>

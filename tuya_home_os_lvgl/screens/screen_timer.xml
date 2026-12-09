@@ -1,0 +1,41 @@
+<screen permanent="true">
+  <view name="screen_timer" flex_flow="column" style_flex_main_place="space_between" scrollable="false">
+    <style name="style_scr"/>
+    <style name="style_scr_dark" enabled="{subject_theme_dark == 1}"/>
+
+    <top_bar title="Timer Suite" right_tag="{subject_pomo_running == 1 ? 'RUNNING' : 'READY'}"/>
+
+    <lv_obj width="100%" height="292" flex_flow="column" style_flex_main_place="space_between" style_flex_cross_place="center" scrollable="false">
+      <style name="style_card"/>
+      <style name="style_card_dark" enabled="{subject_theme_dark == 1}"/>
+
+      <pomo_dial_arc caption="POMODORO FOCUS" unit_suffix=":00" value_subj="subject_pomo_min" min_val="5" max_val="60"/>
+
+      <lv_obj width="100%" height="content" flex_flow="row" style_flex_main_place="space_between" scrollable="false">
+        <style name="style_clean"/>
+        <pill_button label="25m Focus" tone="ghost" size="sm">
+          <set_subject_event subject="subject_pomo_min" value="25" trigger="clicked"/>
+        </pill_button>
+        <pill_button label="5m Break" tone="ghost" size="sm">
+          <set_subject_event subject="subject_pomo_min" value="5" trigger="clicked"/>
+        </pill_button>
+        <pill_button label="15m Rest" tone="ghost" size="sm">
+          <set_subject_event subject="subject_pomo_min" value="15" trigger="clicked"/>
+        </pill_button>
+      </lv_obj>
+    </lv_obj>
+
+    <lv_obj width="100%" height="content" flex_flow="row" style_flex_main_place="space_between" style_pad_column="8" scrollable="false">
+      <style name="style_clean"/>
+      <pill_button label="{subject_pomo_running == 1 ? 'Pause Focus' : 'Start Focus'}" tone="jet" size="md">
+        <set_subject_event subject="subject_pomo_running" value="{!subject_pomo_running}" trigger="clicked"/>
+      </pill_button>
+      <pill_button label="Reset 25m" tone="ghost" size="md">
+        <set_subject_event subject="subject_pomo_min" value="25" trigger="clicked"/>
+        <set_subject_event subject="subject_pomo_running" value="0" trigger="clicked"/>
+      </pill_button>
+    </lv_obj>
+
+    <matrix_equalizer title="Focus Intensity" level_subj="subject_pomo_min"/>
+  </view>
+</screen>

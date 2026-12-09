@@ -1,0 +1,30 @@
+<component>
+  <api>
+    <prop name="title" type="string" default="ILI9488 Backlight" help="Slider title"/>
+    <prop name="target" type="subject" help="Bound integer subject"/>
+    <prop name="min_val" type="int" default="10" help="Slider minimum"/>
+    <prop name="max_val" type="int" default="100" help="Slider maximum"/>
+  </api>
+
+  <previews>
+    <preview name="slider_row" width="296" height="68" style_bg_color="0xF7F7F4" style_pad_all="4"/>
+  </previews>
+
+  <view extends="lv_obj" width="100%" height="content" flex_flow="column" style_pad_row="8" scrollable="false">
+    <style name="style_card"/>
+    <style name="style_card_dark" enabled="{subject_theme_dark == 1}"/>
+
+    <lv_obj width="100%" height="content" flex_flow="row" style_flex_main_place="space_between" scrollable="false">
+      <style name="style_clean"/>
+      <lv_label text="{title}">
+        <style name="style_txt_body"/>
+        <style name="style_txt_dark" enabled="{subject_theme_dark == 1}"/>
+      </lv_label>
+      <lv_label text="{target . '%'}">
+        <style name="style_txt_cobalt"/>
+      </lv_label>
+    </lv_obj>
+
+    <lv_slider width="100%" height="8" min_value="{min_val}" max_value="{max_val}" bind_value="{target}" style_bg_color="0xE5E5DF" style_bg_color-indicator="{col_cobalt}" style_bg_color-knob="{col_cobalt}"/>
+  </view>
+</component>

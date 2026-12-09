@@ -1,0 +1,362 @@
+<component>
+  <api>
+    <variants>
+      <variant name="pattern" options="periwinkle_wave thermal_obsidian tile_globe botanical_stem ochre_arch mono_grid" default="periwinkle_wave"/>
+    </variants>
+  </api>
+
+  <previews>
+    <preview name="wave_light" width="296" height="108" style_bg_color="0xFFFFFF"/>
+    <preview name="thermal_dark" width="296" height="108" style_bg_color="0x050507"/>
+  </previews>
+
+  <view extends="lv_obj" width="100%" height="100%" style_clip_corner="true" style_border_width="0" style_pad_all="0" scrollable="false" clickable="false">
+    <style name="style_clean"/>
+
+    <!-- Variant 1: Periwinkle Fluid Wave -->
+    <lv_obj width="100%" height="100%" hidden="{pattern != periwinkle_wave}" style_bg_opa="0" style_border_width="0" style_pad_all="0" scrollable="false" clickable="false">
+      <lv_obj x="0" y="0" width="9" height="9" style_bg_color="0x294BFF" style_bg_opa="38%" style_border_width="0" style_radius="1" clickable="false"/>
+      <lv_obj x="24" y="0" width="9" height="9" style_bg_color="0x9EA4FF" style_bg_opa="38%" style_border_width="0" style_radius="1" clickable="false"/>
+      <lv_obj x="48" y="0" width="9" height="9" style_bg_color="0x9EA4FF" style_bg_opa="38%" style_border_width="0" style_radius="1" clickable="false"/>
+      <lv_obj x="60" y="0" width="9" height="9" style_bg_color="0x9EA4FF" style_bg_opa="38%" style_border_width="0" style_radius="1" clickable="false"/>
+      <lv_obj x="72" y="0" width="9" height="9" style_bg_color="0x294BFF" style_bg_opa="38%" style_border_width="0" style_radius="1" clickable="false"/>
+      <lv_obj x="84" y="0" width="9" height="9" style_bg_color="0x9EA4FF" style_bg_opa="38%" style_border_width="0" style_radius="1" clickable="false"/>
+      <lv_obj x="96" y="0" width="9" height="9" style_bg_color="0x9EA4FF" style_bg_opa="38%" style_border_width="0" style_radius="1" clickable="false"/>
+      <lv_obj x="108" y="0" width="9" height="9" style_bg_color="0x294BFF" style_bg_opa="38%" style_border_width="0" style_radius="1" clickable="false"/>
+      <lv_obj x="120" y="0" width="9" height="9" style_bg_color="0x9EA4FF" style_bg_opa="38%" style_border_width="0" style_radius="1" clickable="false"/>
+      <lv_obj x="144" y="0" width="9" height="9" style_bg_color="0x294BFF" style_bg_opa="38%" style_border_width="0" style_radius="1" clickable="false"/>
+      <lv_obj x="168" y="0" width="9" height="9" style_bg_color="0x9EA4FF" style_bg_opa="38%" style_border_width="0" style_radius="1" clickable="false"/>
+      <lv_obj x="192" y="0" width="9" height="9" style_bg_color="0x9EA4FF" style_bg_opa="38%" style_border_width="0" style_radius="1" clickable="false"/>
+      <lv_obj x="12" y="12" width="9" height="9" style_bg_color="0x9EA4FF" style_bg_opa="38%" style_border_width="0" style_radius="1" clickable="false"/>
+      <lv_obj x="36" y="12" width="9" height="9" style_bg_color="0x9EA4FF" style_bg_opa="38%" style_border_width="0" style_radius="1" clickable="false"/>
+      <lv_obj x="60" y="12" width="9" height="9" style_bg_color="0x294BFF" style_bg_opa="38%" style_border_width="0" style_radius="1" clickable="false"/>
+      <lv_obj x="84" y="12" width="9" height="9" style_bg_color="0x9EA4FF" style_bg_opa="38%" style_border_width="0" style_radius="1" clickable="false"/>
+      <lv_obj x="108" y="12" width="9" height="9" style_bg_color="0x9EA4FF" style_bg_opa="38%" style_border_width="0" style_radius="1" clickable="false"/>
+      <lv_obj x="132" y="12" width="9" height="9" style_bg_color="0x294BFF" style_bg_opa="38%" style_border_width="0" style_radius="1" clickable="false"/>
+      <lv_obj x="156" y="12" width="9" height="9" style_bg_color="0x9EA4FF" style_bg_opa="38%" style_border_width="0" style_radius="1" clickable="false"/>
+      <lv_obj x="0" y="24" width="9" height="9" style_bg_color="0x9EA4FF" style_bg_opa="38%" style_border_width="0" style_radius="1" clickable="false"/>
+      <lv_obj x="24" y="24" width="9" height="9" style_bg_color="0x9EA4FF" style_bg_opa="38%" style_border_width="0" style_radius="1" clickable="false"/>
+      <lv_obj x="48" y="24" width="9" height="9" style_bg_color="0x294BFF" style_bg_opa="38%" style_border_width="0" style_radius="1" clickable="false"/>
+      <lv_obj x="72" y="24" width="9" height="9" style_bg_color="0x9EA4FF" style_bg_opa="38%" style_border_width="0" style_radius="1" clickable="false"/>
+      <lv_obj x="96" y="24" width="9" height="9" style_bg_color="0x9EA4FF" style_bg_opa="38%" style_border_width="0" style_radius="1" clickable="false"/>
+      <lv_obj x="120" y="24" width="9" height="9" style_bg_color="0x294BFF" style_bg_opa="38%" style_border_width="0" style_radius="1" clickable="false"/>
+      <lv_obj x="144" y="24" width="9" height="9" style_bg_color="0x9EA4FF" style_bg_opa="38%" style_border_width="0" style_radius="1" clickable="false"/>
+      <lv_obj x="168" y="24" width="9" height="9" style_bg_color="0x9EA4FF" style_bg_opa="38%" style_border_width="0" style_radius="1" clickable="false"/>
+      <lv_obj x="192" y="24" width="9" height="9" style_bg_color="0x294BFF" style_bg_opa="38%" style_border_width="0" style_radius="1" clickable="false"/>
+      <lv_obj x="216" y="24" width="9" height="9" style_bg_color="0x9EA4FF" style_bg_opa="38%" style_border_width="0" style_radius="1" clickable="false"/>
+      <lv_obj x="36" y="36" width="9" height="9" style_bg_color="0x294BFF" style_bg_opa="38%" style_border_width="0" style_radius="1" clickable="false"/>
+      <lv_obj x="84" y="36" width="9" height="9" style_bg_color="0x9EA4FF" style_bg_opa="38%" style_border_width="0" style_radius="1" clickable="false"/>
+      <lv_obj x="132" y="36" width="9" height="9" style_bg_color="0x9EA4FF" style_bg_opa="38%" style_border_width="0" style_radius="1" clickable="false"/>
+      <lv_obj x="0" y="48" width="9" height="9" style_bg_color="0x9EA4FF" style_bg_opa="38%" style_border_width="0" style_radius="1" clickable="false"/>
+      <lv_obj x="24" y="48" width="9" height="9" style_bg_color="0x294BFF" style_bg_opa="38%" style_border_width="0" style_radius="1" clickable="false"/>
+      <lv_obj x="48" y="48" width="9" height="9" style_bg_color="0x9EA4FF" style_bg_opa="38%" style_border_width="0" style_radius="1" clickable="false"/>
+      <lv_obj x="72" y="48" width="9" height="9" style_bg_color="0x9EA4FF" style_bg_opa="38%" style_border_width="0" style_radius="1" clickable="false"/>
+      <lv_obj x="96" y="48" width="9" height="9" style_bg_color="0x294BFF" style_bg_opa="38%" style_border_width="0" style_radius="1" clickable="false"/>
+      <lv_obj x="120" y="48" width="9" height="9" style_bg_color="0x9EA4FF" style_bg_opa="38%" style_border_width="0" style_radius="1" clickable="false"/>
+      <lv_obj x="144" y="48" width="9" height="9" style_bg_color="0x9EA4FF" style_bg_opa="38%" style_border_width="0" style_radius="1" clickable="false"/>
+      <lv_obj x="168" y="48" width="9" height="9" style_bg_color="0x294BFF" style_bg_opa="38%" style_border_width="0" style_radius="1" clickable="false"/>
+      <lv_obj x="192" y="48" width="9" height="9" style_bg_color="0x9EA4FF" style_bg_opa="38%" style_border_width="0" style_radius="1" clickable="false"/>
+      <lv_obj x="216" y="48" width="9" height="9" style_bg_color="0x9EA4FF" style_bg_opa="38%" style_border_width="0" style_radius="1" clickable="false"/>
+      <lv_obj x="240" y="48" width="9" height="9" style_bg_color="0x294BFF" style_bg_opa="38%" style_border_width="0" style_radius="1" clickable="false"/>
+      <lv_obj x="264" y="48" width="9" height="9" style_bg_color="0x9EA4FF" style_bg_opa="38%" style_border_width="0" style_radius="1" clickable="false"/>
+      <lv_obj x="204" y="60" width="9" height="9" style_bg_color="0x9EA4FF" style_bg_opa="38%" style_border_width="0" style_radius="1" clickable="false"/>
+      <lv_obj x="228" y="60" width="9" height="9" style_bg_color="0x294BFF" style_bg_opa="38%" style_border_width="0" style_radius="1" clickable="false"/>
+      <lv_obj x="252" y="60" width="9" height="9" style_bg_color="0x9EA4FF" style_bg_opa="38%" style_border_width="0" style_radius="1" clickable="false"/>
+      <lv_obj x="276" y="60" width="9" height="9" style_bg_color="0x9EA4FF" style_bg_opa="38%" style_border_width="0" style_radius="1" clickable="false"/>
+      <lv_obj x="0" y="72" width="9" height="9" style_bg_color="0x294BFF" style_bg_opa="38%" style_border_width="0" style_radius="1" clickable="false"/>
+      <lv_obj x="24" y="72" width="9" height="9" style_bg_color="0x9EA4FF" style_bg_opa="38%" style_border_width="0" style_radius="1" clickable="false"/>
+      <lv_obj x="168" y="72" width="9" height="9" style_bg_color="0x9EA4FF" style_bg_opa="38%" style_border_width="0" style_radius="1" clickable="false"/>
+      <lv_obj x="192" y="72" width="9" height="9" style_bg_color="0x9EA4FF" style_bg_opa="38%" style_border_width="0" style_radius="1" clickable="false"/>
+      <lv_obj x="216" y="72" width="9" height="9" style_bg_color="0x294BFF" style_bg_opa="38%" style_border_width="0" style_radius="1" clickable="false"/>
+      <lv_obj x="228" y="72" width="9" height="9" style_bg_color="0x9EA4FF" style_bg_opa="38%" style_border_width="0" style_radius="1" clickable="false"/>
+      <lv_obj x="240" y="72" width="9" height="9" style_bg_color="0x9EA4FF" style_bg_opa="38%" style_border_width="0" style_radius="1" clickable="false"/>
+      <lv_obj x="264" y="72" width="9" height="9" style_bg_color="0x9EA4FF" style_bg_opa="38%" style_border_width="0" style_radius="1" clickable="false"/>
+      <lv_obj x="276" y="72" width="9" height="9" style_bg_color="0x9EA4FF" style_bg_opa="38%" style_border_width="0" style_radius="1" clickable="false"/>
+      <lv_obj x="180" y="84" width="9" height="9" style_bg_color="0x9EA4FF" style_bg_opa="38%" style_border_width="0" style_radius="1" clickable="false"/>
+      <lv_obj x="204" y="84" width="9" height="9" style_bg_color="0x294BFF" style_bg_opa="38%" style_border_width="0" style_radius="1" clickable="false"/>
+      <lv_obj x="228" y="84" width="9" height="9" style_bg_color="0x9EA4FF" style_bg_opa="38%" style_border_width="0" style_radius="1" clickable="false"/>
+      <lv_obj x="252" y="84" width="9" height="9" style_bg_color="0x9EA4FF" style_bg_opa="38%" style_border_width="0" style_radius="1" clickable="false"/>
+      <lv_obj x="276" y="84" width="9" height="9" style_bg_color="0x294BFF" style_bg_opa="38%" style_border_width="0" style_radius="1" clickable="false"/>
+      <lv_obj x="0" y="96" width="9" height="9" style_bg_color="0x9EA4FF" style_bg_opa="38%" style_border_width="0" style_radius="1" clickable="false"/>
+      <lv_obj x="24" y="96" width="9" height="9" style_bg_color="0x9EA4FF" style_bg_opa="38%" style_border_width="0" style_radius="1" clickable="false"/>
+      <lv_obj x="48" y="96" width="9" height="9" style_bg_color="0x294BFF" style_bg_opa="38%" style_border_width="0" style_radius="1" clickable="false"/>
+      <lv_obj x="144" y="96" width="9" height="9" style_bg_color="0x9EA4FF" style_bg_opa="38%" style_border_width="0" style_radius="1" clickable="false"/>
+      <lv_obj x="168" y="96" width="9" height="9" style_bg_color="0x9EA4FF" style_bg_opa="38%" style_border_width="0" style_radius="1" clickable="false"/>
+      <lv_obj x="192" y="96" width="9" height="9" style_bg_color="0x294BFF" style_bg_opa="38%" style_border_width="0" style_radius="1" clickable="false"/>
+      <lv_obj x="216" y="96" width="9" height="9" style_bg_color="0x9EA4FF" style_bg_opa="38%" style_border_width="0" style_radius="1" clickable="false"/>
+      <lv_obj x="240" y="96" width="9" height="9" style_bg_color="0x9EA4FF" style_bg_opa="38%" style_border_width="0" style_radius="1" clickable="false"/>
+      <lv_obj x="252" y="96" width="9" height="9" style_bg_color="0x9EA4FF" style_bg_opa="38%" style_border_width="0" style_radius="1" clickable="false"/>
+      <lv_obj x="264" y="96" width="9" height="9" style_bg_color="0x294BFF" style_bg_opa="38%" style_border_width="0" style_radius="1" clickable="false"/>
+    </lv_obj>
+
+    <!-- Variant 2: OLED Obsidian Thermal Mosaic -->
+    <lv_obj width="100%" height="100%" hidden="{pattern != thermal_obsidian}" style_bg_color="0x050507" style_bg_opa="100%" style_border_width="0" style_pad_all="0" scrollable="false" clickable="false">
+      <lv_obj x="24" y="24" width="9" height="9" style_bg_color="0x6E82FF" style_bg_opa="75%" style_border_width="0" style_radius="1" clickable="false"/>
+      <lv_obj x="48" y="24" width="9" height="9" style_bg_color="0x6E82FF" style_bg_opa="75%" style_border_width="0" style_radius="1" clickable="false"/>
+      <lv_obj x="72" y="24" width="9" height="9" style_bg_color="0xC084FC" style_bg_opa="75%" style_border_width="0" style_radius="1" clickable="false"/>
+      <lv_obj x="96" y="24" width="9" height="9" style_bg_color="0xC084FC" style_bg_opa="75%" style_border_width="0" style_radius="1" clickable="false"/>
+      <lv_obj x="120" y="24" width="9" height="9" style_bg_color="0xC084FC" style_bg_opa="75%" style_border_width="0" style_radius="1" clickable="false"/>
+      <lv_obj x="144" y="24" width="9" height="9" style_bg_color="0x6E82FF" style_bg_opa="75%" style_border_width="0" style_radius="1" clickable="false"/>
+      <lv_obj x="168" y="24" width="9" height="9" style_bg_color="0x6E82FF" style_bg_opa="75%" style_border_width="0" style_radius="1" clickable="false"/>
+      <lv_obj x="216" y="24" width="9" height="9" style_bg_color="0x6E82FF" style_bg_opa="75%" style_border_width="0" style_radius="1" clickable="false"/>
+      <lv_obj x="60" y="36" width="9" height="9" style_bg_color="0xC084FC" style_bg_opa="75%" style_border_width="0" style_radius="1" clickable="false"/>
+      <lv_obj x="84" y="36" width="9" height="9" style_bg_color="0xFF6B35" style_bg_opa="75%" style_border_width="0" style_radius="1" clickable="false"/>
+      <lv_obj x="108" y="36" width="9" height="9" style_bg_color="0xFF6B35" style_bg_opa="75%" style_border_width="0" style_radius="1" clickable="false"/>
+      <lv_obj x="132" y="36" width="9" height="9" style_bg_color="0xC084FC" style_bg_opa="75%" style_border_width="0" style_radius="1" clickable="false"/>
+      <lv_obj x="180" y="36" width="9" height="9" style_bg_color="0xC084FC" style_bg_opa="75%" style_border_width="0" style_radius="1" clickable="false"/>
+      <lv_obj x="0" y="48" width="9" height="9" style_bg_color="0x6E82FF" style_bg_opa="75%" style_border_width="0" style_radius="1" clickable="false"/>
+      <lv_obj x="24" y="48" width="9" height="9" style_bg_color="0x6E82FF" style_bg_opa="75%" style_border_width="0" style_radius="1" clickable="false"/>
+      <lv_obj x="48" y="48" width="9" height="9" style_bg_color="0xC084FC" style_bg_opa="75%" style_border_width="0" style_radius="1" clickable="false"/>
+      <lv_obj x="60" y="48" width="9" height="9" style_bg_color="0xFF6B35" style_bg_opa="75%" style_border_width="0" style_radius="1" clickable="false"/>
+      <lv_obj x="72" y="48" width="9" height="9" style_bg_color="0xFF6B35" style_bg_opa="75%" style_border_width="0" style_radius="1" clickable="false"/>
+      <lv_obj x="84" y="48" width="9" height="9" style_bg_color="0xFF6B35" style_bg_opa="75%" style_border_width="0" style_radius="1" clickable="false"/>
+      <lv_obj x="96" y="48" width="9" height="9" style_bg_color="0xFF6B35" style_bg_opa="75%" style_border_width="0" style_radius="1" clickable="false"/>
+      <lv_obj x="108" y="48" width="9" height="9" style_bg_color="0xFF6B35" style_bg_opa="75%" style_border_width="0" style_radius="1" clickable="false"/>
+      <lv_obj x="120" y="48" width="9" height="9" style_bg_color="0xFF6B35" style_bg_opa="75%" style_border_width="0" style_radius="1" clickable="false"/>
+      <lv_obj x="132" y="48" width="9" height="9" style_bg_color="0xFF6B35" style_bg_opa="75%" style_border_width="0" style_radius="1" clickable="false"/>
+      <lv_obj x="144" y="48" width="9" height="9" style_bg_color="0xFF6B35" style_bg_opa="75%" style_border_width="0" style_radius="1" clickable="false"/>
+      <lv_obj x="156" y="48" width="9" height="9" style_bg_color="0xC084FC" style_bg_opa="75%" style_border_width="0" style_radius="1" clickable="false"/>
+      <lv_obj x="168" y="48" width="9" height="9" style_bg_color="0xFF6B35" style_bg_opa="75%" style_border_width="0" style_radius="1" clickable="false"/>
+      <lv_obj x="192" y="48" width="9" height="9" style_bg_color="0xFF6B35" style_bg_opa="75%" style_border_width="0" style_radius="1" clickable="false"/>
+      <lv_obj x="204" y="48" width="9" height="9" style_bg_color="0xFF6B35" style_bg_opa="75%" style_border_width="0" style_radius="1" clickable="false"/>
+      <lv_obj x="216" y="48" width="9" height="9" style_bg_color="0xFF6B35" style_bg_opa="75%" style_border_width="0" style_radius="1" clickable="false"/>
+      <lv_obj x="240" y="48" width="9" height="9" style_bg_color="0xC084FC" style_bg_opa="75%" style_border_width="0" style_radius="1" clickable="false"/>
+      <lv_obj x="264" y="48" width="9" height="9" style_bg_color="0x6E82FF" style_bg_opa="75%" style_border_width="0" style_radius="1" clickable="false"/>
+      <lv_obj x="60" y="60" width="9" height="9" style_bg_color="0xC084FC" style_bg_opa="75%" style_border_width="0" style_radius="1" clickable="false"/>
+      <lv_obj x="84" y="60" width="9" height="9" style_bg_color="0xFF6B35" style_bg_opa="75%" style_border_width="0" style_radius="1" clickable="false"/>
+      <lv_obj x="108" y="60" width="9" height="9" style_bg_color="0xFF6B35" style_bg_opa="75%" style_border_width="0" style_radius="1" clickable="false"/>
+      <lv_obj x="132" y="60" width="9" height="9" style_bg_color="0xFF6B35" style_bg_opa="75%" style_border_width="0" style_radius="1" clickable="false"/>
+      <lv_obj x="156" y="60" width="9" height="9" style_bg_color="0xFF6B35" style_bg_opa="75%" style_border_width="0" style_radius="1" clickable="false"/>
+      <lv_obj x="180" y="60" width="9" height="9" style_bg_color="0xFF6B35" style_bg_opa="75%" style_border_width="0" style_radius="1" clickable="false"/>
+      <lv_obj x="192" y="60" width="9" height="9" style_bg_color="0xFF6B35" style_bg_opa="75%" style_border_width="0" style_radius="1" clickable="false"/>
+      <lv_obj x="204" y="60" width="9" height="9" style_bg_color="0xFF6B35" style_bg_opa="75%" style_border_width="0" style_radius="1" clickable="false"/>
+      <lv_obj x="228" y="60" width="9" height="9" style_bg_color="0xFF6B35" style_bg_opa="75%" style_border_width="0" style_radius="1" clickable="false"/>
+      <lv_obj x="252" y="60" width="9" height="9" style_bg_color="0xC084FC" style_bg_opa="75%" style_border_width="0" style_radius="1" clickable="false"/>
+      <lv_obj x="24" y="72" width="9" height="9" style_bg_color="0x6E82FF" style_bg_opa="75%" style_border_width="0" style_radius="1" clickable="false"/>
+      <lv_obj x="48" y="72" width="9" height="9" style_bg_color="0x6E82FF" style_bg_opa="75%" style_border_width="0" style_radius="1" clickable="false"/>
+      <lv_obj x="72" y="72" width="9" height="9" style_bg_color="0xC084FC" style_bg_opa="75%" style_border_width="0" style_radius="1" clickable="false"/>
+      <lv_obj x="96" y="72" width="9" height="9" style_bg_color="0xC084FC" style_bg_opa="75%" style_border_width="0" style_radius="1" clickable="false"/>
+      <lv_obj x="120" y="72" width="9" height="9" style_bg_color="0xC084FC" style_bg_opa="75%" style_border_width="0" style_radius="1" clickable="false"/>
+      <lv_obj x="144" y="72" width="9" height="9" style_bg_color="0xC084FC" style_bg_opa="75%" style_border_width="0" style_radius="1" clickable="false"/>
+      <lv_obj x="168" y="72" width="9" height="9" style_bg_color="0xFF6B35" style_bg_opa="75%" style_border_width="0" style_radius="1" clickable="false"/>
+      <lv_obj x="180" y="72" width="9" height="9" style_bg_color="0xFF6B35" style_bg_opa="75%" style_border_width="0" style_radius="1" clickable="false"/>
+      <lv_obj x="192" y="72" width="9" height="9" style_bg_color="0xFF6B35" style_bg_opa="75%" style_border_width="0" style_radius="1" clickable="false"/>
+      <lv_obj x="216" y="72" width="9" height="9" style_bg_color="0xFF6B35" style_bg_opa="75%" style_border_width="0" style_radius="1" clickable="false"/>
+      <lv_obj x="240" y="72" width="9" height="9" style_bg_color="0xC084FC" style_bg_opa="75%" style_border_width="0" style_radius="1" clickable="false"/>
+      <lv_obj x="264" y="72" width="9" height="9" style_bg_color="0x6E82FF" style_bg_opa="75%" style_border_width="0" style_radius="1" clickable="false"/>
+      <lv_obj x="180" y="84" width="9" height="9" style_bg_color="0xC084FC" style_bg_opa="75%" style_border_width="0" style_radius="1" clickable="false"/>
+      <lv_obj x="228" y="84" width="9" height="9" style_bg_color="0xC084FC" style_bg_opa="75%" style_border_width="0" style_radius="1" clickable="false"/>
+      <lv_obj x="144" y="96" width="9" height="9" style_bg_color="0x6E82FF" style_bg_opa="75%" style_border_width="0" style_radius="1" clickable="false"/>
+      <lv_obj x="168" y="96" width="9" height="9" style_bg_color="0x6E82FF" style_bg_opa="75%" style_border_width="0" style_radius="1" clickable="false"/>
+      <lv_obj x="192" y="96" width="9" height="9" style_bg_color="0x6E82FF" style_bg_opa="75%" style_border_width="0" style_radius="1" clickable="false"/>
+      <lv_obj x="216" y="96" width="9" height="9" style_bg_color="0x6E82FF" style_bg_opa="75%" style_border_width="0" style_radius="1" clickable="false"/>
+      <lv_obj x="240" y="96" width="9" height="9" style_bg_color="0x6E82FF" style_bg_opa="75%" style_border_width="0" style_radius="1" clickable="false"/>
+    </lv_obj>
+
+    <!-- Variant 3: Quantized Energy Tile Globe -->
+    <lv_obj width="100%" height="100%" hidden="{pattern != tile_globe}" style_bg_color="0x090A12" style_bg_opa="100%" style_border_width="0" style_pad_all="0" scrollable="false" clickable="false">
+      <lv_obj x="84" y="12" width="9" height="9" style_bg_color="0x7C7FF6" style_bg_opa="65%" style_border_width="0" style_radius="1" clickable="false"/>
+      <lv_obj x="108" y="12" width="9" height="9" style_bg_color="0xFF6B35" style_bg_opa="65%" style_border_width="0" style_radius="1" clickable="false"/>
+      <lv_obj x="132" y="12" width="9" height="9" style_bg_color="0x7C7FF6" style_bg_opa="65%" style_border_width="0" style_radius="1" clickable="false"/>
+      <lv_obj x="48" y="24" width="9" height="9" style_bg_color="0x7C7FF6" style_bg_opa="65%" style_border_width="0" style_radius="1" clickable="false"/>
+      <lv_obj x="72" y="24" width="9" height="9" style_bg_color="0x7C7FF6" style_bg_opa="65%" style_border_width="0" style_radius="1" clickable="false"/>
+      <lv_obj x="84" y="24" width="9" height="9" style_bg_color="0x7C7FF6" style_bg_opa="65%" style_border_width="0" style_radius="1" clickable="false"/>
+      <lv_obj x="96" y="24" width="9" height="9" style_bg_color="0x7C7FF6" style_bg_opa="65%" style_border_width="0" style_radius="1" clickable="false"/>
+      <lv_obj x="120" y="24" width="9" height="9" style_bg_color="0x7C7FF6" style_bg_opa="65%" style_border_width="0" style_radius="1" clickable="false"/>
+      <lv_obj x="132" y="24" width="9" height="9" style_bg_color="0x7C7FF6" style_bg_opa="65%" style_border_width="0" style_radius="1" clickable="false"/>
+      <lv_obj x="144" y="24" width="9" height="9" style_bg_color="0x7C7FF6" style_bg_opa="65%" style_border_width="0" style_radius="1" clickable="false"/>
+      <lv_obj x="168" y="24" width="9" height="9" style_bg_color="0x7C7FF6" style_bg_opa="65%" style_border_width="0" style_radius="1" clickable="false"/>
+      <lv_obj x="240" y="24" width="9" height="9" style_bg_color="0x7C7FF6" style_bg_opa="65%" style_border_width="0" style_radius="1" clickable="false"/>
+      <lv_obj x="156" y="36" width="9" height="9" style_bg_color="0x7C7FF6" style_bg_opa="65%" style_border_width="0" style_radius="1" clickable="false"/>
+      <lv_obj x="180" y="36" width="9" height="9" style_bg_color="0x7C7FF6" style_bg_opa="65%" style_border_width="0" style_radius="1" clickable="false"/>
+      <lv_obj x="204" y="36" width="9" height="9" style_bg_color="0xFF6B35" style_bg_opa="65%" style_border_width="0" style_radius="1" clickable="false"/>
+      <lv_obj x="228" y="36" width="9" height="9" style_bg_color="0xFF6B35" style_bg_opa="65%" style_border_width="0" style_radius="1" clickable="false"/>
+      <lv_obj x="252" y="36" width="9" height="9" style_bg_color="0x7C7FF6" style_bg_opa="65%" style_border_width="0" style_radius="1" clickable="false"/>
+      <lv_obj x="24" y="48" width="9" height="9" style_bg_color="0x7C7FF6" style_bg_opa="65%" style_border_width="0" style_radius="1" clickable="false"/>
+      <lv_obj x="144" y="48" width="9" height="9" style_bg_color="0x7C7FF6" style_bg_opa="65%" style_border_width="0" style_radius="1" clickable="false"/>
+      <lv_obj x="156" y="48" width="9" height="9" style_bg_color="0x7C7FF6" style_bg_opa="65%" style_border_width="0" style_radius="1" clickable="false"/>
+      <lv_obj x="168" y="48" width="9" height="9" style_bg_color="0x7C7FF6" style_bg_opa="65%" style_border_width="0" style_radius="1" clickable="false"/>
+      <lv_obj x="180" y="48" width="9" height="9" style_bg_color="0xFF6B35" style_bg_opa="65%" style_border_width="0" style_radius="1" clickable="false"/>
+      <lv_obj x="192" y="48" width="9" height="9" style_bg_color="0xFF6B35" style_bg_opa="65%" style_border_width="0" style_radius="1" clickable="false"/>
+      <lv_obj x="204" y="48" width="9" height="9" style_bg_color="0xFF6B35" style_bg_opa="65%" style_border_width="0" style_radius="1" clickable="false"/>
+      <lv_obj x="216" y="48" width="9" height="9" style_bg_color="0xFF6B35" style_bg_opa="65%" style_border_width="0" style_radius="1" clickable="false"/>
+      <lv_obj x="228" y="48" width="9" height="9" style_bg_color="0xFF6B35" style_bg_opa="65%" style_border_width="0" style_radius="1" clickable="false"/>
+      <lv_obj x="240" y="48" width="9" height="9" style_bg_color="0xFF6B35" style_bg_opa="65%" style_border_width="0" style_radius="1" clickable="false"/>
+      <lv_obj x="252" y="48" width="9" height="9" style_bg_color="0xFF6B35" style_bg_opa="65%" style_border_width="0" style_radius="1" clickable="false"/>
+      <lv_obj x="264" y="48" width="9" height="9" style_bg_color="0x7C7FF6" style_bg_opa="65%" style_border_width="0" style_radius="1" clickable="false"/>
+      <lv_obj x="144" y="60" width="9" height="9" style_bg_color="0x7C7FF6" style_bg_opa="65%" style_border_width="0" style_radius="1" clickable="false"/>
+      <lv_obj x="156" y="60" width="9" height="9" style_bg_color="0x7C7FF6" style_bg_opa="65%" style_border_width="0" style_radius="1" clickable="false"/>
+      <lv_obj x="180" y="60" width="9" height="9" style_bg_color="0xFF6B35" style_bg_opa="65%" style_border_width="0" style_radius="1" clickable="false"/>
+      <lv_obj x="204" y="60" width="9" height="9" style_bg_color="0xFF6B35" style_bg_opa="65%" style_border_width="0" style_radius="1" clickable="false"/>
+      <lv_obj x="228" y="60" width="9" height="9" style_bg_color="0xFF6B35" style_bg_opa="65%" style_border_width="0" style_radius="1" clickable="false"/>
+      <lv_obj x="252" y="60" width="9" height="9" style_bg_color="0xFF6B35" style_bg_opa="65%" style_border_width="0" style_radius="1" clickable="false"/>
+      <lv_obj x="24" y="72" width="9" height="9" style_bg_color="0x7C7FF6" style_bg_opa="65%" style_border_width="0" style_radius="1" clickable="false"/>
+      <lv_obj x="144" y="72" width="9" height="9" style_bg_color="0x7C7FF6" style_bg_opa="65%" style_border_width="0" style_radius="1" clickable="false"/>
+      <lv_obj x="156" y="72" width="9" height="9" style_bg_color="0x7C7FF6" style_bg_opa="65%" style_border_width="0" style_radius="1" clickable="false"/>
+      <lv_obj x="168" y="72" width="9" height="9" style_bg_color="0x7C7FF6" style_bg_opa="65%" style_border_width="0" style_radius="1" clickable="false"/>
+      <lv_obj x="180" y="72" width="9" height="9" style_bg_color="0x7C7FF6" style_bg_opa="65%" style_border_width="0" style_radius="1" clickable="false"/>
+      <lv_obj x="192" y="72" width="9" height="9" style_bg_color="0xFF6B35" style_bg_opa="65%" style_border_width="0" style_radius="1" clickable="false"/>
+      <lv_obj x="204" y="72" width="9" height="9" style_bg_color="0xFF6B35" style_bg_opa="65%" style_border_width="0" style_radius="1" clickable="false"/>
+      <lv_obj x="216" y="72" width="9" height="9" style_bg_color="0xFF6B35" style_bg_opa="65%" style_border_width="0" style_radius="1" clickable="false"/>
+      <lv_obj x="228" y="72" width="9" height="9" style_bg_color="0xFF6B35" style_bg_opa="65%" style_border_width="0" style_radius="1" clickable="false"/>
+      <lv_obj x="240" y="72" width="9" height="9" style_bg_color="0x7C7FF6" style_bg_opa="65%" style_border_width="0" style_radius="1" clickable="false"/>
+      <lv_obj x="60" y="84" width="9" height="9" style_bg_color="0x7C7FF6" style_bg_opa="65%" style_border_width="0" style_radius="1" clickable="false"/>
+      <lv_obj x="84" y="84" width="9" height="9" style_bg_color="0x7C7FF6" style_bg_opa="65%" style_border_width="0" style_radius="1" clickable="false"/>
+      <lv_obj x="108" y="84" width="9" height="9" style_bg_color="0x7C7FF6" style_bg_opa="65%" style_border_width="0" style_radius="1" clickable="false"/>
+      <lv_obj x="132" y="84" width="9" height="9" style_bg_color="0x7C7FF6" style_bg_opa="65%" style_border_width="0" style_radius="1" clickable="false"/>
+      <lv_obj x="156" y="84" width="9" height="9" style_bg_color="0x7C7FF6" style_bg_opa="65%" style_border_width="0" style_radius="1" clickable="false"/>
+      <lv_obj x="228" y="84" width="9" height="9" style_bg_color="0x7C7FF6" style_bg_opa="65%" style_border_width="0" style_radius="1" clickable="false"/>
+      <lv_obj x="96" y="96" width="9" height="9" style_bg_color="0xFF6B35" style_bg_opa="65%" style_border_width="0" style_radius="1" clickable="false"/>
+      <lv_obj x="120" y="96" width="9" height="9" style_bg_color="0xFF6B35" style_bg_opa="65%" style_border_width="0" style_radius="1" clickable="false"/>
+      <lv_obj x="144" y="96" width="9" height="9" style_bg_color="0x7C7FF6" style_bg_opa="65%" style_border_width="0" style_radius="1" clickable="false"/>
+    </lv_obj>
+
+    <!-- Variant 4: Botanical Cobalt Air Stem -->
+    <lv_obj width="100%" height="100%" hidden="{pattern != botanical_stem}" style_bg_opa="0" style_border_width="0" style_pad_all="0" scrollable="false" clickable="false">
+      <lv_obj x="168" y="24" width="9" height="9" style_bg_color="0x294BFF" style_bg_opa="55%" style_border_width="0" style_radius="1" clickable="false"/>
+      <lv_obj x="180" y="24" width="9" height="9" style_bg_color="0x294BFF" style_bg_opa="55%" style_border_width="0" style_radius="1" clickable="false"/>
+      <lv_obj x="192" y="24" width="9" height="9" style_bg_color="0x294BFF" style_bg_opa="55%" style_border_width="0" style_radius="1" clickable="false"/>
+      <lv_obj x="156" y="36" width="9" height="9" style_bg_color="0x294BFF" style_bg_opa="55%" style_border_width="0" style_radius="1" clickable="false"/>
+      <lv_obj x="180" y="36" width="9" height="9" style_bg_color="0x294BFF" style_bg_opa="55%" style_border_width="0" style_radius="1" clickable="false"/>
+      <lv_obj x="120" y="48" width="9" height="9" style_bg_color="0x294BFF" style_bg_opa="55%" style_border_width="0" style_radius="1" clickable="false"/>
+      <lv_obj x="144" y="48" width="9" height="9" style_bg_color="0x294BFF" style_bg_opa="55%" style_border_width="0" style_radius="1" clickable="false"/>
+      <lv_obj x="168" y="48" width="9" height="9" style_bg_color="0x294BFF" style_bg_opa="55%" style_border_width="0" style_radius="1" clickable="false"/>
+      <lv_obj x="180" y="48" width="9" height="9" style_bg_color="0x294BFF" style_bg_opa="55%" style_border_width="0" style_radius="1" clickable="false"/>
+      <lv_obj x="192" y="48" width="9" height="9" style_bg_color="0x294BFF" style_bg_opa="55%" style_border_width="0" style_radius="1" clickable="false"/>
+      <lv_obj x="108" y="60" width="9" height="9" style_bg_color="0x294BFF" style_bg_opa="55%" style_border_width="0" style_radius="1" clickable="false"/>
+      <lv_obj x="132" y="60" width="9" height="9" style_bg_color="0x294BFF" style_bg_opa="55%" style_border_width="0" style_radius="1" clickable="false"/>
+      <lv_obj x="156" y="60" width="9" height="9" style_bg_color="0x294BFF" style_bg_opa="55%" style_border_width="0" style_radius="1" clickable="false"/>
+      <lv_obj x="180" y="60" width="9" height="9" style_bg_color="0x294BFF" style_bg_opa="55%" style_border_width="0" style_radius="1" clickable="false"/>
+      <lv_obj x="120" y="72" width="9" height="9" style_bg_color="0x294BFF" style_bg_opa="55%" style_border_width="0" style_radius="1" clickable="false"/>
+      <lv_obj x="144" y="72" width="9" height="9" style_bg_color="0x294BFF" style_bg_opa="55%" style_border_width="0" style_radius="1" clickable="false"/>
+      <lv_obj x="168" y="72" width="9" height="9" style_bg_color="0x294BFF" style_bg_opa="55%" style_border_width="0" style_radius="1" clickable="false"/>
+      <lv_obj x="180" y="72" width="9" height="9" style_bg_color="0x294BFF" style_bg_opa="55%" style_border_width="0" style_radius="1" clickable="false"/>
+      <lv_obj x="156" y="84" width="9" height="9" style_bg_color="0x294BFF" style_bg_opa="55%" style_border_width="0" style_radius="1" clickable="false"/>
+      <lv_obj x="180" y="84" width="9" height="9" style_bg_color="0x294BFF" style_bg_opa="55%" style_border_width="0" style_radius="1" clickable="false"/>
+      <lv_obj x="156" y="96" width="9" height="9" style_bg_color="0x294BFF" style_bg_opa="55%" style_border_width="0" style_radius="1" clickable="false"/>
+      <lv_obj x="168" y="96" width="9" height="9" style_bg_color="0x294BFF" style_bg_opa="55%" style_border_width="0" style_radius="1" clickable="false"/>
+    </lv_obj>
+
+    <!-- Variant 5: Classical Warm Ochre Arch -->
+    <lv_obj width="100%" height="100%" hidden="{pattern != ochre_arch}" style_bg_color="0xF6F1E7" style_bg_opa="100%" style_border_width="0" style_pad_all="0" scrollable="false" clickable="false">
+      <lv_obj x="96" y="0" width="9" height="9" style_bg_color="0xB47B2B" style_bg_opa="50%" style_border_width="0" style_radius="1" clickable="false"/>
+      <lv_obj x="120" y="0" width="9" height="9" style_bg_color="0xB47B2B" style_bg_opa="50%" style_border_width="0" style_radius="1" clickable="false"/>
+      <lv_obj x="144" y="0" width="9" height="9" style_bg_color="0xB47B2B" style_bg_opa="50%" style_border_width="0" style_radius="1" clickable="false"/>
+      <lv_obj x="168" y="0" width="9" height="9" style_bg_color="0xB47B2B" style_bg_opa="50%" style_border_width="0" style_radius="1" clickable="false"/>
+      <lv_obj x="192" y="0" width="9" height="9" style_bg_color="0xB47B2B" style_bg_opa="50%" style_border_width="0" style_radius="1" clickable="false"/>
+      <lv_obj x="108" y="12" width="9" height="9" style_bg_color="0xB47B2B" style_bg_opa="50%" style_border_width="0" style_radius="1" clickable="false"/>
+      <lv_obj x="156" y="12" width="9" height="9" style_bg_color="0xB47B2B" style_bg_opa="50%" style_border_width="0" style_radius="1" clickable="false"/>
+      <lv_obj x="48" y="24" width="9" height="9" style_bg_color="0xB47B2B" style_bg_opa="50%" style_border_width="0" style_radius="1" clickable="false"/>
+      <lv_obj x="72" y="24" width="9" height="9" style_bg_color="0xB47B2B" style_bg_opa="50%" style_border_width="0" style_radius="1" clickable="false"/>
+      <lv_obj x="96" y="24" width="9" height="9" style_bg_color="0xB47B2B" style_bg_opa="50%" style_border_width="0" style_radius="1" clickable="false"/>
+      <lv_obj x="120" y="24" width="9" height="9" style_bg_color="0xB47B2B" style_bg_opa="50%" style_border_width="0" style_radius="1" clickable="false"/>
+      <lv_obj x="144" y="24" width="9" height="9" style_bg_color="0xB47B2B" style_bg_opa="50%" style_border_width="0" style_radius="1" clickable="false"/>
+      <lv_obj x="168" y="24" width="9" height="9" style_bg_color="0xB47B2B" style_bg_opa="50%" style_border_width="0" style_radius="1" clickable="false"/>
+      <lv_obj x="192" y="24" width="9" height="9" style_bg_color="0xB47B2B" style_bg_opa="50%" style_border_width="0" style_radius="1" clickable="false"/>
+      <lv_obj x="216" y="24" width="9" height="9" style_bg_color="0xB47B2B" style_bg_opa="50%" style_border_width="0" style_radius="1" clickable="false"/>
+      <lv_obj x="240" y="24" width="9" height="9" style_bg_color="0xB47B2B" style_bg_opa="50%" style_border_width="0" style_radius="1" clickable="false"/>
+      <lv_obj x="84" y="36" width="9" height="9" style_bg_color="0xB47B2B" style_bg_opa="50%" style_border_width="0" style_radius="1" clickable="false"/>
+      <lv_obj x="132" y="36" width="9" height="9" style_bg_color="0xB47B2B" style_bg_opa="50%" style_border_width="0" style_radius="1" clickable="false"/>
+      <lv_obj x="180" y="36" width="9" height="9" style_bg_color="0xB47B2B" style_bg_opa="50%" style_border_width="0" style_radius="1" clickable="false"/>
+      <lv_obj x="24" y="48" width="9" height="9" style_bg_color="0xB47B2B" style_bg_opa="50%" style_border_width="0" style_radius="1" clickable="false"/>
+      <lv_obj x="48" y="48" width="9" height="9" style_bg_color="0xB47B2B" style_bg_opa="50%" style_border_width="0" style_radius="1" clickable="false"/>
+      <lv_obj x="72" y="48" width="9" height="9" style_bg_color="0xB47B2B" style_bg_opa="50%" style_border_width="0" style_radius="1" clickable="false"/>
+      <lv_obj x="96" y="48" width="9" height="9" style_bg_color="0xB47B2B" style_bg_opa="50%" style_border_width="0" style_radius="1" clickable="false"/>
+      <lv_obj x="192" y="48" width="9" height="9" style_bg_color="0xB47B2B" style_bg_opa="50%" style_border_width="0" style_radius="1" clickable="false"/>
+      <lv_obj x="216" y="48" width="9" height="9" style_bg_color="0xB47B2B" style_bg_opa="50%" style_border_width="0" style_radius="1" clickable="false"/>
+      <lv_obj x="240" y="48" width="9" height="9" style_bg_color="0xB47B2B" style_bg_opa="50%" style_border_width="0" style_radius="1" clickable="false"/>
+      <lv_obj x="264" y="48" width="9" height="9" style_bg_color="0xB47B2B" style_bg_opa="50%" style_border_width="0" style_radius="1" clickable="false"/>
+      <lv_obj x="60" y="60" width="9" height="9" style_bg_color="0xB47B2B" style_bg_opa="50%" style_border_width="0" style_radius="1" clickable="false"/>
+      <lv_obj x="84" y="60" width="9" height="9" style_bg_color="0xB47B2B" style_bg_opa="50%" style_border_width="0" style_radius="1" clickable="false"/>
+      <lv_obj x="204" y="60" width="9" height="9" style_bg_color="0xB47B2B" style_bg_opa="50%" style_border_width="0" style_radius="1" clickable="false"/>
+      <lv_obj x="252" y="60" width="9" height="9" style_bg_color="0xB47B2B" style_bg_opa="50%" style_border_width="0" style_radius="1" clickable="false"/>
+      <lv_obj x="24" y="72" width="9" height="9" style_bg_color="0xB47B2B" style_bg_opa="50%" style_border_width="0" style_radius="1" clickable="false"/>
+      <lv_obj x="48" y="72" width="9" height="9" style_bg_color="0xB47B2B" style_bg_opa="50%" style_border_width="0" style_radius="1" clickable="false"/>
+      <lv_obj x="72" y="72" width="9" height="9" style_bg_color="0xB47B2B" style_bg_opa="50%" style_border_width="0" style_radius="1" clickable="false"/>
+      <lv_obj x="216" y="72" width="9" height="9" style_bg_color="0xB47B2B" style_bg_opa="50%" style_border_width="0" style_radius="1" clickable="false"/>
+      <lv_obj x="240" y="72" width="9" height="9" style_bg_color="0xB47B2B" style_bg_opa="50%" style_border_width="0" style_radius="1" clickable="false"/>
+      <lv_obj x="264" y="72" width="9" height="9" style_bg_color="0xB47B2B" style_bg_opa="50%" style_border_width="0" style_radius="1" clickable="false"/>
+      <lv_obj x="84" y="84" width="9" height="9" style_bg_color="0xB47B2B" style_bg_opa="50%" style_border_width="0" style_radius="1" clickable="false"/>
+      <lv_obj x="228" y="84" width="9" height="9" style_bg_color="0xB47B2B" style_bg_opa="50%" style_border_width="0" style_radius="1" clickable="false"/>
+      <lv_obj x="24" y="96" width="9" height="9" style_bg_color="0xB47B2B" style_bg_opa="50%" style_border_width="0" style_radius="1" clickable="false"/>
+      <lv_obj x="48" y="96" width="9" height="9" style_bg_color="0xB47B2B" style_bg_opa="50%" style_border_width="0" style_radius="1" clickable="false"/>
+      <lv_obj x="72" y="96" width="9" height="9" style_bg_color="0xB47B2B" style_bg_opa="50%" style_border_width="0" style_radius="1" clickable="false"/>
+      <lv_obj x="96" y="96" width="9" height="9" style_bg_color="0xB47B2B" style_bg_opa="50%" style_border_width="0" style_radius="1" clickable="false"/>
+      <lv_obj x="120" y="96" width="9" height="9" style_bg_color="0xB47B2B" style_bg_opa="50%" style_border_width="0" style_radius="1" clickable="false"/>
+      <lv_obj x="144" y="96" width="9" height="9" style_bg_color="0xB47B2B" style_bg_opa="50%" style_border_width="0" style_radius="1" clickable="false"/>
+      <lv_obj x="168" y="96" width="9" height="9" style_bg_color="0xB47B2B" style_bg_opa="50%" style_border_width="0" style_radius="1" clickable="false"/>
+      <lv_obj x="192" y="96" width="9" height="9" style_bg_color="0xB47B2B" style_bg_opa="50%" style_border_width="0" style_radius="1" clickable="false"/>
+      <lv_obj x="216" y="96" width="9" height="9" style_bg_color="0xB47B2B" style_bg_opa="50%" style_border_width="0" style_radius="1" clickable="false"/>
+      <lv_obj x="240" y="96" width="9" height="9" style_bg_color="0xB47B2B" style_bg_opa="50%" style_border_width="0" style_radius="1" clickable="false"/>
+      <lv_obj x="264" y="96" width="9" height="9" style_bg_color="0xB47B2B" style_bg_opa="50%" style_border_width="0" style_radius="1" clickable="false"/>
+    </lv_obj>
+
+    <!-- Variant 6: 1-Bit Monochrome Architectural Grid -->
+    <lv_obj width="100%" height="100%" hidden="{pattern != mono_grid}" style_bg_opa="0" style_border_width="0" style_pad_all="0" scrollable="false" clickable="false">
+      <lv_obj x="0" y="0" width="9" height="9" style_bg_color="0x111113" style_bg_opa="28%" style_border_width="0" style_radius="1" clickable="false"/>
+      <lv_obj x="24" y="0" width="9" height="9" style_bg_color="0x111113" style_bg_opa="28%" style_border_width="0" style_radius="1" clickable="false"/>
+      <lv_obj x="48" y="0" width="9" height="9" style_bg_color="0x111113" style_bg_opa="28%" style_border_width="0" style_radius="1" clickable="false"/>
+      <lv_obj x="60" y="0" width="9" height="9" style_bg_color="0x111113" style_bg_opa="28%" style_border_width="0" style_radius="1" clickable="false"/>
+      <lv_obj x="72" y="0" width="9" height="9" style_bg_color="0x111113" style_bg_opa="28%" style_border_width="0" style_radius="1" clickable="false"/>
+      <lv_obj x="84" y="0" width="9" height="9" style_bg_color="0x111113" style_bg_opa="28%" style_border_width="0" style_radius="1" clickable="false"/>
+      <lv_obj x="96" y="0" width="9" height="9" style_bg_color="0x111113" style_bg_opa="28%" style_border_width="0" style_radius="1" clickable="false"/>
+      <lv_obj x="108" y="0" width="9" height="9" style_bg_color="0x111113" style_bg_opa="28%" style_border_width="0" style_radius="1" clickable="false"/>
+      <lv_obj x="120" y="0" width="9" height="9" style_bg_color="0x111113" style_bg_opa="28%" style_border_width="0" style_radius="1" clickable="false"/>
+      <lv_obj x="144" y="0" width="9" height="9" style_bg_color="0x111113" style_bg_opa="28%" style_border_width="0" style_radius="1" clickable="false"/>
+      <lv_obj x="168" y="0" width="9" height="9" style_bg_color="0x111113" style_bg_opa="28%" style_border_width="0" style_radius="1" clickable="false"/>
+      <lv_obj x="12" y="12" width="9" height="9" style_bg_color="0x111113" style_bg_opa="28%" style_border_width="0" style_radius="1" clickable="false"/>
+      <lv_obj x="36" y="12" width="9" height="9" style_bg_color="0x111113" style_bg_opa="28%" style_border_width="0" style_radius="1" clickable="false"/>
+      <lv_obj x="60" y="12" width="9" height="9" style_bg_color="0x111113" style_bg_opa="28%" style_border_width="0" style_radius="1" clickable="false"/>
+      <lv_obj x="84" y="12" width="9" height="9" style_bg_color="0x111113" style_bg_opa="28%" style_border_width="0" style_radius="1" clickable="false"/>
+      <lv_obj x="108" y="12" width="9" height="9" style_bg_color="0x111113" style_bg_opa="28%" style_border_width="0" style_radius="1" clickable="false"/>
+      <lv_obj x="0" y="24" width="9" height="9" style_bg_color="0x111113" style_bg_opa="28%" style_border_width="0" style_radius="1" clickable="false"/>
+      <lv_obj x="24" y="24" width="9" height="9" style_bg_color="0x111113" style_bg_opa="28%" style_border_width="0" style_radius="1" clickable="false"/>
+      <lv_obj x="36" y="24" width="9" height="9" style_bg_color="0x111113" style_bg_opa="28%" style_border_width="0" style_radius="1" clickable="false"/>
+      <lv_obj x="48" y="24" width="9" height="9" style_bg_color="0x111113" style_bg_opa="28%" style_border_width="0" style_radius="1" clickable="false"/>
+      <lv_obj x="72" y="24" width="9" height="9" style_bg_color="0x111113" style_bg_opa="28%" style_border_width="0" style_radius="1" clickable="false"/>
+      <lv_obj x="96" y="24" width="9" height="9" style_bg_color="0x111113" style_bg_opa="28%" style_border_width="0" style_radius="1" clickable="false"/>
+      <lv_obj x="120" y="24" width="9" height="9" style_bg_color="0x111113" style_bg_opa="28%" style_border_width="0" style_radius="1" clickable="false"/>
+      <lv_obj x="264" y="24" width="9" height="9" style_bg_color="0x111113" style_bg_opa="28%" style_border_width="0" style_radius="1" clickable="false"/>
+      <lv_obj x="12" y="36" width="9" height="9" style_bg_color="0x111113" style_bg_opa="28%" style_border_width="0" style_radius="1" clickable="false"/>
+      <lv_obj x="36" y="36" width="9" height="9" style_bg_color="0x111113" style_bg_opa="28%" style_border_width="0" style_radius="1" clickable="false"/>
+      <lv_obj x="60" y="36" width="9" height="9" style_bg_color="0x111113" style_bg_opa="28%" style_border_width="0" style_radius="1" clickable="false"/>
+      <lv_obj x="84" y="36" width="9" height="9" style_bg_color="0x111113" style_bg_opa="28%" style_border_width="0" style_radius="1" clickable="false"/>
+      <lv_obj x="276" y="36" width="9" height="9" style_bg_color="0x111113" style_bg_opa="28%" style_border_width="0" style_radius="1" clickable="false"/>
+      <lv_obj x="0" y="48" width="9" height="9" style_bg_color="0x111113" style_bg_opa="28%" style_border_width="0" style_radius="1" clickable="false"/>
+      <lv_obj x="12" y="48" width="9" height="9" style_bg_color="0x111113" style_bg_opa="28%" style_border_width="0" style_radius="1" clickable="false"/>
+      <lv_obj x="24" y="48" width="9" height="9" style_bg_color="0x111113" style_bg_opa="28%" style_border_width="0" style_radius="1" clickable="false"/>
+      <lv_obj x="48" y="48" width="9" height="9" style_bg_color="0x111113" style_bg_opa="28%" style_border_width="0" style_radius="1" clickable="false"/>
+      <lv_obj x="72" y="48" width="9" height="9" style_bg_color="0x111113" style_bg_opa="28%" style_border_width="0" style_radius="1" clickable="false"/>
+      <lv_obj x="96" y="48" width="9" height="9" style_bg_color="0x111113" style_bg_opa="28%" style_border_width="0" style_radius="1" clickable="false"/>
+      <lv_obj x="240" y="48" width="9" height="9" style_bg_color="0x111113" style_bg_opa="28%" style_border_width="0" style_radius="1" clickable="false"/>
+      <lv_obj x="264" y="48" width="9" height="9" style_bg_color="0x111113" style_bg_opa="28%" style_border_width="0" style_radius="1" clickable="false"/>
+      <lv_obj x="12" y="60" width="9" height="9" style_bg_color="0x111113" style_bg_opa="28%" style_border_width="0" style_radius="1" clickable="false"/>
+      <lv_obj x="36" y="60" width="9" height="9" style_bg_color="0x111113" style_bg_opa="28%" style_border_width="0" style_radius="1" clickable="false"/>
+      <lv_obj x="60" y="60" width="9" height="9" style_bg_color="0x111113" style_bg_opa="28%" style_border_width="0" style_radius="1" clickable="false"/>
+      <lv_obj x="252" y="60" width="9" height="9" style_bg_color="0x111113" style_bg_opa="28%" style_border_width="0" style_radius="1" clickable="false"/>
+      <lv_obj x="276" y="60" width="9" height="9" style_bg_color="0x111113" style_bg_opa="28%" style_border_width="0" style_radius="1" clickable="false"/>
+      <lv_obj x="0" y="72" width="9" height="9" style_bg_color="0x111113" style_bg_opa="28%" style_border_width="0" style_radius="1" clickable="false"/>
+      <lv_obj x="24" y="72" width="9" height="9" style_bg_color="0x111113" style_bg_opa="28%" style_border_width="0" style_radius="1" clickable="false"/>
+      <lv_obj x="48" y="72" width="9" height="9" style_bg_color="0x111113" style_bg_opa="28%" style_border_width="0" style_radius="1" clickable="false"/>
+      <lv_obj x="72" y="72" width="9" height="9" style_bg_color="0x111113" style_bg_opa="28%" style_border_width="0" style_radius="1" clickable="false"/>
+      <lv_obj x="216" y="72" width="9" height="9" style_bg_color="0x111113" style_bg_opa="28%" style_border_width="0" style_radius="1" clickable="false"/>
+      <lv_obj x="240" y="72" width="9" height="9" style_bg_color="0x111113" style_bg_opa="28%" style_border_width="0" style_radius="1" clickable="false"/>
+      <lv_obj x="264" y="72" width="9" height="9" style_bg_color="0x111113" style_bg_opa="28%" style_border_width="0" style_radius="1" clickable="false"/>
+      <lv_obj x="276" y="72" width="9" height="9" style_bg_color="0x111113" style_bg_opa="28%" style_border_width="0" style_radius="1" clickable="false"/>
+      <lv_obj x="12" y="84" width="9" height="9" style_bg_color="0x111113" style_bg_opa="28%" style_border_width="0" style_radius="1" clickable="false"/>
+      <lv_obj x="228" y="84" width="9" height="9" style_bg_color="0x111113" style_bg_opa="28%" style_border_width="0" style_radius="1" clickable="false"/>
+      <lv_obj x="252" y="84" width="9" height="9" style_bg_color="0x111113" style_bg_opa="28%" style_border_width="0" style_radius="1" clickable="false"/>
+      <lv_obj x="276" y="84" width="9" height="9" style_bg_color="0x111113" style_bg_opa="28%" style_border_width="0" style_radius="1" clickable="false"/>
+      <lv_obj x="0" y="96" width="9" height="9" style_bg_color="0x111113" style_bg_opa="28%" style_border_width="0" style_radius="1" clickable="false"/>
+      <lv_obj x="24" y="96" width="9" height="9" style_bg_color="0x111113" style_bg_opa="28%" style_border_width="0" style_radius="1" clickable="false"/>
+      <lv_obj x="48" y="96" width="9" height="9" style_bg_color="0x111113" style_bg_opa="28%" style_border_width="0" style_radius="1" clickable="false"/>
+      <lv_obj x="144" y="96" width="9" height="9" style_bg_color="0x111113" style_bg_opa="28%" style_border_width="0" style_radius="1" clickable="false"/>
+      <lv_obj x="168" y="96" width="9" height="9" style_bg_color="0x111113" style_bg_opa="28%" style_border_width="0" style_radius="1" clickable="false"/>
+      <lv_obj x="192" y="96" width="9" height="9" style_bg_color="0x111113" style_bg_opa="28%" style_border_width="0" style_radius="1" clickable="false"/>
+      <lv_obj x="216" y="96" width="9" height="9" style_bg_color="0x111113" style_bg_opa="28%" style_border_width="0" style_radius="1" clickable="false"/>
+      <lv_obj x="240" y="96" width="9" height="9" style_bg_color="0x111113" style_bg_opa="28%" style_border_width="0" style_radius="1" clickable="false"/>
+      <lv_obj x="252" y="96" width="9" height="9" style_bg_color="0x111113" style_bg_opa="28%" style_border_width="0" style_radius="1" clickable="false"/>
+      <lv_obj x="264" y="96" width="9" height="9" style_bg_color="0x111113" style_bg_opa="28%" style_border_width="0" style_radius="1" clickable="false"/>
+    </lv_obj>
+  </view>
+</component>

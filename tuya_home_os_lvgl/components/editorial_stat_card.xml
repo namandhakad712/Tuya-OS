@@ -1,0 +1,31 @@
+<component>
+  <api>
+    <prop name="kicker" type="string" default="METRIC" help="Top uppercase category"/>
+    <prop name="value_text" type="string" bindable="true" default="22.5" help="Large display figure"/>
+    <prop name="footer" type="string" bindable="true" default="OPTIMAL" help="Bottom detail line"/>
+    <variants>
+      <variant name="accent" options="cobalt coral emerald ochre" default="cobalt"/>
+    </variants>
+  </api>
+
+  <previews>
+    <preview name="stat_half" width="144" height="106" style_bg_color="0xF7F7F4"/>
+  </previews>
+
+  <view extends="lv_obj" width="142" height="102" flex_flow="column" style_flex_main_place="space_between" scrollable="false">
+    <style name="style_card"/>
+    <style name="style_card_dark" enabled="{subject_theme_dark == 1}"/>
+
+    <lv_label text="{kicker}" style_text_font="lv_font_montserrat_12" style_text_color="{accent == coral ? 0xFF6B35 : (accent == emerald ? 0x10B981 : (accent == ochre ? 0xB47B2B : 0x294BFF))}"/>
+
+    <lv_label text="{value_text}">
+      <style name="style_txt_h2"/>
+      <style name="style_txt_dark" enabled="{subject_theme_dark == 1}"/>
+    </lv_label>
+
+    <lv_label text="{footer}">
+      <style name="style_txt_sub"/>
+      <style name="style_txt_sub_dark" enabled="{subject_theme_dark == 1}"/>
+    </lv_label>
+  </view>
+</component>

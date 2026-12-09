@@ -1,0 +1,21 @@
+<component>
+  <api>
+    <prop name="dev_name" type="string" default="BLE Device" help="Discovered SSID or BLE name"/>
+    <prop name="dev_rssi" type="string" default="-52 dBm" help="Signal strength & channel"/>
+    <prop name="dev_mac" type="string" default="A4:CF:12:8B" help="Hardware MAC address"/>
+    <variants>
+      <variant name="radio" options="ble wifi" default="ble"/>
+    </variants>
+  </api>
+
+  <previews>
+    <preview name="blip" width="40" height="40" style_bg_color="0xFFFFFF"/>
+  </previews>
+
+  <view extends="lv_button" width="18" height="18" style_radius="5" style_bg_color="{radio == wifi ? 0xFF6B35 : 0x294BFF}" style_bg_opa="100%" style_border_width="2" style_border_color="0xFFFFFF" style_pad_all="0">
+    <style name="style_pill_pressed" selector="pressed"/>
+    <set_subject_event subject="subject_rf_name" value="{dev_name}" trigger="clicked"/>
+    <set_subject_event subject="subject_rf_rssi" value="{dev_rssi}" trigger="clicked"/>
+    <set_subject_event subject="subject_rf_mac" value="{dev_mac}" trigger="clicked"/>
+  </view>
+</component>

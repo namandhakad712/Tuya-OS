@@ -1,0 +1,21 @@
+<test>
+  <view extends="screen_home"/>
+
+  <steps>
+    <subject_set subject="subject_theme_dark" value="0"/>
+    <subject_set subject="subject_lock_wp" value="0"/>
+    <wait ms="80"/>
+    <screenshot_compare path="home_light.png"/>
+
+    <!-- Toggle Dark Mode via Reactive Subject -->
+    <subject_set subject="subject_theme_dark" value="1"/>
+    <wait ms="80"/>
+    <subject_compare subject="subject_theme_dark" value="1"/>
+    <screenshot_compare path="home_dark.png"/>
+
+    <!-- Switch Bayer Wallpaper Variant to Thermal Obsidian -->
+    <subject_set subject="subject_lock_wp" value="1"/>
+    <wait ms="80"/>
+    <screenshot_compare path="home_thermal_wp.png"/>
+  </steps>
+</test>
