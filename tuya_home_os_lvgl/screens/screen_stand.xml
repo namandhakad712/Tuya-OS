@@ -11,7 +11,7 @@
       <style name="style_card_dark" enabled="{subject_theme_dark == 1}"/>
 
       <lv_obj width="188" height="188" flex_flow="row" style_flex_main_place="center" style_flex_cross_place="center"
-              style_bg_color="0xFFFFFF" style_bg_opa="100%" style_radius="14" style_border_width="0" style_pad_all="10" scrollable="false">
+              style_bg_color="{col_white}" style_bg_opa="100%" style_radius="14" style_border_width="0" style_pad_all="10" scrollable="false">
         <lv_qrcode size="168" quiet_zone="true" data="WIFI:T:WPA;S:Tuya-Studio;P:t5ai-480;H:false;;" hidden="{subject_stand_mode != 0}"/>
         <lv_qrcode size="168" quiet_zone="true" data="upi://pay?pa=naman@upi&amp;pn=Tuya%20OS&amp;cu=INR" hidden="{subject_stand_mode != 1}"/>
         <lv_qrcode size="168" quiet_zone="true" data="https://namandhakad712.github.io/Tuya-OS/" hidden="{subject_stand_mode != 2}"/>

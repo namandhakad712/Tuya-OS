@@ -59,6 +59,24 @@
 		<color name="col_island_bg" value="0x0A0A0D" />
 		<color name="col_white" value="0xFFFFFF" />
 		<color name="col_black" value="0x000000" />
+		<color name="col_amber" value="0xFBBF24"/>
+		<color name="col_violet" value="0xA855F7"/>
+		<color name="col_night" value="0x0A0B12"/>
+		<color name="col_midnight" value="0x070913"/>
+		<color name="col_orbit" value="0x2E3A78"/>
+		<color name="col_sunset" value="0xF97316"/>
+		<color name="col_royal" value="0x1D4ED8"/>
+		<color name="col_peach" value="0xFFC9B0"/>
+		<color name="col_cream" value="0xFFF3D6"/>
+		<color name="col_soft" value="0xD8C7FF"/>
+		<color name="col_aurora" value="0x6E82FF"/>
+		<color name="col_grey_300" value="0xB9BAC4"/>
+		<color name="col_grey_400" value="0x9CA3AF"/>
+		<color name="col_grey_600" value="0x6B7280"/>
+		<color name="col_paper" value="0xF8F8FA"/>
+		<color name="col_dial_bg" value="0x0A0A0D"/>
+		<color name="col_steel" value="0x5C5C68"/>
+		<color name="col_grey_500" value="0x9898A6"/>
 	</consts>
 
 	<!-- ==================================================================
@@ -506,5 +524,8 @@
 		<style name="style_txt_h2" text_font="font_serif_32"/>
 		<style name="style_txt_caption" text_font="font_micro" text_letter_space="3" text_color="{col_muted_light}"/>
 		<style name="style_txt_caption_dark" text_color="{col_muted_dark}"/>
+		<style name="style_face_card" radius="{radius_card}" clip_corner="true" border_width="0" pad_all="12"/>
+		<style name="style_face_caption" text_font="font_micro" text_letter_space="2"/>
+		<style name="style_face_scrim" bg_color="{col_black}" bg_opa="38%" border_width="0"/>
 	</styles>
 </globals>

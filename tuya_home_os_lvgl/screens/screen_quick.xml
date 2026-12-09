@@ -1,5 +1,5 @@
 <screen permanent="true">
-  <view name="screen_quick" style_bg_color="0x050507" style_bg_opa="100%" style_pad_all="14" scrollable="false">
+  <view name="screen_quick" style_bg_color="{col_bg_dark}" style_bg_opa="100%" style_pad_all="14" scrollable="false">
     <screen_load_event screen="screen_home" trigger="gesture_up" anim_type="over_bottom" duration="260"/>
 
     <!-- dither backdrop so the frosted cards have something real to blur -->
@@ -8,7 +8,7 @@
     <lv_obj width="100%" height="100%" flex_flow="column" style_flex_main_place="space_between" style_pad_all="14" scrollable="false">
       <lv_obj width="100%" height="34" flex_flow="row" style_flex_main_place="space_between" style_flex_cross_place="center" scrollable="false">
         <style name="style_clean"/>
-        <lv_label text="CONTROL CENTER" style_text_color="0xFFFFFF" style_text_font="font_micro" style_text_letter_space="2"/>
+        <lv_label text="CONTROL CENTER" style_text_color="{col_white}" style_text_font="font_micro" style_text_letter_space="2"/>
         <pill_button label="Close" tone="jet" size="sm">
           <screen_load_event screen="screen_home" trigger="clicked" anim_type="over_bottom" duration="220"/>
         </pill_button>
@@ -21,14 +21,14 @@
         <lv_obj width="100%" height="content" flex_flow="column" style_pad_row="10" scrollable="false">
           <style name="style_glass"/>
           <style name="style_glass_dark" enabled="{subject_theme_dark == 1}"/>
-          <lv_label text="DISPLAY" style_text_color="0xFFFFFF" style_text_font="font_micro" style_text_letter_space="2"/>
+          <lv_label text="DISPLAY" style_text_color="{col_white}" style_text_font="font_micro" style_text_letter_space="2"/>
           <setting_slider_row title="Brightness" target="subject_backlight" min_val="10" max_val="100"/>
         </lv_obj>
 
         <lv_obj width="100%" height="content" flex_flow="column" style_pad_row="10" scrollable="false">
           <style name="style_glass"/>
           <style name="style_glass_dark" enabled="{subject_theme_dark == 1}"/>
-          <lv_label text="AUDIO" style_text_color="0xFFFFFF" style_text_font="font_micro" style_text_letter_space="2"/>
+          <lv_label text="AUDIO" style_text_color="{col_white}" style_text_font="font_micro" style_text_letter_space="2"/>
           <setting_slider_row title="Volume" target="subject_volume" min_val="0" max_val="100"/>
         </lv_obj>
 

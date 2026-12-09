@@ -4,7 +4,7 @@
   </previews>
 
   <styles>
-    <style name="style_metal_track" line_width="1" line_color="0x6B7280" line_opa="85%"/>
+    <style name="style_metal_track" line_width="1" line_color="{col_grey_600}" line_opa="85%"/>
   </styles>
 
   <animations>
@@ -17,7 +17,7 @@
     <style name="style_subtle"/>
     <play_timeline_event timeline="timeline_spin" target="self" trigger="clicked"/>
 
-    <lv_obj name="disc" width="168" height="168" align="center" style_radius="{radius_pill}" style_bg_grad_dir="ver" style_bg_color="0xF8F8FA" style_bg_grad_color="0x9CA3AF" style_border_width="1" style_border_color="0xB9BAC4" style_shadow_width="20" style_shadow_opa="28%" style_shadow_offset_y="8" scrollable="false">
+    <lv_obj name="disc" width="168" height="168" align="center" style_radius="{radius_pill}" style_bg_grad_dir="ver" style_bg_color="{col_paper}" style_bg_grad_color="{col_grey_400}" style_border_width="1" style_border_color="{col_grey_300}" style_shadow_width="20" style_shadow_opa="28%" style_shadow_offset_y="8" scrollable="false">
       <lv_scale width="150" height="150" align="center" mode="round_inner" total_tick_count="60" major_tick_every="5" label_show="false" angle_range="270" rotation="135">
         <style name="style_metal_track"/>
       </lv_scale>
