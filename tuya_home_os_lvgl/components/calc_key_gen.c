@@ -95,6 +95,7 @@ lv_obj_t * calc_key_create(lv_obj_t * parent, const char * label)
         lv_subject_add_observer_obj(inst->kind, calc_key_lv_button_0_style_enabled_cb_5, lv_button_0, inst);
         lv_subject_add_observer_obj(subject_theme_dark, calc_key_lv_button_0_style_enabled_cb_5, lv_button_0, inst);
         lv_obj_add_style(lv_button_0, &style_pill_pressed, LV_STATE_PRESSED);
+        lv_obj_add_style(lv_button_0, &style_press, LV_STATE_PRESSED);
         lv_obj_t * lv_label_0 = lv_label_create(lv_button_0);
         lv_label_set_text(lv_label_0, label);
         lv_obj_set_style_text_font(lv_label_0, font_body_14, 0);

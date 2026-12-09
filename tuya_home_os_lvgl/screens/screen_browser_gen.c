@@ -31,6 +31,7 @@ static lv_style_t * screen_browser_style_subtle_dark_ref; /* set in create(), re
 static lv_style_t * screen_browser_style_card_dark_ref; /* set in create(), read by a binding callback */
 static lv_style_t * screen_browser_style_txt_dark_ref; /* set in create(), read by a binding callback */
 static void screen_browser_screen_browser_style_enabled_cb(lv_observer_t * observer, lv_subject_t * subject);
+static void screen_browser_top_bar_0_right_tag_binding_cb(lv_observer_t * observer, lv_subject_t * subject);
 static void screen_browser_lv_obj_0_style_enabled_cb(lv_observer_t * observer, lv_subject_t * subject);
 static void screen_browser_lv_obj_2_style_enabled_cb(lv_observer_t * observer, lv_subject_t * subject);
 static void screen_browser_lv_label_4_style_enabled_cb(lv_observer_t * observer, lv_subject_t * subject);
@@ -56,6 +57,8 @@ lv_obj_t * screen_browser_create(void)
 
     #if TUYA_HOME_OS_CHECK_COMPILE_TARGET(TUYA_HOME_OS_TARGET_ALL)
     if (tuya_home_os_check_target(TUYA_HOME_OS_TARGET_ALL)) {
+        char eval_buf_1[LV_XML_EVAL_STRING_BUF_SIZE];
+
         lv_obj_t * screen_browser = screen_browser;
         lv_obj_set_name_static(screen_browser, "screen_browser_#");
         lv_obj_set_name(screen_browser, "screen_browser");
@@ -67,7 +70,9 @@ lv_obj_t * screen_browser_create(void)
         lv_obj_add_style(screen_browser, &style_scr_dark, 0);
         screen_browser_style_scr_dark_ref = &style_scr_dark;
         lv_subject_add_observer_obj(subject_theme_dark, screen_browser_screen_browser_style_enabled_cb, screen_browser, NULL);
-        top_bar_create(screen_browser, "Browser", "ALTARE");
+        lv_snprintf(eval_buf_1, sizeof(eval_buf_1), "%s", (lv_subject_get_int(subject_browser_state) == 2 ? "OFFLINE" : "CONNECTING") ? "true" : "false");
+        lv_obj_t * top_bar_0 = top_bar_create(screen_browser, "Browser", lv_subject_get_int(subject_browser_state) == 1 ? "LIVE" : eval_buf_1);
+        lv_subject_add_observer_obj(subject_browser_state, screen_browser_top_bar_0_right_tag_binding_cb, top_bar_0, NULL);
 
         lv_obj_t * lv_obj_0 = lv_obj_create(screen_browser);
         lv_obj_set_width(lv_obj_0, lv_pct(100));
@@ -257,8 +262,6 @@ lv_obj_t * screen_browser_create(void)
         lv_label_set_text(lv_label_10, "Full web pages render in the Altare Cloud Browser");
         lv_obj_add_style(lv_label_10, &style_txt_muted, 0);
 
-        nav_strip_create(screen_browser);
-
         the_root = screen_browser;
     }
     #endif
@@ -279,6 +282,15 @@ static void screen_browser_screen_browser_style_enabled_cb(lv_observer_t * obser
     LV_UNUSED(subject);
     lv_obj_t * obj = lv_observer_get_target_obj(observer);
     lv_obj_set_style_enabled(obj, screen_browser_style_scr_dark_ref, 0, lv_subject_get_int(subject_theme_dark) == 1);
+}
+
+static void screen_browser_top_bar_0_right_tag_binding_cb(lv_observer_t * observer, lv_subject_t * subject)
+{
+    LV_UNUSED(subject);
+    lv_obj_t * obj = lv_observer_get_target_obj(observer);
+    char eval_buf_1[LV_XML_EVAL_STRING_BUF_SIZE];
+    lv_snprintf(eval_buf_1, sizeof(eval_buf_1), "%s", (lv_subject_get_int(subject_browser_state) == 2 ? "OFFLINE" : "CONNECTING") ? "true" : "false");
+    top_bar_set_right_tag(obj, lv_subject_get_int(subject_browser_state) == 1 ? "LIVE" : eval_buf_1);
 }
 
 static void screen_browser_lv_obj_0_style_enabled_cb(lv_observer_t * observer, lv_subject_t * subject)

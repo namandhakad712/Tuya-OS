@@ -1,9 +1,9 @@
 /**
- * @file screen_timer_gen.h
+ * @file face_rabbit_gen.h
  */
 
-#ifndef LVGL_PRO_SCREEN_TIMER_GEN_H
-#define LVGL_PRO_SCREEN_TIMER_GEN_H
+#ifndef LVGL_PRO_FACE_RABBIT_GEN_H
+#define LVGL_PRO_FACE_RABBIT_GEN_H
 
 #ifdef __cplusplus
 extern "C" {
@@ -35,9 +35,7 @@ extern "C" {
  * GLOBAL PROTOTYPES
  **********************/
 
-
-
-lv_obj_t * screen_timer_create(void);
+lv_obj_t * face_rabbit_create(lv_obj_t * parent);
 
 /**********************
  *      MACROS
@@ -47,4 +45,4 @@ lv_obj_t * screen_timer_create(void);
 } /*extern "C"*/
 #endif
 
-#endif /*LVGL_PRO_SCREEN_TIMER_GEN_H*/
+#endif /*LVGL_PRO_FACE_RABBIT_GEN_H*/

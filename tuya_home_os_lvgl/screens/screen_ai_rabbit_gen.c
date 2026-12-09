@@ -142,8 +142,6 @@ lv_obj_t * screen_ai_rabbit_create(void)
         lv_obj_add_event_cb(pill_button_5, screen_ai_rabbit_set_subject_cb_7, LV_EVENT_CLICKED, NULL);
         lv_obj_add_event_cb(pill_button_5, screen_ai_rabbit_set_subject_cb_8, LV_EVENT_CLICKED, NULL);
 
-        nav_strip_create(screen_ai_rabbit);
-
         the_root = screen_ai_rabbit;
     }
     #endif
@@ -249,7 +247,7 @@ static void screen_ai_rabbit_lv_label_0_style_enabled_cb(lv_observer_t * observe
 static void screen_ai_rabbit_set_subject_cb_5(lv_event_t * e)
 {
     LV_UNUSED(e);
-    lv_subject_set_int(subject_led_io4, !lv_subject_get_int(subject_led_io4));
+    lv_subject_set_int(subject_led_on, !lv_subject_get_int(subject_led_on));
 }
 
 static void screen_ai_rabbit_set_subject_cb_6(lv_event_t * e)

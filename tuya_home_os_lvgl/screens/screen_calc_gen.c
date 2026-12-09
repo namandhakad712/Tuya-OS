@@ -195,8 +195,6 @@ lv_obj_t * screen_calc_create(void)
         lv_obj_t * calc_key_19 = calc_key_create(lv_obj_1, "=");
         calc_key_set_kind(calc_key_19, CALC_KEY_KIND_EQ);
 
-        nav_strip_create(screen_calc);
-
         the_root = screen_calc;
     }
     #endif

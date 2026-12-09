@@ -95,6 +95,7 @@ lv_obj_t * top_bar_create(lv_obj_t * parent, const char * title, const char * ri
         top_bar_style_subtle_dark_ref = &style_subtle_dark;
         lv_subject_add_observer_obj(subject_theme_dark, top_bar_lv_button_0_style_enabled_cb, lv_button_0, NULL);
         lv_obj_add_style(lv_button_0, &style_pill_pressed, LV_STATE_PRESSED);
+        lv_obj_add_style(lv_button_0, &style_press, LV_STATE_PRESSED);
         lv_obj_add_screen_load_event(lv_button_0, LV_EVENT_CLICKED, screen_home, LV_SCREEN_LOAD_ANIM_MOVE_RIGHT, 220, 0);
         lv_obj_t * lv_image_0 = lv_image_create(lv_button_0);
         lv_image_set_src(lv_image_0, icon_back);

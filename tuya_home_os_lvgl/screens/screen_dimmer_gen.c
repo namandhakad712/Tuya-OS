@@ -117,8 +117,6 @@ lv_obj_t * screen_dimmer_create(void)
 
         emerald_switch_create(screen_dimmer, "Master Ceiling Light", "Matter / Tuya Dimmer", subject_living_on);
 
-        nav_strip_create(screen_dimmer);
-
         the_root = screen_dimmer;
     }
     #endif

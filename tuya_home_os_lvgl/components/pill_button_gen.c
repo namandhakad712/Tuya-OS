@@ -121,6 +121,7 @@ lv_obj_t * pill_button_create(lv_obj_t * parent, const char * label, const char 
         pill_button_style_pill_coral_ref = &style_pill_coral;
         lv_subject_add_observer_obj(inst->tone, pill_button_lv_button_0_style_enabled_cb_6, lv_button_0, inst);
         lv_obj_add_style(lv_button_0, &style_pill_pressed, LV_STATE_PRESSED);
+        lv_obj_add_style(lv_button_0, &style_press, LV_STATE_PRESSED);
         lv_obj_t * lv_label_0 = lv_label_create(lv_button_0);
         lv_subject_add_observer_obj(inst->label, pill_button_lv_label_0_text_binding_cb, lv_label_0, inst);
         lv_obj_set_style_text_font(lv_label_0, font_micro, 0);

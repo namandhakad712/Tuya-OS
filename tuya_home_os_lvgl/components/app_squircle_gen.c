@@ -56,6 +56,7 @@ lv_obj_t * app_squircle_create(lv_obj_t * parent, const void * icon, const char 
         lv_obj_set_style_border_width(lv_button_0, 0, 0);
         lv_obj_set_style_pad_all(lv_button_0, 0, 0);
 
+        lv_obj_add_style(lv_button_0, &style_press, LV_STATE_PRESSED);
         lv_obj_t * lv_obj_0 = lv_obj_create(lv_button_0);
         lv_obj_set_width(lv_obj_0, 52);
         lv_obj_set_height(lv_obj_0, 52);

@@ -1,0 +1,17 @@
+<component>
+  <animations>
+    <timeline name="timeline_sweep" repeat_count="infinite">
+      <animation prop="transform_rotation" target="self" start="0" end="3600" duration="2600"/>
+    </timeline>
+  </animations>
+
+  <previews>
+    <preview name="sweep" width="220" height="220" style_bg_color="0xF7F7F4"/>
+  </previews>
+
+  <view extends="lv_obj" width="2" height="110" style_bg_grad_dir="ver" style_bg_color="{col_cobalt}"
+        style_bg_grad_color="{col_bg_light}" style_bg_opa="80%" style_border_width="0"
+        style_transform_pivot_y="100%" clickable="false" scrollable="false">
+    <play_timeline_event timeline="timeline_sweep" target="self" trigger="{true}"/>
+  </view>
+</component>

@@ -76,6 +76,7 @@ lv_obj_t * ai_orb_stage_create(lv_obj_t * parent)
         lv_obj_set_style_clip_corner(lv_button_0, true, 0);
         lv_obj_set_style_pad_all(lv_button_0, 0, 0);
 
+        lv_obj_add_style(lv_button_0, &style_press, LV_STATE_PRESSED);
         lv_obj_add_style(lv_button_0, &style_card, 0);
         lv_obj_add_style(lv_button_0, &style_card_dark, 0);
         ai_orb_stage_style_card_dark_ref = &style_card_dark;
