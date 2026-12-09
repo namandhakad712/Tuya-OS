@@ -2,15 +2,17 @@
   <api>
     <prop name="icon" type="image" default="icon_globe" help="Rail icon"/>
     <prop name="label" type="string" default="App" help="Tiny caption"/>
-    <prop name="accent" type="string" default="cobalt" help="cobalt | coral | emerald | ochre | ink"/>
+    <variants>
+      <variant name="accent" options="cobalt coral emerald ochre ink" default="cobalt"/>
+    </variants>
   </api>
 
   <styles>
     <style name="tint_base" image_recolor="0x294BFF" image_recolor_opa="100%"/>
-    <style name="tint_coral" image_recolor="0xFF6B35" enabled="{accent == 'coral'}"/>
-    <style name="tint_emerald" image_recolor="0x10B981" enabled="{accent == 'emerald'}"/>
-    <style name="tint_ochre" image_recolor="0xB47B2B" enabled="{accent == 'ochre'}"/>
-    <style name="tint_ink" image_recolor="0x111113" enabled="{accent == 'ink'}"/>
+    <style name="tint_coral" image_recolor="0xFF6B35" image_recolor_opa="100%"/>
+    <style name="tint_emerald" image_recolor="0x10B981" image_recolor_opa="100%"/>
+    <style name="tint_ochre" image_recolor="0xB47B2B" image_recolor_opa="100%"/>
+    <style name="tint_ink" image_recolor="0x111113" image_recolor_opa="100%"/>
   </styles>
 
   <previews>
@@ -23,12 +25,13 @@
     <lv_obj width="44" height="44" flex_flow="row" style_flex_main_place="center" style_flex_cross_place="center" style_radius="14" clickable="false" scrollable="false">
       <style name="style_subtle"/>
       <style name="style_subtle_dark" enabled="{subject_theme_dark == 1}"/>
+
       <lv_image src="{icon}" width="20" height="20">
         <style name="tint_base"/>
-        <style name="tint_coral"/>
-        <style name="tint_emerald"/>
-        <style name="tint_ochre"/>
-        <style name="tint_ink"/>
+        <style name="tint_coral" enabled="{accent == coral}"/>
+        <style name="tint_emerald" enabled="{accent == emerald}"/>
+        <style name="tint_ochre" enabled="{accent == ochre}"/>
+        <style name="tint_ink" enabled="{accent == ink}"/>
       </lv_image>
     </lv_obj>
 

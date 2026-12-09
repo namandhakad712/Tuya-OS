@@ -8,9 +8,9 @@
 
   <styles>
     <style name="key_label_num" text_color="0x111113"/>
-    <style name="key_label_num_dark" text_color="0xF5F5F7" enabled="{kind == num AND subject_theme_dark == 1}"/>
-    <style name="key_label_op" text_color="0xFFFFFF" enabled="{kind != num}"/>
-    <style name="key_label_eq_dark" text_color="0x09090B" enabled="{kind == eq AND subject_theme_dark == 1}"/>
+    <style name="key_label_num_dark" text_color="0xF5F5F7"/>
+    <style name="key_label_op" text_color="0xFFFFFF"/>
+    <style name="key_label_eq_dark" text_color="0x09090B"/>
   </styles>
 
   <previews>
@@ -28,9 +28,9 @@
 
     <lv_label text="{label}" style_text_font="font_body_14">
       <style name="key_label_num"/>
-      <style name="key_label_num_dark"/>
-      <style name="key_label_op"/>
-      <style name="key_label_eq_dark"/>
+      <style name="key_label_num_dark" enabled="{kind == num AND subject_theme_dark == 1}"/>
+      <style name="key_label_op" enabled="{kind != num}"/>
+      <style name="key_label_eq_dark" enabled="{kind == eq AND subject_theme_dark == 1}"/>
     </lv_label>
   </view>
 </component>

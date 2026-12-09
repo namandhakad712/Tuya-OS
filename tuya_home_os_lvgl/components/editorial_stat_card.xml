@@ -3,14 +3,16 @@
     <prop name="kicker" type="string" default="METRIC" help="Top uppercase category"/>
     <prop name="value_text" type="string" bindable="true" default="22.5" help="Large display figure"/>
     <prop name="footer" type="string" bindable="true" default="OPTIMAL" help="Bottom detail line"/>
-    <prop name="accent" type="string" default="cobalt" help="cobalt | coral | emerald | ochre"/>
+    <variants>
+      <variant name="accent" options="cobalt coral emerald ochre" default="cobalt"/>
+    </variants>
   </api>
 
   <styles>
     <style name="kicker_base" text_color="0x294BFF"/>
-    <style name="kicker_coral" text_color="0xFF6B35" enabled="{accent == 'coral'}"/>
-    <style name="kicker_emerald" text_color="0x10B981" enabled="{accent == 'emerald'}"/>
-    <style name="kicker_ochre" text_color="0xB47B2B" enabled="{accent == 'ochre'}"/>
+    <style name="kicker_coral" text_color="0xFF6B35"/>
+    <style name="kicker_emerald" text_color="0x10B981"/>
+    <style name="kicker_ochre" text_color="0xB47B2B"/>
   </styles>
 
   <previews>
@@ -23,9 +25,9 @@
 
     <lv_label text="{kicker}" style_text_font="font_micro">
       <style name="kicker_base"/>
-      <style name="kicker_coral"/>
-      <style name="kicker_emerald"/>
-      <style name="kicker_ochre"/>
+      <style name="kicker_coral" enabled="{accent == coral}"/>
+      <style name="kicker_emerald" enabled="{accent == emerald}"/>
+      <style name="kicker_ochre" enabled="{accent == ochre}"/>
     </lv_label>
 
     <lv_label text="{value_text}">

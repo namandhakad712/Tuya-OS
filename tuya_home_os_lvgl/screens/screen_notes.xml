@@ -11,7 +11,7 @@
         <style name="style_txt_caption"/>
         <style name="style_txt_caption_dark" enabled="{subject_theme_dark == 1}"/>
       </lv_label>
-      <pill_button label="{subject_notes_dictating == 1 ? 'Stop' : 'Dictate'}" tone="{subject_notes_dictating == 1 ? 'coral' : 'jet'}" size="sm">
+      <pill_button label="{subject_notes_dictating == 1 ? 'Stop' : 'Dictate'}" tone="{subject_notes_dictating == 1 ? coral : jet}" size="sm">
         <set_subject_event subject="subject_notes_dictating" value="{!subject_notes_dictating}" trigger="clicked"/>
       </pill_button>
     </lv_obj>

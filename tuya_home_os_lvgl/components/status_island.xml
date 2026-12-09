@@ -15,8 +15,11 @@
 
   <styles>
     <style name="island_idle" bg_color="0x10B981" bg_opa="100%"/>
-    <style name="island_focus" bg_color="0x294BFF" bg_opa="100%" enabled="{tone == focus}"/>
-    <style name="island_alert" bg_color="0xFF6B35" bg_opa="100%" enabled="{tone == alert}"/>
+    <style name="island_focus" bg_color="0x294BFF" bg_opa="100%"/>
+    <style name="island_alert" bg_color="0xFF6B35" bg_opa="100%"/>
+    <style name="dot_idle" bg_color="0x10B981" bg_opa="100%"/>
+    <style name="dot_focus" bg_color="0x294BFF" bg_opa="100%"/>
+    <style name="dot_alert" bg_color="0xFF6B35" bg_opa="100%"/>
   </styles>
 
   <previews>
@@ -26,18 +29,24 @@
 
   <view extends="lv_obj" width="100%" height="28" flex_flow="row" style_flex_main_place="space_between" style_flex_cross_place="center" scrollable="false">
     <style name="style_clean"/>
-      <style name="island_idle"/>
-      <style name="island_focus"/>
-      <style name="island_alert"/>
 
     <lv_label text="{subject_time_str}">
       <style name="style_txt_body"/>
       <style name="style_txt_dark" enabled="{subject_theme_dark == 1}"/>
     </lv_label>
 
-    <lv_button name="island_pill" width="124" height="22" flex_flow="row" style_flex_main_place="center" style_flex_cross_place="center" style_pad_column="6" style_bg_color="{col_island_bg}" style_bg_opa="100%" style_radius="{radius_pill}" style_border_width="1" style_border_color="0x2A2A32" style_pad_all="0">
+    <lv_button name="island_pill" width="124" height="22" flex_flow="row" style_flex_main_place="center" style_flex_cross_place="center" style_pad_column="6" style_radius="{radius_pill}" style_border_width="0" style_pad_all="0">
+      <style name="island_idle"/>
+      <style name="island_focus" enabled="{tone == focus}"/>
+      <style name="island_alert" enabled="{tone == alert}"/>
       <play_timeline_event timeline="timeline_island_pop" target="self" trigger="clicked"/>
-      <lv_obj width="6" height="6" style_radius="{radius_pill}" style_border_width="0" style_bg_color="{tone == alert ? 0xFF6B35 : (tone == focus ? 0x294BFF : 0x10B981)}"/>
+
+      <lv_obj width="6" height="6" style_radius="{radius_pill}" style_border_width="0">
+        <style name="dot_idle"/>
+        <style name="dot_focus" enabled="{tone == focus}"/>
+        <style name="dot_alert" enabled="{tone == alert}"/>
+      </lv_obj>
+
       <lv_label text="{pill_text}">
         <style name="style_txt_white"/>
       </lv_label>

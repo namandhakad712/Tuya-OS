@@ -1,7 +1,9 @@
 <component>
   <api>
     <prop name="label" type="string" bindable="true" default="Action" help="Button text"/>
-    <prop name="tone" type="string" bindable="true" default="jet" help="jet | ghost | cobalt | coral"/>
+    <variants>
+      <variant name="tone" options="jet ghost cobalt coral" default="jet"/>
+    </variants>
     <variants>
       <variant name="size" options="sm md" default="md"/>
     </variants>
@@ -9,9 +11,9 @@
 
   <styles>
     <style name="label_base" text_color="0xFFFFFF"/>
-    <style name="label_ghost" text_color="0x111113" enabled="{tone == 'ghost'}"/>
-    <style name="label_ghost_dark" text_color="0xF5F5F7" enabled="{tone == 'ghost' AND subject_theme_dark == 1}"/>
-    <style name="label_jet_dark" text_color="0x09090B" enabled="{tone == 'jet' AND subject_theme_dark == 1}"/>
+    <style name="label_ghost" text_color="0x111113"/>
+    <style name="label_ghost_dark" text_color="0xF5F5F7"/>
+    <style name="label_jet_dark" text_color="0x09090B"/>
   </styles>
 
   <previews>
@@ -30,9 +32,9 @@
 
     <lv_label text="{label}" style_text_font="font_micro">
       <style name="label_base"/>
-      <style name="label_ghost"/>
-      <style name="label_ghost_dark"/>
-      <style name="label_jet_dark"/>
+      <style name="label_ghost" enabled="{tone == ghost}"/>
+      <style name="label_ghost_dark" enabled="{tone == ghost AND subject_theme_dark == 1}"/>
+      <style name="label_jet_dark" enabled="{tone == jet AND subject_theme_dark == 1}"/>
     </lv_label>
   </view>
 </component>

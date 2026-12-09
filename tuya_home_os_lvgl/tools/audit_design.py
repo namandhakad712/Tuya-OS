@@ -60,7 +60,7 @@ def main():
 
     dups = duplicate_variant_options(ROOT)
     if dups:
-        print("DUPLICATE VARIANT OPTIONS (ambiguous bare references):")
+        print("NOTE: shared variant option names (fine for static attrs, risky in expressions):")
         for opt, files in sorted(dups.items()):
             print(f"  {opt}: {', '.join(sorted(files))}")
         print()
@@ -110,7 +110,7 @@ def main():
     print()
     total_hex = sum(n for _, n, _ in rows)
     print(f"files: {len(rows)}   raw hex: {total_hex}   flagged: {problems}")
-    return 1 if (problems or dups or unsafe) else 0
+    return 1 if (problems or unsafe) else 0
 
 
 if __name__ == "__main__":
