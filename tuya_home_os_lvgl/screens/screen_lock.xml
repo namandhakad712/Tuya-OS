@@ -1,61 +1,24 @@
 <screen permanent="true">
-  <view name="screen_lock" style_bg_color="{col_bg_dark}" style_bg_opa="100%" style_pad_all="0" scrollable="false">
-    <!-- Full-Bleed Quantized Bayer Wallpaper -->
-    <bayer_wallpaper hidden="{subject_lock_photo_idx != 3}" pattern="{subject_lock_wp == 1 ? thermal_obsidian : (subject_lock_wp == 2 ? tile_globe : (subject_lock_wp == 3 ? botanical_stem : (subject_lock_wp == 4 ? ochre_arch : (subject_lock_wp == 5 ? mono_grid : periwinkle_wave))))}"/>
+  <view name="screen_lock" style_bg_color="0x050507" style_bg_opa="100%" style_pad_all="0" scrollable="false">
+    <screen_load_event screen="screen_home" trigger="clicked" anim_type="move_top" duration="260"/>
+    <set_subject_event subject="subject_lock_clock_style" value="{subject_lock_clock_style == 13 ? 0 : subject_lock_clock_style + 1}" trigger="gesture_left"/>
+    <set_subject_event subject="subject_lock_clock_style" value="{subject_lock_clock_style == 0 ? 13 : subject_lock_clock_style - 1}" trigger="gesture_right"/>
 
-    <!-- photo slides (bundled; the bridge can swap them for online images later) -->
-    <lv_image src="photo_1" width="100%" height="100%" inner_align="cover" hidden="{subject_lock_photo_idx != 0}"/>
-    <lv_image src="photo_2" width="100%" height="100%" inner_align="cover" hidden="{subject_lock_photo_idx != 1}"/>
-    <lv_image src="photo_3" width="100%" height="100%" inner_align="cover" hidden="{subject_lock_photo_idx != 2}"/>
+    <!-- full-bleed face: the clock IS the screen -->
+    <bayer_wallpaper pattern="{subject_lock_wp == 1 ? thermal_obsidian : (subject_lock_wp == 2 ? tile_globe : (subject_lock_wp == 3 ? botanical_stem : (subject_lock_wp == 4 ? ochre_arch : (subject_lock_wp == 5 ? mono_grid : periwinkle_wave))))}"/>
 
-    <!-- edge-to-edge scrim so type stays readable on any photo -->
-    <lv_obj width="100%" height="100%" style_bg_color="{col_black}" style_bg_opa="38%" style_border_width="0" clickable="false"/>
+    <lock_clock_face width="100%" height="100%" face="{subject_lock_clock_style == 1 ? mono : (subject_lock_clock_style == 2 ? compact : (subject_lock_clock_style == 3 ? stacked : (subject_lock_clock_style == 4 ? rail : (subject_lock_clock_style == 5 ? minimal : (subject_lock_clock_style == 6 ? dial : (subject_lock_clock_style == 7 ? bauhaus : (subject_lock_clock_style == 8 ? solar : (subject_lock_clock_style == 9 ? metal : (subject_lock_clock_style == 10 ? mascot : (subject_lock_clock_style == 11 ? flip : (subject_lock_clock_style == 12 ? pulse : (subject_lock_clock_style == 13 ? orrery : editorial)))))))))))))}"/>
 
-    <set_subject_event subject="subject_lock_photo_idx" value="{subject_lock_photo_idx == 3 ? 0 : subject_lock_photo_idx + 1}" trigger="gesture_left"/>
-    <set_subject_event subject="subject_lock_photo_idx" value="{subject_lock_photo_idx == 0 ? 3 : subject_lock_photo_idx - 1}" trigger="gesture_right"/>
+    <!-- the only chrome: a tiny face switch and one quiet thought -->
+    <pill_button label="Face" tone="ghost" size="sm" align="top_right" x="-12" y="12">
+      <set_subject_event subject="subject_lock_clock_style" value="{subject_lock_clock_style == 13 ? 0 : subject_lock_clock_style + 1}" trigger="clicked"/>
+    </pill_button>
 
-    <!-- Foreground Stack -->
-    <lv_obj width="100%" height="100%" flex_flow="column" style_flex_main_place="space_between" style_pad_all="14" style_bg_color="{col_black}" style_bg_opa="30%" style_border_width="0" scrollable="false">
-      <!-- Top Row: Clock Face Switcher -->
-      <lv_obj width="100%" height="content" flex_flow="row" style_flex_main_place="space_between" style_flex_cross_place="center" scrollable="false">
-        <style name="style_clean"/>
-        <lv_label text="IDLE STUDIO" style_text_color="{col_white}" style_text_font="font_micro"/>
-        <lv_label text="{'FACE ' . (subject_lock_clock_style + 1) . ' / 14'}">
-          <style name="style_txt_white"/>
-        </lv_label>
-        <pill_button label="Clock Face" tone="cobalt" size="sm">
-          <set_subject_event subject="subject_lock_clock_style" value="{subject_lock_clock_style == 13 ? 0 : subject_lock_clock_style + 1}" trigger="clicked"/>
-        </pill_button>
-      </lv_obj>
-
-      <!-- Center Clock Face &amp; Status Pills -->
-      <lock_clock_face face="{(subject_lock_clock_style == 1 ? mono : (subject_lock_clock_style == 2 ? compact : (subject_lock_clock_style == 3 ? stacked : (subject_lock_clock_style == 4 ? rail : (subject_lock_clock_style == 5 ? minimal : (subject_lock_clock_style == 6 ? dial : (subject_lock_clock_style == 7 ? bauhaus : (subject_lock_clock_style == 8 ? solar : (subject_lock_clock_style == 9 ? metal : (subject_lock_clock_style == 10 ? mascot : (subject_lock_clock_style == 11 ? flip : (subject_lock_clock_style == 12 ? pulse : (subject_lock_clock_style == 13 ? orrery : editorial)))))))))))))}"/>
-
-      <!-- Bottom Wallpaper Switcher + Unlock Bar -->
-      <lv_obj width="100%" height="content" flex_flow="column" style_pad_row="8" scrollable="false">
-        <style name="style_clean"/>
-
-        <lv_obj width="100%" height="content" flex_flow="column" style_pad_row="3" scrollable="false">
-          <style name="style_clean"/>
-          <lv_label text="{subject_quote}" width="100%" long_mode="wrap" style_text_color="{col_white}" style_text_font="font_body_16"/>
-          <lv_label text="{subject_quote_author}" style_text_color="0xB9B9C6" style_text_font="font_micro" style_text_letter_space="2"/>
-        </lv_obj>
-
-        <lv_obj width="100%" height="content" flex_flow="row" style_flex_main_place="space_between" scrollable="false">
-          <style name="style_clean"/>
-          <pill_button label="Wave" tone="ghost" size="sm"><set_subject_event subject="subject_lock_wp" value="0" trigger="clicked"/></pill_button>
-          <pill_button label="Therm" tone="ghost" size="sm"><set_subject_event subject="subject_lock_wp" value="1" trigger="clicked"/></pill_button>
-          <pill_button label="Globe" tone="ghost" size="sm"><set_subject_event subject="subject_lock_wp" value="2" trigger="clicked"/></pill_button>
-          <pill_button label="Flora" tone="ghost" size="sm"><set_subject_event subject="subject_lock_wp" value="3" trigger="clicked"/></pill_button>
-        </lv_obj>
-
-        <lv_button width="100%" height="38" style_bg_color="{col_white}" style_bg_opa="22%" style_border_width="1" style_border_color="{col_white}" style_border_opa="35%" style_radius="{radius_pill}" flex_flow="row" style_flex_main_place="center" style_flex_cross_place="center">
-          <screen_load_event screen="screen_home" trigger="clicked" anim_type="move_top" duration="260"/>
-          <lv_label text="TAP TO UNLOCK">
-            <style name="style_txt_white"/>
-          </lv_label>
-        </lv_button>
-      </lv_obj>
-    </lv_obj>
+    <lv_label text="{subject_quote}" width="240" long_mode="wrap" style_text_align="center"
+              align="bottom_mid" y="-40" style_text_color="{col_white}" style_text_font="font_micro"/>
+    <lv_label text="{subject_quote_author}" align="bottom_mid" y="-26"
+              style_text_color="0x8A8A96" style_text_font="font_micro" style_text_letter_space="2"/>
+    <lv_label text="TAP TO UNLOCK" align="bottom_mid" y="-6"
+              style_text_color="0x5C5C66" style_text_font="font_micro" style_text_letter_space="3"/>
   </view>
 </screen>

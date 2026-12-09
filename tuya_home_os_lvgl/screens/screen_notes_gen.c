@@ -57,6 +57,7 @@ lv_obj_t * screen_notes_create(void)
 
     #if TUYA_HOME_OS_CHECK_COMPILE_TARGET(TUYA_HOME_OS_TARGET_ALL)
     if (tuya_home_os_check_target(TUYA_HOME_OS_TARGET_ALL)) {
+        lv_obj_t * screen_notes = screen_notes;
         lv_obj_set_name_static(screen_notes, "screen_notes_#");
         lv_obj_set_name(screen_notes, "screen_notes");
         lv_obj_set_flex_flow(screen_notes, LV_FLEX_FLOW_COLUMN);

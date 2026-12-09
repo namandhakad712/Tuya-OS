@@ -56,6 +56,7 @@ lv_obj_t * screen_home_create(void)
 
     #if TUYA_HOME_OS_CHECK_COMPILE_TARGET(TUYA_HOME_OS_TARGET_ALL)
     if (tuya_home_os_check_target(TUYA_HOME_OS_TARGET_ALL)) {
+        lv_obj_t * screen_home = screen_home;
         lv_obj_set_name_static(screen_home, "screen_home_#");
         lv_obj_set_name(screen_home, "screen_home");
         lv_obj_set_flex_flow(screen_home, LV_FLEX_FLOW_ROW);

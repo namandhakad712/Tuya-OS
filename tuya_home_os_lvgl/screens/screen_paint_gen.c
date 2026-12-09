@@ -63,6 +63,7 @@ lv_obj_t * screen_paint_create(void)
 
     #if TUYA_HOME_OS_CHECK_COMPILE_TARGET(TUYA_HOME_OS_TARGET_ALL)
     if (tuya_home_os_check_target(TUYA_HOME_OS_TARGET_ALL)) {
+        lv_obj_t * screen_paint = screen_paint;
         lv_obj_set_name_static(screen_paint, "screen_paint_#");
         lv_obj_set_name(screen_paint, "screen_paint");
         lv_obj_set_flex_flow(screen_paint, LV_FLEX_FLOW_COLUMN);

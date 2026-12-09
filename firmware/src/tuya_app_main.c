@@ -39,6 +39,7 @@
 #include "tuya_ai_input.h"
 #include "tdl_button_manage.h"
 #include "tdl_led_manage.h"
+#include "tuya_hw_bridge.h"
 
 #include "tuya_os_display.h"
 #include "tuya_os_ws.h"
@@ -1070,6 +1071,7 @@ void user_main(void)
         },
     };
     tuya_os_display_init(&ui_cb);
+    tuya_hw_bridge_init(sg_led_hdl);
     tuya_os_ws_init(__on_bridge_cmd);
 
     char     bhost[128], bpath[64], burl[200];

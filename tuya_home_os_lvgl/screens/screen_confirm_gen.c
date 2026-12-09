@@ -58,6 +58,7 @@ lv_obj_t * screen_confirm_create(void)
 
     #if TUYA_HOME_OS_CHECK_COMPILE_TARGET(TUYA_HOME_OS_TARGET_ALL)
     if (tuya_home_os_check_target(TUYA_HOME_OS_TARGET_ALL)) {
+        lv_obj_t * screen_confirm = screen_confirm;
         lv_obj_set_name_static(screen_confirm, "screen_confirm_#");
         lv_obj_set_name(screen_confirm, "screen_confirm");
         lv_obj_set_flex_flow(screen_confirm, LV_FLEX_FLOW_COLUMN);

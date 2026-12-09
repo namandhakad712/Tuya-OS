@@ -3,7 +3,7 @@
     <preview name="rabbit" width="296" height="220" style_bg_color="0x0A0B12"/>
   </previews>
 
-  <view extends="lv_obj" width="100%" height="216" style_radius="{radius_card}" style_clip_corner="true" style_bg_color="0x0A0B12" style_bg_opa="100%" style_pad_all="12" style_border_width="0" scrollable="false">
+  <view extends="lv_obj" width="100%" height="100%" style_radius="0" style_clip_corner="true" style_bg_color="0x0A0B12" style_bg_opa="100%" style_pad_all="12" style_border_width="0" scrollable="false">
     <lv_obj width="100%" height="100%" flex_flow="column" style_flex_main_place="center" style_flex_cross_place="center" style_pad_row="8" scrollable="false">
       <style name="style_clean"/>
 

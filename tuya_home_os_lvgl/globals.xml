@@ -418,27 +418,23 @@
 		<!-- Typography -->
 		<style
 			name="style_txt_hero"
-			text_color="{col_ink_light}"
 			text_font="font_serif_64"
 			text_letter_space="-1"
 		/>
 		<style name="style_txt_hero_dark" text_color="{col_ink_dark}" />
 		<style
 			name="style_txt_stat"
-			text_color="{col_ink_light}"
 			text_font="font_serif_32"
 			text_letter_space="-1"
 		/>
 		<style name="style_txt_stat_dark" text_color="{col_ink_dark}" />
 		<style
 			name="style_txt_h3"
-			text_color="{col_ink_light}"
 			text_font="font_h3"
 		/>
 		<style name="style_txt_h3_dark" text_color="{col_ink_dark}" />
 		<style
 			name="style_txt_body"
-			text_color="{col_ink_light}"
 			text_font="font_body_14"
 		/>
 		<style name="style_txt_body_dark" text_color="{col_ink_dark}" />
