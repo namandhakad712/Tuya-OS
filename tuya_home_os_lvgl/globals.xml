@@ -522,7 +522,7 @@
 		<style name="style_float" shadow_width="18" shadow_opa="18%" shadow_offset_y="6" shadow_color="0x111113"/>
 
 		<!-- tactile press: iOS-style scale down (LVGL 9.1 safe) -->
-		<style name="style_press" transform_scale_x="236" transform_scale_y="236" transform_pivot_x="50%" transform_pivot_y="50%" opa="96%"/>
+		<style name="style_press" transform_width="-5" transform_height="-5" opa="92%"/>
 
 		<!-- TYPE HIERARCHY: display 96 / h1 64 / h2 32 / body / caption -->
 		<style name="style_txt_display" text_font="font_serif_96" text_letter_space="-6"/>

@@ -52,6 +52,12 @@ def main():
         re.findall(r'<tiny_ttf\s+name="([^"]+)"', globals_xml)
     )
 
+    # The editor's style exporter rejects int|% style props inside <styles>.
+    unsafe = []
+    for i, line in enumerate(globals_xml.splitlines(), 1):
+        if "transform_scale" in line:
+            unsafe.append((i, line.strip()))
+
     dups = duplicate_variant_options(ROOT)
     if dups:
         print("DUPLICATE VARIANT OPTIONS (ambiguous bare references):")
@@ -95,10 +101,16 @@ def main():
     for rel, n, notes in rows:
         print(f"{rel:44} {n:>4}  {notes}")
 
+    if unsafe:
+        print("EXPORTER-UNSAFE STYLE PROPS (int|% in globals):")
+        for i, line in unsafe:
+            print(f"  globals.xml:{i}: {line}")
+        print()
+
     print()
     total_hex = sum(n for _, n, _ in rows)
     print(f"files: {len(rows)}   raw hex: {total_hex}   flagged: {problems}")
-    return 1 if (problems or dups) else 0
+    return 1 if (problems or dups or unsafe) else 0
 
 
 if __name__ == "__main__":
