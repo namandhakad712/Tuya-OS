@@ -233,7 +233,8 @@
 			name="subject_ai_reply"
 			value="Namaste! Tap any quick action to control PCB LEDs, Timer, or RF Radar."
 		/>
-		<string name="subject_calc_display" value="0" />
+		<string name="subject_calc_expr" value="5 + 6" />
+		<string name="subject_calc_display" value="11" />
 		<string name="subject_time_str" value="10:23" />
 		<string name="subject_date_str" value="WED • 09 DEC" />
 	</subjects>

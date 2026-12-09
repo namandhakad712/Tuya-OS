@@ -19,9 +19,8 @@
       <animation prop="opa" target="self" start="255" end="120" duration="2400" delay="2400" easing="ease_in_out"/>
     </timeline>
     <timeline name="timeline_chase" repeat_count="infinite">
-      <animation prop="bg_color" target="orb" start="0x10B981" end="0x294BFF" duration="900" easing="linear"/>
-      <animation prop="bg_color" target="orb" start="0x294BFF" end="0xFF6B35" duration="900" delay="900" easing="linear"/>
-      <animation prop="bg_color" target="orb" start="0xFF6B35" end="0x10B981" duration="900" delay="1800" easing="linear"/>
+      <animation prop="opa" target="self" start="255" end="90" duration="450" easing="linear"/>
+      <animation prop="opa" target="self" start="90" end="255" duration="450" delay="450" easing="linear"/>
     </timeline>
   </animations>
 
