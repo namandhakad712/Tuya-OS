@@ -496,8 +496,14 @@
         <div>
           <h1>A native OS on the chip, a browser in the cloud</h1>
           <p class="lead">
-            Since v1.3.0 Tuya OS runs the whole interface <strong>natively in C / LVGL v9</strong> on the Tuya T5AI board (<span class="mono-inline">320×480</span> LCD, touch, mic, speaker, Wi-Fi, BLE). Home, timer, calendar, calculator, notes, paint, RF radar, Orb AI and settings respond instantly and use <strong>0 KB/s</strong> of network. When you open a website, an on-demand headless Chromium on a Node bridge renders it and streams dirty-rectangle frames to the LCD; tapping Home returns to the native OS and stops the stream.
-          </p>
+            Since v1.4.0 the interface is authored as <strong>LVGL Pro 9.6 XML</strong> and exported to plain LVGL C. It ships <span class="mono-inline">18 screens</span> on the Tuya T5AI board (<span class="mono-inline">320×480</span> LCD, touch, mic, speaker, Wi-Fi, BLE): a vertical editorial clock home with three swipe pages, eight lock-screen clock faces (including a 60-tick <span class="mono-inline">lv_scale</span> watch dial), a frosted Control Center, LED Studio with Solid/Blink/Chase/Soothe timelines, a QR Smart Stand, Wallpaper Studio, energy charts, news dispatch, and a tabbed Settings app with ON/OFF readouts. Everything local is instant and uses <strong>0 KB/s</strong> of network. Opening Browser wakes an on-demand headless Chromium on the bridge and streams dirty-rectangle frames to the LCD.</p>
+<div class="specs" style="margin-top:18px">
+<div class="spec"><div class="spec-k">UI source</div><div class="spec-v">LVGL Pro XML → C</div></div>
+<div class="spec"><div class="spec-k">Screens</div><div class="spec-v">18 + 3 home pages</div></div>
+<div class="spec"><div class="spec-k">Watch faces</div><div class="spec-v">8 (lv_scale dial)</div></div>
+<div class="spec"><div class="spec-k">Deploy</div><div class="spec-v">docker compose up</div></div>
+</div>
+
           <div class="hero-actions">
             <a class="btn primary" href="#how-it-works">Explore Data Pipeline</a>
             <a class="btn" href="#faq">Read Beginner FAQ</a>
