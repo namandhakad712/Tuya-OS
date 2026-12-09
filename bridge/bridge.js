@@ -1136,11 +1136,24 @@ async function initHeadlessDisplay() {
       '--disable-background-timer-throttling',
       '--disable-backgrounding-occluded-windows',
       '--disable-renderer-backgrounding',
-      '--disable-features=CalculateNativeWinOcclusion,Translate,BackForwardCache',
+      '--disable-features=CalculateNativeWinOcclusion,Translate,BackForwardCache,InterestFeedContentSuggestions,MediaRouter,OptimizationHints,AutofillServerCommunication,PasswordLeakDetection',
       '--enable-unsafe-swiftshader',
       '--disable-gpu-vsync',
       '--disable-ipc-flooding-protection',
       '--disable-extensions',
+      '--no-first-run',
+      '--no-default-browser-check',
+      '--disable-sync',
+      '--disable-default-apps',
+      '--disable-component-update',
+      '--disable-domain-reliability',
+      '--disable-breakpad',
+      '--disable-notifications',
+      '--disable-background-networking',
+      '--disable-client-side-phishing-detection',
+      '--metrics-recording-only',
+      '--password-store=basic',
+      '--use-mock-keychain',
       '--js-flags=--max-old-space-size=512'
     ]
   };
@@ -1162,7 +1175,7 @@ async function initHeadlessDisplay() {
   currentViewport = defaultViewportForUrl(HOME_URL);
   context = await browser.newContext({
     viewport: { width: currentViewport.width, height: currentViewport.height },
-    deviceScaleFactor: 2,
+    deviceScaleFactor: 1,
     userAgent: 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.5 Mobile/15E148 Safari/604.1',
     isMobile: true,
     hasTouch: true,

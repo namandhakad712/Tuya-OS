@@ -273,8 +273,9 @@ lv_obj_t *ui_switch(lv_obj_t *parent, bool on, lv_event_cb_t cb)
     lv_obj_set_style_bg_color(sw, lv_color_hex(g_os.th.c_hairline), LV_PART_MAIN);
     lv_obj_set_style_bg_opa(sw, LV_OPA_COVER, LV_PART_MAIN);
     lv_obj_set_style_border_width(sw, 0, 0);
-    lv_obj_set_style_bg_color(sw, lv_color_hex(g_os.th.c_emerald), LV_PART_INDICATOR);
-    lv_obj_set_style_bg_opa(sw, LV_OPA_COVER, LV_PART_INDICATOR);
+    lv_obj_set_style_bg_opa(sw, LV_OPA_TRANSP, LV_PART_INDICATOR);
+    lv_obj_set_style_bg_color(sw, lv_color_hex(g_os.th.c_emerald), LV_PART_INDICATOR | LV_STATE_CHECKED);
+    lv_obj_set_style_bg_opa(sw, LV_OPA_COVER, LV_PART_INDICATOR | LV_STATE_CHECKED);
     lv_obj_set_style_bg_color(sw, lv_color_hex(0xFFFFFF), LV_PART_KNOB);
     lv_obj_set_style_shadow_width(sw, 0, 0);
     if (on) {
@@ -308,6 +309,7 @@ lv_obj_t *ui_seg_pill(lv_obj_t *parent, const char *txt, bool active)
     lv_obj_set_style_radius(b, 8, 0);
     if (active) {
         lv_obj_set_style_bg_color(b, lv_color_hex(g_os.th.c_jet), 0);
+        lv_obj_set_style_bg_opa(b, LV_OPA_COVER, 0);
     } else {
         lv_obj_set_style_bg_opa(b, LV_OPA_TRANSP, 0);
     }
@@ -454,13 +456,13 @@ void cv_wave(lv_obj_t *canvas, uint32_t t)
     for (int i = 0; i < w * h; i++) {
         b[i] = cb;
     }
-    int cell = 8;
+    int cell = 4;
     for (int y = 0; y < h; y += cell) {
         for (int x = 0; x < w; x += cell) {
             float fx = (float)x / (float)w, fy = (float)y / (float)h;
-            float s = 0.5f
-                    + 0.28f * sinf(fx * 6.283f * 1.2f + (float)t * 0.02f)
-                    + 0.22f * sinf(fy * 6.283f * 1.8f - (float)t * 0.013f + fx * 2.0f);
+            float s = 0.52f
+                    + 0.34f * sinf(fx * 6.283f * 1.2f + (float)t * 0.02f)
+                    + 0.26f * sinf(fy * 6.283f * 1.9f - (float)t * 0.013f + fx * 2.4f);
             if (s < 0) s = 0;
             if (s > 1) s = 1;
             uint8_t th = k_bayer[((y / cell) & 3) * 4 + ((x / cell) & 3)];

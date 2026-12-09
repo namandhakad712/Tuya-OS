@@ -2,74 +2,79 @@
   <view name="screen_home" flex_flow="column" style_flex_main_place="space_between" scrollable="false">
     <style name="style_scr"/>
     <style name="style_scr_dark" enabled="{subject_theme_dark == 1}"/>
+    <screen_load_event screen="screen_home_2" trigger="gesture_left" anim_type="move_left" duration="240"/>
 
-    <status_island pill_text="T5 • READY" tone="idle"/>
-
-    <!-- Hero: live Bayer halftone wallpaper + editorial clock -->
-    <lv_button width="100%" height="104" style_clip_corner="true" style_pad_all="0">
-      <style name="style_card"/>
-      <style name="style_card_dark" enabled="{subject_theme_dark == 1}"/>
-      <screen_load_event screen="screen_lock" trigger="clicked" anim_type="over_bottom" duration="260"/>
-
-      <bayer_wallpaper pattern="{subject_lock_wp == 1 ? thermal_obsidian : (subject_lock_wp == 2 ? tile_globe : (subject_lock_wp == 3 ? botanical_stem : (subject_lock_wp == 4 ? ochre_arch : (subject_lock_wp == 5 ? mono_grid : periwinkle_wave))))}"/>
-
-      <lv_label text="{subject_date_str}" align="top_left" x="12" y="10">
-        <style name="style_txt_cobalt"/>
-      </lv_label>
-      <lv_label text="T5-AI" align="top_right" x="-12" y="10">
-        <style name="style_txt_sub"/>
-      </lv_label>
-      <lv_label text="{subject_time_str}" align="bottom_left" x="12" y="-10">
-        <style name="style_txt_hero"/>
-        <style name="style_txt_dark" enabled="{subject_theme_dark == 1 OR subject_lock_wp == 1 OR subject_lock_wp == 2}"/>
-      </lv_label>
-      <lv_label text="OPEN LOCK" align="bottom_right" x="-12" y="-10">
-        <style name="style_txt_sub"/>
-      </lv_label>
-    </lv_button>
-
-    <!-- 4 x 3 tactile app grid -->
-    <lv_obj width="100%" height="252" flex_flow="row_wrap" style_flex_main_place="space_between" style_flex_track_place="space_between" scrollable="false">
+    <lv_obj width="100%" flex_grow="1" flex_flow="row" style_flex_main_place="space_between" style_flex_cross_place="center" scrollable="false">
       <style name="style_clean"/>
 
-      <app_squircle icon="icon_timer" label="Timer" accent="cobalt">
-        <screen_load_event screen="screen_timer" trigger="clicked" anim_type="move_left" duration="220"/>
-      </app_squircle>
-      <app_squircle icon="icon_calendar" label="Calendar" accent="coral">
-        <screen_load_event screen="screen_calendar" trigger="clicked" anim_type="move_left" duration="220"/>
-      </app_squircle>
-      <app_squircle icon="icon_radar" label="RF Radar" accent="cobalt">
-        <screen_load_event screen="screen_radar" trigger="clicked" anim_type="move_left" duration="220"/>
-      </app_squircle>
-      <app_squircle icon="icon_cpu" label="PCB LED" accent="emerald">
-        <screen_load_event screen="screen_pcb_led" trigger="clicked" anim_type="move_left" duration="220"/>
-      </app_squircle>
+      <!-- LEFT: vertical editorial clock, full height -->
+      <lv_obj width="148" height="100%" flex_flow="column" style_flex_main_place="center" style_flex_cross_place="center" style_pad_all="0" scrollable="false">
+        <style name="style_clean"/>
 
-      <app_squircle icon="icon_lamp" label="Dimmer" accent="ochre">
-        <screen_load_event screen="screen_dimmer" trigger="clicked" anim_type="move_left" duration="220"/>
-      </app_squircle>
-      <app_squircle icon="icon_thermometer" label="Climate" accent="coral">
-        <screen_load_event screen="screen_climate" trigger="clicked" anim_type="move_left" duration="220"/>
-      </app_squircle>
-      <app_squircle icon="icon_globe" label="Browser" accent="cobalt">
-        <screen_load_event screen="screen_browser" trigger="clicked" anim_type="move_left" duration="220"/>
-      </app_squircle>
-      <app_squircle icon="icon_calculator" label="Calc" accent="ink">
-        <screen_load_event screen="screen_calc" trigger="clicked" anim_type="move_left" duration="220"/>
-      </app_squircle>
+        <lv_label text="{subject_date_str}" style_text_letter_space="2">
+          <style name="style_txt_sub"/>
+          <style name="style_txt_sub_dark" enabled="{subject_theme_dark == 1}"/>
+        </lv_label>
 
-      <app_squircle icon="icon_file_text" label="Notes" accent="ochre">
-        <screen_load_event screen="screen_notes" trigger="clicked" anim_type="move_left" duration="220"/>
-      </app_squircle>
-      <app_squircle icon="icon_mic" label="Rabbit AI" accent="cobalt">
-        <screen_load_event screen="screen_ai_rabbit" trigger="clicked" anim_type="move_left" duration="220"/>
-      </app_squircle>
-      <app_squircle icon="icon_settings" label="Settings" accent="ink">
-        <screen_load_event screen="screen_settings" trigger="clicked" anim_type="move_left" duration="220"/>
-      </app_squircle>
-      <app_squircle icon="icon_lock" label="Lock BG" accent="emerald">
-        <screen_load_event screen="screen_lock" trigger="clicked" anim_type="over_bottom" duration="260"/>
-      </app_squircle>
+        <lv_label bind_text="{subject_hh}" style_text_letter_space="-4">
+          <style name="style_txt_hero"/>
+          <style name="style_txt_hero_dark" enabled="{subject_theme_dark == 1}"/>
+          <style name="style_txt_clock_96"/>
+        </lv_label>
+
+        <lv_label text=":">
+          <style name="style_txt_cobalt"/>
+          <style name="style_txt_clock_colon"/>
+        </lv_label>
+
+        <lv_label bind_text="{subject_mm}" style_text_letter_space="-4">
+          <style name="style_txt_hero"/>
+          <style name="style_txt_hero_dark" enabled="{subject_theme_dark == 1}"/>
+          <style name="style_txt_clock_96"/>
+        </lv_label>
+
+        <lv_label text="{subject_ampm}" style_text_letter_space="3">
+          <style name="style_txt_muted"/>
+        </lv_label>
+      </lv_obj>
+
+      <!-- hairline divider -->
+      <lv_obj width="1" height="72%" style_bg_color="{col_hairline}" style_bg_opa="100%" style_border_width="0"/>
+
+      <!-- RIGHT: 4 selected apps -->
+      <lv_obj width="150" height="100%" flex_flow="column" style_flex_main_place="center" style_flex_cross_place="center" style_pad_row="10" scrollable="false">
+        <style name="style_clean"/>
+
+        <lv_label text="ESSENTIALS">
+          <style name="style_txt_muted"/>
+        </lv_label>
+
+        <lv_obj width="150" height="164" flex_flow="row_wrap" style_flex_main_place="space_between" style_flex_track_place="space_between" scrollable="false">
+          <style name="style_clean"/>
+          <app_squircle icon="icon_globe" label="Browser" accent="cobalt">
+            <screen_load_event screen="screen_browser" trigger="clicked" anim_type="move_left" duration="220"/>
+          </app_squircle>
+          <app_squircle icon="icon_timer" label="Timer" accent="coral">
+            <screen_load_event screen="screen_timer" trigger="clicked" anim_type="move_left" duration="220"/>
+          </app_squircle>
+          <app_squircle icon="icon_radar" label="Radar" accent="emerald">
+            <screen_load_event screen="screen_radar" trigger="clicked" anim_type="move_left" duration="220"/>
+          </app_squircle>
+          <app_squircle icon="icon_cpu" label="LED" accent="ochre">
+            <screen_load_event screen="screen_pcb_led" trigger="clicked" anim_type="move_left" duration="220"/>
+          </app_squircle>
+        </lv_obj>
+
+        <lv_obj width="content" height="content" flex_flow="row" style_pad_column="6" clickable="false" scrollable="false">
+          <style name="style_clean"/>
+          <lv_obj width="16" height="4" style_radius="{radius_pill}" style_border_width="0" style_bg_color="{col_cobalt}" style_bg_opa="100%"/>
+          <lv_obj width="4" height="4" style_radius="{radius_pill}" style_border_width="0" style_bg_color="{col_hairline}" style_bg_opa="100%"/>
+        </lv_obj>
+
+        <lv_label text="SWIPE FOR MORE">
+          <style name="style_txt_muted"/>
+        </lv_label>
+      </lv_obj>
     </lv_obj>
 
     <nav_strip/>

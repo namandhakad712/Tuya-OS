@@ -181,7 +181,7 @@ lv_obj_t *app_shell(tuya_os_app_id_t id, const char *title, const char *right_tx
     lv_obj_add_flag(page, LV_OBJ_FLAG_HIDDEN);
     g_os.pages[id] = page;
 
-    lv_obj_t *back = ui_bracket(page, "[ ← Home ]", on_home_btn);
+    lv_obj_t *back = ui_bracket(page, "[ HOME ]", on_home_btn);
     lv_obj_set_pos(back, 9, 7);
 
     lv_obj_t *ttl = ui_label(page, title, F_body(), t->c_ink);
@@ -361,21 +361,21 @@ static void build_home(void)
     sg_hero_rssi = ui_label(hero, "T5 • ONLINE", F_micro(), t->c_secondary);
     lv_obj_align(sg_hero_rssi, LV_ALIGN_TOP_RIGHT, -10, 8);
 
-    sg_hero_clock = ui_label(hero, "20:22", F_hero(), t->c_ink);
-    lv_obj_set_pos(sg_hero_clock, 10, 74);
+    sg_hero_clock = ui_label(hero, "20:22", F_display(), t->c_ink);
+    lv_obj_set_pos(sg_hero_clock, 10, 70);
 
-    lv_obj_t *swipe = ui_label(hero, "SWIPE → APPS", F_micro(), t->c_secondary);
-    lv_obj_align(swipe, LV_ALIGN_BOTTOM_RIGHT, -10, -8);
+    lv_obj_t *swipe = ui_label(hero, "SWIPE " LV_SYMBOL_RIGHT, F_micro(), t->c_secondary);
+    lv_obj_align(swipe, LV_ALIGN_BOTTOM_RIGHT, -10, -10);
 
     /* Page 1 icons */
-    home_icon(p0, LV_SYMBOL_BELL,     "Timer",    t->c_accent,  TUYA_OS_APP_TIMER,    11,  140);
-    home_icon(p0, LV_SYMBOL_LIST,     "Calendar", t->c_coral,   TUYA_OS_APP_CALENDAR, 85,  140);
-    home_icon(p0, LV_SYMBOL_WIFI,     "RF Radar", t->c_accent,  TUYA_OS_APP_RADAR,    159, 140);
-    home_icon(p0, LV_SYMBOL_POWER,    "PCB LED",  t->c_emerald, TUYA_OS_APP_PCB,      233, 140);
-    home_icon(p0, LV_SYMBOL_GPS,      "Browser",  t->c_accent,  TUYA_OS_APP_BROWSER,  11,  224);
-    home_icon(p0, LV_SYMBOL_EDIT,     "Paint",    t->c_coral,   TUYA_OS_APP_PAINT,    85,  224);
-    home_icon(p0, LV_SYMBOL_FILE,     "Notes",    t->c_ochre,   TUYA_OS_APP_NOTES,    159, 224);
-    home_icon(p0, LV_SYMBOL_PLUS,     "Calc",     t->c_ink,     TUYA_OS_APP_CALC,     233, 224);
+    home_icon(p0, LV_SYMBOL_BELL,     "Timer",    t->c_accent,  TUYA_OS_APP_TIMER,    11,  138);
+    home_icon(p0, LV_SYMBOL_LIST,     "Calendar", t->c_coral,   TUYA_OS_APP_CALENDAR, 85,  138);
+    home_icon(p0, LV_SYMBOL_WIFI,     "RF Radar", t->c_accent,  TUYA_OS_APP_RADAR,    159, 138);
+    home_icon(p0, LV_SYMBOL_POWER,    "PCB LED",  t->c_emerald, TUYA_OS_APP_PCB,      233, 138);
+    home_icon(p0, LV_SYMBOL_GPS,      "Browser",  t->c_accent,  TUYA_OS_APP_BROWSER,  11,  218);
+    home_icon(p0, LV_SYMBOL_EDIT,     "Paint",    t->c_coral,   TUYA_OS_APP_PAINT,    85,  218);
+    home_icon(p0, LV_SYMBOL_FILE,     "Notes",    t->c_ochre,   TUYA_OS_APP_NOTES,    159, 218);
+    home_icon(p0, LV_SYMBOL_PLUS,     "Calc",     t->c_ink,     TUYA_OS_APP_CALC,     233, 218);
 
     /* Page 2: news hero + utilities */
     lv_obj_t *news = lv_obj_create(p1);
@@ -396,14 +396,14 @@ static void build_home(void)
     lv_label_set_long_mode(head, LV_LABEL_LONG_WRAP);
     lv_obj_set_pos(head, 10, 30);
 
-    home_icon(p1, LV_SYMBOL_IMAGE,    "News",     t->c_ink,     TUYA_OS_APP_NEWS,     11,  140);
-    home_icon(p1, LV_SYMBOL_HOME,     "Dimmer",   t->c_ochre,   TUYA_OS_APP_ROOM,     85,  140);
-    home_icon(p1, LV_SYMBOL_TINT,     "Climate",  t->c_coral,   TUYA_OS_APP_CLIMATE,  159, 140);
-    home_icon(p1, LV_SYMBOL_CHARGE,   "Energy",   t->c_emerald, TUYA_OS_APP_ENERGY,   233, 140);
-    home_icon(p1, LV_SYMBOL_EYE_OPEN, "Lock BG",  t->c_accent,  TUYA_OS_APP_LOCK,     11,  224);
-    home_icon(p1, LV_SYMBOL_SETTINGS, "Settings", t->c_secondary, TUYA_OS_APP_SETTINGS, 85, 224);
-    home_icon(p1, LV_SYMBOL_AUDIO,    "Rabbit AI", t->c_accent, TUYA_OS_APP_AI,       159, 224);
-    lv_obj_t *thm = home_icon(p1, LV_SYMBOL_REFRESH, "Theme", t->c_muted, (tuya_os_app_id_t)99, 233, 224);
+    home_icon(p1, LV_SYMBOL_IMAGE,    "News",     t->c_ink,     TUYA_OS_APP_NEWS,     11,  138);
+    home_icon(p1, LV_SYMBOL_HOME,     "Dimmer",   t->c_ochre,   TUYA_OS_APP_ROOM,     85,  138);
+    home_icon(p1, LV_SYMBOL_TINT,     "Climate",  t->c_coral,   TUYA_OS_APP_CLIMATE,  159, 138);
+    home_icon(p1, LV_SYMBOL_CHARGE,   "Energy",   t->c_emerald, TUYA_OS_APP_ENERGY,   233, 138);
+    home_icon(p1, LV_SYMBOL_EYE_OPEN, "Lock BG",  t->c_accent,  TUYA_OS_APP_LOCK,     11,  218);
+    home_icon(p1, LV_SYMBOL_SETTINGS, "Settings", t->c_secondary, TUYA_OS_APP_SETTINGS, 85, 218);
+    home_icon(p1, LV_SYMBOL_AUDIO,    "Rabbit AI", t->c_accent, TUYA_OS_APP_AI,       159, 218);
+    lv_obj_t *thm = home_icon(p1, LV_SYMBOL_REFRESH, "Theme", t->c_muted, (tuya_os_app_id_t)99, 233, 218);
     lv_obj_clear_flag(thm, LV_OBJ_FLAG_CLICKABLE);
     lv_obj_add_flag(thm, LV_OBJ_FLAG_CLICKABLE);
     lv_obj_add_event_cb(thm, on_theme_tile, LV_EVENT_CLICKED, NULL);
@@ -413,7 +413,7 @@ static void build_home(void)
         sg_home_dot[i] = lv_obj_create(home);
         lv_obj_remove_style_all(sg_home_dot[i]);
         lv_obj_set_size(sg_home_dot[i], i == 0 ? 16 : 6, 6);
-        lv_obj_set_pos(sg_home_dot[i], i == 0 ? 142 : 166, 346);
+        lv_obj_set_pos(sg_home_dot[i], i == 0 ? 142 : 166, 304);
         lv_obj_set_style_radius(sg_home_dot[i], 3, 0);
         lv_obj_set_style_bg_color(sg_home_dot[i], lv_color_hex(i == 0 ? t->c_accent : t->c_hairline), 0);
         lv_obj_set_style_bg_opa(sg_home_dot[i], LV_OPA_COVER, 0);
@@ -423,7 +423,7 @@ static void build_home(void)
     lv_obj_t *stats = lv_obj_create(home);
     lv_obj_remove_style_all(stats);
     lv_obj_set_size(stats, 298, 42);
-    lv_obj_set_pos(stats, 11, 354);
+    lv_obj_set_pos(stats, 11, 314);
     ui_subtle(stats);
     for (int i = 0; i < 3; i++) {
         sg_stats_lbl[i] = ui_label(stats, "--", F_micro(), t->c_secondary);
@@ -433,30 +433,30 @@ static void build_home(void)
     /* Dock */
     lv_obj_t *dock = lv_obj_create(home);
     lv_obj_remove_style_all(dock);
-    lv_obj_set_size(dock, 298, 34);
-    lv_obj_set_pos(dock, 11, 400);
+    lv_obj_set_size(dock, 298, 40);
+    lv_obj_set_pos(dock, 11, 364);
     ui_card(dock);
     lv_obj_set_style_radius(dock, 12, 0);
     lv_obj_set_style_pad_all(dock, 5, 0);
 
-    lv_obj_t *ai = ui_btn_jet(dock, "● Rabbit AI");
-    lv_obj_set_size(ai, 96, 24);
+    lv_obj_t *ai = ui_btn_jet(dock, "Rabbit AI");
+    lv_obj_set_size(ai, 100, 30);
     lv_obj_set_pos(ai, 6, 5);
     lv_obj_add_event_cb(ai, on_app_click, LV_EVENT_CLICKED, (void *)(intptr_t)TUYA_OS_APP_AI);
 
     lv_obj_t *pcb = ui_btn_ghost(dock, "PCB");
-    lv_obj_set_size(pcb, 54, 24);
+    lv_obj_set_size(pcb, 56, 30);
     lv_obj_set_pos(pcb, 112, 5);
     lv_obj_add_event_cb(pcb, on_app_click, LV_EVENT_CLICKED, (void *)(intptr_t)TUYA_OS_APP_PCB);
 
     lv_obj_t *rad = ui_btn_ghost(dock, "Radar");
-    lv_obj_set_size(rad, 60, 24);
-    lv_obj_set_pos(rad, 172, 5);
+    lv_obj_set_size(rad, 62, 30);
+    lv_obj_set_pos(rad, 174, 5);
     lv_obj_add_event_cb(rad, on_app_click, LV_EVENT_CLICKED, (void *)(intptr_t)TUYA_OS_APP_RADAR);
 
     lv_obj_t *set = ui_btn_ghost(dock, LV_SYMBOL_SETTINGS);
-    lv_obj_set_size(set, 44, 24);
-    lv_obj_set_pos(set, 240, 5);
+    lv_obj_set_size(set, 44, 30);
+    lv_obj_set_pos(set, 242, 5);
     lv_obj_add_event_cb(set, on_app_click, LV_EVENT_CLICKED, (void *)(intptr_t)TUYA_OS_APP_SETTINGS);
 
     for (int i = 0; i < 2; i++) {
@@ -533,7 +533,7 @@ static void build_lock(void)
     lv_obj_set_style_radius(unlock, 17, 0);
     ui_press(unlock);
     lv_obj_add_event_cb(unlock, on_unlock, LV_EVENT_CLICKED, NULL);
-    lv_obj_t *ul = ui_label(unlock, "TAP TO UNLOCK ↑", F_micro(), 0xFFFFFF);
+    lv_obj_t *ul = ui_label(unlock, "TAP TO UNLOCK", F_micro(), 0xFFFFFF);
     lv_obj_center(ul);
 }
 
@@ -654,7 +654,7 @@ static void build_settings(void)
 
     lv_obj_t *s2 = ui_label(c2, "Lock Wallpaper", F_body(), t->c_ink);
     lv_obj_set_pos(s2, 0, 104);
-    lv_obj_t *lb = ui_bracket(c2, "[ Customize ]", on_lock_edit);
+    lv_obj_t *lb = ui_bracket(c2, "[ Edit ]", on_lock_edit);
     lv_obj_align(lb, LV_ALIGN_TOP_RIGHT, 0, 104);
 
     /* Connectivity */
@@ -772,7 +772,7 @@ static void build_setup(void)
         lv_label_set_text(r, rb);
     }
 
-    lv_obj_t *c2 = settings_card(body, "ALTARE BRIDGE", 96);
+    lv_obj_t *c2 = settings_card(body, "ALTARE BRIDGE", 112);
     sg_ta_bridge = lv_textarea_create(c2);
     lv_obj_set_size(sg_ta_bridge, 274, 38);
     lv_obj_set_pos(sg_ta_bridge, 0, 24);
@@ -787,7 +787,7 @@ static void build_setup(void)
 
     lv_obj_t *save = ui_btn_jet(c2, "Save Bridge");
     lv_obj_set_size(save, 110, 28);
-    lv_obj_set_pos(save, 0, 68);
+    lv_obj_set_pos(save, 0, 76);
     lv_obj_add_event_cb(save, on_setup_bridge_save, LV_EVENT_CLICKED, NULL);
 }
 

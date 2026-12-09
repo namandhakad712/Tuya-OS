@@ -251,6 +251,7 @@ extern lv_subject_t * subject_climate_temp10;
 extern lv_subject_t * subject_ai_skin;
 extern lv_subject_t * subject_ai_talking;
 extern lv_subject_t * subject_ai_reply;
+extern lv_subject_t * subject_calc_expr;
 extern lv_subject_t * subject_calc_display;
 extern lv_subject_t * subject_time_str;
 extern lv_subject_t * subject_date_str;
@@ -290,8 +291,11 @@ void tuya_home_os_init_gen(const char * asset_path);
 #include "components/calc_key_gen.h"
 #include "components/editorial_stat_card_gen.h"
 #include "components/emerald_switch_gen.h"
+#include "components/led_channel_row_gen.h"
+#include "components/led_orb_gen.h"
 #include "components/lock_clock_face_gen.h"
 #include "components/matrix_equalizer_gen.h"
+#include "components/nav_strip_gen.h"
 #include "components/news_dispatch_card_gen.h"
 #include "components/note_card_gen.h"
 #include "components/pcb_led_node_gen.h"

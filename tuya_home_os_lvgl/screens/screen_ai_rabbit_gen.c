@@ -142,6 +142,8 @@ lv_obj_t * screen_ai_rabbit_create(void)
         lv_obj_add_event_cb(pill_button_5, screen_ai_rabbit_set_subject_cb_7, LV_EVENT_CLICKED, NULL);
         lv_obj_add_event_cb(pill_button_5, screen_ai_rabbit_set_subject_cb_8, LV_EVENT_CLICKED, NULL);
 
+        nav_strip_create(screen_ai_rabbit);
+
         the_root = screen_ai_rabbit;
     }
     #endif

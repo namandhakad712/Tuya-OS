@@ -65,6 +65,7 @@
          FONTS — editorial serif for numbers, geometric sans for UI
          ================================================================== -->
 	<fonts>
+		<bin name="font_serif_96" src_path="fonts/InstrumentSerif-Regular.ttf" size="96" bpp="4" range="0x20-0x7F" symbols="•°" as_file="false"/>
 		<bin
 			name="font_serif_64"
 			src_path="fonts/InstrumentSerif-Regular.ttf"
@@ -123,6 +124,8 @@
 
 	<images>
 		<convert src="images/icons/svg/timer.svg" dest="images/icons/timer.png" width="22" color_format="argb8888"/>
+		<convert src="images/icons/svg/chevron-left.svg" dest="images/icons/chevron-left.png" width="22" color_format="argb8888"/>
+		<data name="icon_back" src_path="images/icons/chevron-left.png" color_format="argb8888"/>
 		<data name="icon_timer" src_path="images/icons/timer.png" color_format="argb8888"/>
 		<convert src="images/icons/svg/calendar.svg" dest="images/icons/calendar.png" width="22" color_format="argb8888"/>
 		<data name="icon_calendar" src_path="images/icons/calendar.png" color_format="argb8888"/>
@@ -235,6 +238,9 @@
 		/>
 		<string name="subject_calc_expr" value="5 + 6" />
 		<string name="subject_calc_display" value="11" />
+		<string name="subject_hh" value="10" />
+		<string name="subject_mm" value="23" />
+		<string name="subject_ampm" value="PM" />
 		<string name="subject_time_str" value="10:23" />
 		<string name="subject_date_str" value="WED • 09 DEC" />
 	</subjects>
@@ -458,5 +464,12 @@
 
 		<!-- Transparent reset -->
 		<style name="style_clean" bg_opa="0" border_width="0" pad_all="0" />
+
+		<style name="style_switch_track" bg_color="{col_hairline}" bg_opa="100%" radius="{radius_pill}" border_width="0"/>
+		<style name="style_switch_track_on" bg_color="{col_emerald}" bg_opa="100%"/>
+		<style name="style_switch_knob" bg_color="0xFFFFFF" radius="{radius_pill}" pad_all="2" shadow_width="0"/>
+
+		<style name="style_txt_clock_96" text_font="font_serif_96" text_letter_space="-6"/>
+		<style name="style_txt_clock_colon" text_font="font_serif_32" text_color="{col_cobalt}"/>
 	</styles>
 </globals>

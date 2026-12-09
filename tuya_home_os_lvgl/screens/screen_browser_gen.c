@@ -257,6 +257,8 @@ lv_obj_t * screen_browser_create(void)
         lv_label_set_text(lv_label_10, "Full web pages render in the Altare Cloud Browser");
         lv_obj_add_style(lv_label_10, &style_txt_muted, 0);
 
+        nav_strip_create(screen_browser);
+
         the_root = screen_browser;
     }
     #endif

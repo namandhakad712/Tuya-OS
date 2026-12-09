@@ -65,7 +65,7 @@ lv_obj_t * screen_notes_create(void)
 
         lv_obj_t * lv_obj_0 = lv_obj_create(screen_notes);
         lv_obj_set_width(lv_obj_0, lv_pct(100));
-        lv_obj_set_height(lv_obj_0, 398);
+        lv_obj_set_height(lv_obj_0, 372);
         lv_obj_set_flex_flow(lv_obj_0, LV_FLEX_FLOW_COLUMN);
         lv_obj_set_style_pad_row(lv_obj_0, 8, 0);
         lv_obj_set_scrollable(lv_obj_0, true);
@@ -87,6 +87,8 @@ lv_obj_t * screen_notes_create(void)
         lv_obj_add_style(lv_textarea_0, &style_card_dark, 0);
         screen_notes_style_card_dark_ref = &style_card_dark;
         lv_subject_add_observer_obj(subject_theme_dark, screen_notes_lv_textarea_0_style_enabled_cb, lv_textarea_0, NULL);
+
+        nav_strip_create(screen_notes);
 
         the_root = screen_notes;
     }

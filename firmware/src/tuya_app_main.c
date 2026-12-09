@@ -863,6 +863,11 @@ static void __on_bridge_cmd(const char *json_text)
         tuya_os_display_open_app(TUYA_OS_APP_HOME);
     } else if (strcmp(cmd, "open_browser") == 0) {
         tuya_os_display_set_browser_mode(true);
+    } else if (strcmp(cmd, "open_app") == 0) {
+        cJSON *a = cJSON_GetObjectItem(root, "app");
+        if (cJSON_IsNumber(a)) {
+            tuya_os_display_open_app((tuya_os_app_id_t)a->valueint);
+        }
     } else if (strcmp(cmd, "screenshot") == 0) {
         __ui_screenshot();
     } else if (strcmp(cmd, "groq_resp") == 0) {
@@ -1109,7 +1114,7 @@ void user_main(void)
     THREAD_CFG_T up_cfg = {
         .thrdname   = "tuya_upload",
         .priority   = THREAD_PRIO_2,
-        .stackDepth = 4096,
+        .stackDepth = 12288,
         .psram_mode = 1,
     };
     tal_thread_create_and_start(&sg_upload_thrd, NULL, NULL, __upload_thread, NULL, &up_cfg);

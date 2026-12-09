@@ -1,12 +1,30 @@
 # Tuya OS — Hybrid Native LVGL OS + On-Demand Cloud Browser for Tuya T5AI
 
-Tuya OS turns the **Tuya T5AI** (`TUYA_T5AI_BOARD`, 3.5" `320×480` ILI9488 + GT1151) into a pocket computer:
+Tuya OS turns the **Tuya T5AI** (`TUYA_T5AI_BOARD`, 3.5" `320×480` ILI9488 + GT1151) into a small computer:
 
-- **Everything local runs natively in C / LVGL v9** — home screen, clock, timer suite, calendar, calculator, notes, paint, RF radar, settings and Orb AI. Instant touch response, 45–60 FPS, and **zero bridge traffic** (0 KB/s, 0 FPS) while you stay in native apps.
-- **The internet runs on demand in the cloud** — tapping Browser / a saved bookmark wakes a headless Chromium on the Altare VPS, streams `320×480` frames to the LCD, and returns to the native OS when you tap **Home** or double-click the board button.
+- **The UI is LVGL Pro XML, not hand-written C.** `tuya_home_os_lvgl/` holds the 320×480 project: a vertical editorial clock home (iPhone-inspired, two swipe pages), 13 permanent app screens, an animated LED studio, and shared components. The editor exports deterministic `*_gen.c` with `Ctrl+E`.
+- **The internet runs on demand in the cloud** — the Browser app wakes a headless Chromium on the bridge, streams `320×480` frames to the LCD, and returns to the native UI on Home.
+- **One-command deploy.** `docker compose up -d --build` gives you the bridge, Chromium, AI proxy, news and the `/dashboard` control room with a healthcheck, persistent volume and sane defaults.
+
 
 **Interactive documentation & architecture site (GitHub Pages):**
 [https://namandhakad712.github.io/Tuya-OS/](https://namandhakad712.github.io/Tuya-OS/)
+
+---
+
+## Deploy in one command
+
+```bash
+cp .env.example .env      # optional: GROQ_API_KEY
+docker compose up -d --build
+```
+
+- Dashboard: `http://localhost:7860/dashboard`
+- Browser start page: `http://localhost:7860/browser`
+- Health: `http://localhost:7860/health`
+- Data (paintings, native snapshots) persists in the `tuya-data` volume.
+
+The image is Node 22 + Chromium with `tini`, a healthcheck, log rotation and IST timezone. No external services are required.
 
 ---
 

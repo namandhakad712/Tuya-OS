@@ -1,0 +1,93 @@
+<screen permanent="true">
+  <view name="screen_home_2" flex_flow="column" style_flex_main_place="space_between" scrollable="false">
+    <style name="style_scr"/>
+    <style name="style_scr_dark" enabled="{subject_theme_dark == 1}"/>
+    <screen_load_event screen="screen_home" trigger="gesture_right" anim_type="move_right" duration="240"/>
+
+    <lv_obj width="100%" flex_grow="1" flex_flow="row" style_flex_main_place="space_between" style_flex_cross_place="center" scrollable="false">
+      <style name="style_clean"/>
+
+      <!-- LEFT: same vertical clock, continuity across pages -->
+      <lv_obj width="148" height="100%" flex_flow="column" style_flex_main_place="center" style_flex_cross_place="center" style_pad_all="0" scrollable="false">
+        <style name="style_clean"/>
+
+        <lv_label text="{subject_date_str}" style_text_letter_space="2">
+          <style name="style_txt_sub"/>
+          <style name="style_txt_sub_dark" enabled="{subject_theme_dark == 1}"/>
+        </lv_label>
+
+        <lv_label bind_text="{subject_hh}" style_text_letter_space="-4">
+          <style name="style_txt_hero"/>
+          <style name="style_txt_hero_dark" enabled="{subject_theme_dark == 1}"/>
+          <style name="style_txt_clock_96"/>
+        </lv_label>
+
+        <lv_label text=":">
+          <style name="style_txt_cobalt"/>
+          <style name="style_txt_clock_colon"/>
+        </lv_label>
+
+        <lv_label bind_text="{subject_mm}" style_text_letter_space="-4">
+          <style name="style_txt_hero"/>
+          <style name="style_txt_hero_dark" enabled="{subject_theme_dark == 1}"/>
+          <style name="style_txt_clock_96"/>
+        </lv_label>
+
+        <lv_label text="{subject_ampm}" style_text_letter_space="3">
+          <style name="style_txt_muted"/>
+        </lv_label>
+      </lv_obj>
+
+      <lv_obj width="1" height="72%" style_bg_color="{col_hairline}" style_bg_opa="100%" style_border_width="0"/>
+
+      <!-- RIGHT: remaining apps -->
+      <lv_obj width="150" height="100%" flex_flow="column" style_flex_main_place="center" style_flex_cross_place="center" style_pad_row="8" scrollable="false">
+        <style name="style_clean"/>
+
+        <lv_label text="ALL APPS">
+          <style name="style_txt_muted"/>
+        </lv_label>
+
+        <lv_obj width="150" height="308" flex_flow="row_wrap" style_flex_main_place="space_between" style_flex_track_place="space_between" scrollable="false">
+          <style name="style_clean"/>
+          <app_squircle icon="icon_calendar" label="Calendar" accent="coral">
+            <screen_load_event screen="screen_calendar" trigger="clicked" anim_type="move_left" duration="220"/>
+          </app_squircle>
+          <app_squircle icon="icon_lamp" label="Dimmer" accent="ochre">
+            <screen_load_event screen="screen_dimmer" trigger="clicked" anim_type="move_left" duration="220"/>
+          </app_squircle>
+          <app_squircle icon="icon_thermometer" label="Climate" accent="coral">
+            <screen_load_event screen="screen_climate" trigger="clicked" anim_type="move_left" duration="220"/>
+          </app_squircle>
+          <app_squircle icon="icon_calculator" label="Calc" accent="ink">
+            <screen_load_event screen="screen_calc" trigger="clicked" anim_type="move_left" duration="220"/>
+          </app_squircle>
+          <app_squircle icon="icon_file_text" label="Notes" accent="ochre">
+            <screen_load_event screen="screen_notes" trigger="clicked" anim_type="move_left" duration="220"/>
+          </app_squircle>
+          <app_squircle icon="icon_mic" label="AI" accent="cobalt">
+            <screen_load_event screen="screen_ai_rabbit" trigger="clicked" anim_type="move_left" duration="220"/>
+          </app_squircle>
+          <app_squircle icon="icon_settings" label="Settings" accent="ink">
+            <screen_load_event screen="screen_settings" trigger="clicked" anim_type="move_left" duration="220"/>
+          </app_squircle>
+          <app_squircle icon="icon_lock" label="Lock" accent="emerald">
+            <screen_load_event screen="screen_lock" trigger="clicked" anim_type="over_bottom" duration="240"/>
+          </app_squircle>
+        </lv_obj>
+
+        <lv_obj width="content" height="content" flex_flow="row" style_pad_column="6" clickable="false" scrollable="false">
+          <style name="style_clean"/>
+          <lv_obj width="4" height="4" style_radius="{radius_pill}" style_border_width="0" style_bg_color="{col_hairline}" style_bg_opa="100%"/>
+          <lv_obj width="16" height="4" style_radius="{radius_pill}" style_border_width="0" style_bg_color="{col_cobalt}" style_bg_opa="100%"/>
+        </lv_obj>
+
+        <lv_label text="SWIPE BACK">
+          <style name="style_txt_muted"/>
+        </lv_label>
+      </lv_obj>
+    </lv_obj>
+
+    <nav_strip/>
+  </view>
+</screen>

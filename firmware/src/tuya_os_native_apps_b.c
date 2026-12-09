@@ -143,14 +143,14 @@ static void ai_build(void)
     lv_obj_set_pos(chips, 11, 318);
     lv_obj_set_flex_flow(chips, LV_FLEX_FLOW_ROW);
     lv_obj_set_style_pad_column(chips, 6, 0);
-    const char *qs[3] = { "Blink PCB LEDs", "Start 25m focus", "Scan RF radar" };
+    const char *qs[3] = { "Blink PCB", "25m focus", "Scan RF" };
     for (int i = 0; i < 3; i++) {
         lv_obj_t *b = ui_btn_ghost(chips, qs[i]);
-        lv_obj_set_height(b, 26);
+        lv_obj_set_size(b, 84, 26);
         lv_obj_add_event_cb(b, on_ai_chip, LV_EVENT_CLICKED, (void *)qs[i]);
     }
 
-    lv_obj_t *mic = ui_btn_jet(body, "● Speak");
+    lv_obj_t *mic = ui_btn_jet(body, "Speak");
     lv_obj_set_size(mic, 96, 32);
     lv_obj_set_pos(mic, 11, 352);
     lv_obj_add_event_cb(mic, on_ai_mic, LV_EVENT_CLICKED, NULL);
@@ -244,7 +244,7 @@ static void calc_press(const char *k)
             snprintf(s_calc_out, sizeof(s_calc_out), "%.4f", v);
         }
         strcpy(s_calc_expr, s_calc_out);
-    } else if (strcmp(k, "±") == 0) {
+    } else if (strcmp(k, "+/-") == 0) {
         size_t l = strlen(s_calc_expr);
         if (l + 2 < sizeof(s_calc_expr)) {
             memmove(s_calc_expr + 1, s_calc_expr, l + 1);
@@ -272,7 +272,7 @@ static void on_calc_clear(lv_event_t *e)
 }
 
 static const char *s_keys[20] = {
-    "C", "±", "%", "/",
+    "C", "+/-", "%", "/",
     "7", "8", "9", "*",
     "4", "5", "6", "-",
     "1", "2", "3", "+",
@@ -309,7 +309,7 @@ static void calc_build(void)
         bool is_eq = (i == 18);
         lv_obj_t *b = lv_button_create(grid);
         lv_obj_remove_style_all(b);
-        lv_obj_set_size(b, is_eq ? 148 : 70, 44);
+        lv_obj_set_size(b, is_eq ? 138 : 70, 44);
         lv_obj_set_style_radius(b, 12, 0);
         lv_obj_set_style_bg_color(b, lv_color_hex(is_eq ? t->c_jet : (is_op ? t->c_accent_soft : t->c_surface)), 0);
         lv_obj_set_style_bg_opa(b, LV_OPA_COVER, 0);
@@ -318,9 +318,9 @@ static void calc_build(void)
         ui_press(b);
         lv_obj_add_event_cb(b, on_calc_key, LV_EVENT_CLICKED, (void *)s_keys[i]);
         const char *disp = s_keys[i];
-        if (strcmp(disp, "/") == 0) disp = "÷";
-        else if (strcmp(disp, "*") == 0) disp = "×";
-        else if (strcmp(disp, "-") == 0) disp = "−";
+        if (strcmp(disp, "/") == 0) disp = "/";
+        else if (strcmp(disp, "*") == 0) disp = "x";
+        else if (strcmp(disp, "-") == 0) disp = "-";
         lv_obj_t *l = ui_label(b, disp, F_body(), is_eq ? t->c_jet_fg : (is_op ? t->c_accent : t->c_ink));
         lv_obj_center(l);
     }
@@ -825,10 +825,10 @@ static void room_refresh(void)
             for (int x = 0; x < w; x++) {
                 if (x < split) {
                     float f = (float)x / (float)(split > 0 ? split : 1);
-                    uint32_t col = mix_color(g_os.th.c_bg, warm, (uint8_t)(40 + 90 * f));
+                    uint32_t col = mix_color(g_os.th.c_bg, warm, (uint8_t)(18 + 62 * f));
                     s_room_buf[y * w + x] = c565b(col);
                 } else if (x < split + 40 && ((x + y) % 4 != 0)) {
-                    s_room_buf[y * w + x] = c565b(mix_color(g_os.th.c_bg, warm, 60));
+                    s_room_buf[y * w + x] = c565b(mix_color(g_os.th.c_bg, warm, 38));
                 }
             }
         }
@@ -886,7 +886,7 @@ static void room_build(void)
     s_room_pct = s_room_kel = s_room_sw = NULL;
 
     s_room_pct = ui_label(body, "", F_display(), t->c_ink);
-    lv_obj_set_pos(s_room_pct, 12, 0);
+    lv_obj_set_pos(s_room_pct, 12, 4);
     s_room_kel = ui_label(body, "", F_micro(), t->c_secondary);
     lv_obj_align(s_room_kel, LV_ALIGN_TOP_RIGHT, -12, 14);
     s_room_sw = ui_switch(body, true, on_room_power);
@@ -933,10 +933,13 @@ static uint16_t *s_clim_buf;
 static void clim_refresh(void)
 {
     int32_t soc = tkl_adc_temperature_get();
-    if (soc < -40 || soc > 200) soc = 0;
+    bool soc_ok = (soc > 5 && soc < 110);
     if (s_clim_big) lv_label_set_text_fmt(s_clim_big, "%d.%d°", s_clim_target_tenths / 10, s_clim_target_tenths % 10);
-    if (s_clim_soc) lv_label_set_text_fmt(s_clim_soc, "SOC %d°C • TARGET %.1f°", (int)soc, (double)s_clim_target_tenths / 10.0);
-    if (s_clim_state) lv_label_set_text(s_clim_state, "NO ROOM SENSOR • SoC TELEMETRY");
+    if (s_clim_soc) {
+        if (soc_ok) lv_label_set_text_fmt(s_clim_soc, "SoC %d°C • TARGET %.1f°", (int)soc, (double)s_clim_target_tenths / 10.0);
+        else lv_label_set_text_fmt(s_clim_soc, "SoC n/a • TARGET %.1f°", (double)s_clim_target_tenths / 10.0);
+    }
+    if (s_clim_state) lv_label_set_text(s_clim_state, "NO ROOM SENSOR • TARGET DIAL");
 }
 
 static void on_clim_adj(lv_event_t *e)
@@ -964,26 +967,25 @@ static void clim_build(void)
     lv_obj_set_style_clip_corner(card, true, 0);
 
     lv_obj_t *cv = lv_canvas_create(card);
-    if (!s_clim_buf) s_clim_buf = (uint16_t *)tal_psram_malloc(296 * 354 * 2);
+    if (!s_clim_buf) s_clim_buf = (uint16_t *)tal_psram_malloc(296 * 170 * 2);
     if (s_clim_buf) {
-        lv_canvas_set_buffer(cv, s_clim_buf, 296, 354, LV_COLOR_FORMAT_RGB565);
-        lv_obj_set_size(cv, 296, 354);
+        lv_canvas_set_buffer(cv, s_clim_buf, 296, 170, LV_COLOR_FORMAT_RGB565);
+        lv_obj_set_size(cv, 296, 170);
         lv_obj_set_pos(cv, 1, 1);
         s_clim_cv = cv;
-        for (int i = 0; i < 296 * 354; i++) s_clim_buf[i] = c565b(t->c_surface);
-        /* halftone thermal field */
-        for (int y = 0; y < 354; y += 6) {
-            for (int x = 0; x < 296; x += 6) {
+        for (int i = 0; i < 296 * 170; i++) s_clim_buf[i] = c565b(t->c_surface);
+        for (int y = 0; y < 170; y += 5) {
+            for (int x = 0; x < 296; x += 5) {
                 float dx = (float)x / 296.0f - 0.5f;
-                float dy = (float)y / 354.0f - 0.45f;
-                float d = sqrtf(dx * dx + dy * dy);
-                float heat = 1.0f - d * 1.6f;
-                if (heat < 0.15f) continue;
-                int b = ((x / 6) + (y / 6) * 4) & 15;
+                float dy = (float)y / 170.0f - 0.5f;
+                float d = sqrtf(dx * dx + dy * dy * 0.6f);
+                float heat = 1.0f - d * 1.5f;
+                if (heat < 0.12f) continue;
+                int b = ((x / 5) + (y / 5) * 4) & 15;
                 if ((float)b / 16.0f > heat) continue;
-                uint32_t col = (heat > 0.75f) ? t->c_coral : (heat > 0.45f ? t->c_peri : t->c_accent_soft);
-                for (int yy = 0; yy < 5; yy++)
-                    for (int xx = 0; xx < 5; xx++)
+                uint32_t col = (heat > 0.72f) ? t->c_coral : (heat > 0.42f ? t->c_peri : t->c_accent_soft);
+                for (int yy = 0; yy < 4; yy++)
+                    for (int xx = 0; xx < 4; xx++)
                         s_clim_buf[(y + yy) * 296 + x + xx] = c565b(col);
             }
         }
@@ -991,24 +993,24 @@ static void clim_build(void)
     }
 
     s_clim_soc = ui_label(card, "--", F_micro(), t->c_secondary);
-    lv_obj_set_pos(s_clim_soc, 12, 10);
+    lv_obj_set_pos(s_clim_soc, 14, 182);
 
     s_clim_big = ui_label(card, "22.5°", F_hero(), t->c_ink);
-    lv_obj_align(s_clim_big, LV_ALIGN_TOP_MID, 0, 96);
+    lv_obj_align(s_clim_big, LV_ALIGN_TOP_MID, 0, 206);
 
     s_clim_state = ui_label(card, "", F_micro(), t->c_accent);
-    lv_obj_align(s_clim_state, LV_ALIGN_TOP_MID, 0, 170);
+    lv_obj_align(s_clim_state, LV_ALIGN_TOP_MID, 0, 268);
 
-    lv_obj_t *minus = ui_btn_ghost(card, "−");
+    lv_obj_t *minus = ui_btn_ghost(card, "-");
     lv_obj_set_size(minus, 52, 52);
     lv_obj_set_style_radius(minus, 26, 0);
-    lv_obj_align(minus, LV_ALIGN_TOP_MID, -40, 216);
+    lv_obj_align(minus, LV_ALIGN_TOP_MID, -40, 292);
     lv_obj_add_event_cb(minus, on_clim_adj, LV_EVENT_CLICKED, (void *)(intptr_t)-5);
 
     lv_obj_t *plus = ui_btn_jet(card, "+");
     lv_obj_set_size(plus, 52, 52);
     lv_obj_set_style_radius(plus, 26, 0);
-    lv_obj_align(plus, LV_ALIGN_TOP_MID, 40, 216);
+    lv_obj_align(plus, LV_ALIGN_TOP_MID, 40, 292);
     lv_obj_add_event_cb(plus, on_clim_adj, LV_EVENT_CLICKED, (void *)(intptr_t)5);
     clim_refresh();
 }
@@ -1019,11 +1021,15 @@ static void clim_build(void)
 static lv_obj_t *s_en_cv;
 static uint16_t *s_en_buf;
 static uint16_t  s_en_phase = 0;
+static lv_obj_t *s_en_val;
 
 static void en_refresh(void)
 {
+    if (s_en_val) lv_label_set_text_fmt(s_en_val, "%u.%u MB",
+        (unsigned)(tal_psram_get_free_heap_size() / 1048576),
+        (unsigned)((tal_psram_get_free_heap_size() % 1048576) / 104858));
     if (!s_en_cv || !s_en_buf) return;
-    int w = 296, h = 250;
+    int w = 296, h = 232;
     for (int i = 0; i < w * h; i++) s_en_buf[i] = c565b(g_os.th.c_bg);
     float cx = w / 2.0f, cy = h / 2.0f, rad = 96.0f;
     for (int y = 0; y < h; y += 6) {
@@ -1058,32 +1064,32 @@ static void energy_build(void)
 
     lv_obj_t *card = lv_obj_create(body);
     lv_obj_remove_style_all(card);
-    lv_obj_set_size(card, 298, 300);
+    lv_obj_set_size(card, 298, 330);
     lv_obj_set_pos(card, 11, 0);
     ui_card(card);
     lv_obj_set_style_pad_all(card, 0, 0);
     lv_obj_set_style_clip_corner(card, true, 0);
 
     lv_obj_t *cv = lv_canvas_create(card);
-    if (!s_en_buf) s_en_buf = (uint16_t *)tal_psram_malloc(296 * 296 * 2);
+    if (!s_en_buf) s_en_buf = (uint16_t *)tal_psram_malloc(296 * 232 * 2);
     if (s_en_buf) {
-        lv_canvas_set_buffer(cv, s_en_buf, 296, 296, LV_COLOR_FORMAT_RGB565);
-        lv_obj_set_size(cv, 296, 296);
+        lv_canvas_set_buffer(cv, s_en_buf, 296, 232, LV_COLOR_FORMAT_RGB565);
+        lv_obj_set_size(cv, 296, 232);
         lv_obj_set_pos(cv, 1, 2);
         s_en_cv = cv;
         en_refresh();
     }
-    lv_obj_t *k = ui_label(card, "1.42 kW", F_display(), t->c_ink);
-    lv_obj_align(k, LV_ALIGN_BOTTOM_MID, 0, -40);
-    lv_obj_t *sub = ui_label(card, "NO ENERGY METER • SYSTEM LOAD VIEW", F_micro(), t->c_secondary);
-    lv_obj_align(sub, LV_ALIGN_BOTTOM_MID, 0, -14);
+    s_en_val = ui_label(card, "-- MB", F_display(), t->c_ink);
+    lv_obj_set_pos(s_en_val, 14, 240);
+    lv_obj_t *sub = ui_label(card, "PSRAM FREE • LIVE SYSTEM LOAD", F_micro(), t->c_secondary);
+    lv_obj_set_pos(sub, 14, 288);
 
     lv_obj_t *sync = ui_btn_ghost(body, "Refresh system load");
-    lv_obj_set_size(sync, 180, 32);
-    lv_obj_set_pos(sync, 11, 310);
+    lv_obj_set_size(sync, 180, 30);
+    lv_obj_set_pos(sync, 11, 340);
     lv_obj_add_event_cb(sync, on_en_sync, LV_EVENT_CLICKED, NULL);
-    lv_obj_t *note = ui_label(body, "Attach a Tuya smart plug / meter DP to show real watts.", F_micro(), t->c_muted);
-    lv_obj_set_pos(note, 12, 350);
+    lv_obj_t *note = ui_label(body, "No energy meter on this board - showing live memory load.", F_micro(), t->c_muted);
+    lv_obj_set_pos(note, 12, 374);
 }
 
 /* ============================================================================
@@ -1135,8 +1141,8 @@ void apps_enter_b(tuya_os_app_id_t id)
 
 void apps_sync_b(void)
 {
-    if (s_ai_cv) {
-        if (s_ai_state) lv_label_set_text(s_ai_state, g_os.ai_state[0] ? g_os.ai_state : "HINGLISH");
+    if (s_ai_cv && s_ai_badge) {
+        lv_label_set_text(s_ai_badge, g_os.ai_state[0] ? g_os.ai_state : "STANDBY");
     }
     if (g_os.active == TUYA_OS_APP_NEWS && g_os.news_cnt > 0) {
         /* keep reader/list in sync when new headlines land */

@@ -158,7 +158,7 @@ lv_obj_t * screen_home_create(void)
         lv_obj_t * app_squircle_11 = app_squircle_create(lv_obj_0, icon_lock, "Lock BG", "emerald");
         lv_obj_add_screen_load_event(app_squircle_11, LV_EVENT_CLICKED, screen_lock, LV_SCREEN_LOAD_ANIM_OVER_BOTTOM, 260, 0);
 
-        bottom_dock_create(screen_home);
+        nav_strip_create(screen_home);
 
         the_root = screen_home;
     }

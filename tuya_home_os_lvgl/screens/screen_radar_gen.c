@@ -205,6 +205,8 @@ lv_obj_t * screen_radar_create(void)
         lv_subject_add_observer_obj(subject_rf_rssi, screen_radar_lv_label_2_text_binding_cb, lv_label_2, NULL);
         lv_obj_add_style(lv_label_2, &style_txt_emerald, 0);
 
+        nav_strip_create(screen_radar);
+
         the_root = screen_radar;
     }
     #endif

@@ -233,7 +233,7 @@ static void timer_build(void)
             lv_obj_remove_style_all(d);
             lv_obj_set_size(d, 5, 10);
             lv_obj_set_style_radius(d, 2, 0);
-            lv_obj_set_style_bg_color(d, lv_color_hex((uint32_t)i < done ? t->c_accent : t->c_hairline), 0);
+            lv_obj_set_style_bg_color(d, lv_color_hex((uint32_t)i < done ? t->c_accent : t->c_muted), 0);
             lv_obj_set_style_bg_opa(d, LV_OPA_COVER, 0);
         }
 
@@ -596,12 +596,12 @@ static void calendar_build(void)
     lv_obj_remove_style_all(hdr);
     lv_obj_set_size(hdr, 300, 28);
     lv_obj_set_pos(hdr, 10, 0);
-    lv_obj_t *pv = ui_bracket(hdr, "‹", NULL);
+    lv_obj_t *pv = ui_bracket(hdr, "<", NULL);
     lv_obj_set_pos(pv, 0, 2);
     lv_obj_add_event_cb(pv, on_cal_shift, LV_EVENT_CLICKED, (void *)(intptr_t)-1);
     s_cal_title = ui_label(hdr, "Dec 2026", F_body(), t->c_ink);
     lv_obj_align(s_cal_title, LV_ALIGN_CENTER, 0, 0);
-    lv_obj_t *nx = ui_bracket(hdr, "›", NULL);
+    lv_obj_t *nx = ui_bracket(hdr, ">", NULL);
     lv_obj_align(nx, LV_ALIGN_RIGHT_MID, 0, 0);
     lv_obj_add_event_cb(nx, on_cal_shift, LV_EVENT_CLICKED, (void *)(intptr_t)1);
 
@@ -722,7 +722,7 @@ static void browser_build(void)
     lv_obj_set_pos(bm, 11, 48);
     lv_obj_set_flex_flow(bm, LV_FLEX_FLOW_ROW);
     lv_obj_set_style_pad_column(bm, 6, 0);
-    const char *sites[4] = { "Google", "Wikipedia", "Hacker News", "GitHub" };
+    const char *sites[4] = { "Google", "Wiki", "HN", "GitHub" };
     const char *urls[4] = { "https://www.google.com", "https://en.m.wikipedia.org",
                             "https://news.ycombinator.com", "https://github.com/trending" };
     for (int i = 0; i < 4; i++) {
@@ -972,9 +972,9 @@ static void radar_build(void)
     ui_subtle(info);
     lv_obj_set_style_pad_all(info, 10, 0);
     s_rf_badge = ui_label(info, "BLE", F_micro(), t->c_accent);
-    lv_obj_set_pos(s_rf_badge, 0, 0);
+    lv_obj_set_pos(s_rf_badge, 0, 2);
     s_rf_name = ui_label(info, "--", F_body(), t->c_ink);
-    lv_obj_set_pos(s_rf_name, 40, 0);
+    lv_obj_set_pos(s_rf_name, 46, 0);
     s_rf_meta = ui_label(info, "Tap Scan", F_micro(), t->c_secondary);
     lv_obj_set_pos(s_rf_meta, 0, 22);
     s_rf_rssi = ui_label(info, "-- dBm", F_body(), t->c_emerald);
@@ -1003,7 +1003,6 @@ static void pt_init_buf(void)
     s_pt_undo = (uint16_t *)tal_psram_malloc(PT_W * PT_H * 2);
     if (!s_pt_buf) return;
     uint16_t bg = c565(0xFFFFFF);
-    if (g_os.th.dark) bg = c565(g_os.th.c_subtle);
     for (int i = 0; i < PT_W * PT_H; i++) s_pt_buf[i] = bg;
     s_pt_ready = true;
 }
@@ -1035,7 +1034,6 @@ static void pt_clear(void)
 {
     if (!s_pt_buf) return;
     uint16_t bg = c565(0xFFFFFF);
-    if (g_os.th.dark) bg = c565(g_os.th.c_subtle);
     for (int i = 0; i < PT_W * PT_H; i++) s_pt_buf[i] = bg;
     lv_obj_invalidate(s_pt_cv);
 }
@@ -1122,7 +1120,7 @@ static void paint_build(void)
 {
     os_theme_t *t = &g_os.th;
     pt_init_buf();
-    lv_obj_t *body = app_shell(TUYA_OS_APP_PAINT, "Bayer Paint", "Use as Lock BG", on_pt_lockbg);
+    lv_obj_t *body = app_shell(TUYA_OS_APP_PAINT, "Bayer Paint", "Lock BG", on_pt_lockbg);
     s_pt_cv = NULL;
 
     lv_obj_t *card = lv_obj_create(body);
@@ -1154,17 +1152,17 @@ static void paint_build(void)
     const char *bn[3] = { "Dither", "Ink", "Pixel" };
     for (int i = 0; i < 3; i++) {
         lv_obj_t *b = i == 0 ? ui_btn_jet(tools, bn[i]) : ui_btn_ghost(tools, bn[i]);
-        lv_obj_set_size(b, 62, 26);
-        lv_obj_set_pos(b, i * 66, 0);
+        lv_obj_set_size(b, 54, 26);
+        lv_obj_set_pos(b, i * 58, 0);
         lv_obj_add_event_cb(b, on_pt_brush, LV_EVENT_CLICKED, (void *)(intptr_t)i);
     }
     lv_obj_t *un = ui_btn_ghost(tools, "Undo");
-    lv_obj_set_size(un, 52, 26);
-    lv_obj_set_pos(un, 198, 0);
+    lv_obj_set_size(un, 48, 26);
+    lv_obj_set_pos(un, 180, 0);
     lv_obj_add_event_cb(un, on_pt_undo, LV_EVENT_CLICKED, NULL);
     lv_obj_t *cl = ui_btn_ghost(tools, "Clear");
-    lv_obj_set_size(cl, 52, 26);
-    lv_obj_set_pos(cl, 254, 0);
+    lv_obj_set_size(cl, 48, 26);
+    lv_obj_set_pos(cl, 232, 0);
     lv_obj_add_event_cb(cl, on_pt_clear, LV_EVENT_CLICKED, NULL);
 
     uint32_t cols[6] = { 0x294BFF, 0xFF6B35, 0x10B981, 0xB47B2B, 0x111113, 0xFFFFFF };

@@ -65,7 +65,7 @@ lv_obj_t * screen_settings_create(void)
 
         lv_obj_t * lv_obj_0 = lv_obj_create(screen_settings);
         lv_obj_set_width(lv_obj_0, lv_pct(100));
-        lv_obj_set_height(lv_obj_0, 404);
+        lv_obj_set_height(lv_obj_0, 380);
         lv_obj_set_flex_flow(lv_obj_0, LV_FLEX_FLOW_COLUMN);
         lv_obj_set_style_pad_row(lv_obj_0, 8, 0);
         lv_obj_set_scrollable(lv_obj_0, true);
@@ -115,6 +115,8 @@ lv_obj_t * screen_settings_create(void)
         lv_bar_set_value(lv_bar_0, 14, false);
         lv_obj_set_style_bg_color(lv_bar_0, lv_color_hex(0xE5E5DF), 0);
         lv_obj_set_style_bg_color(lv_bar_0, COL_COBALT, LV_PART_INDICATOR);
+
+        nav_strip_create(screen_settings);
 
         the_root = screen_settings;
     }

@@ -9,8 +9,11 @@ list(
   ${CMAKE_CURRENT_LIST_DIR}/components/calc_key_gen.c
   ${CMAKE_CURRENT_LIST_DIR}/components/editorial_stat_card_gen.c
   ${CMAKE_CURRENT_LIST_DIR}/components/emerald_switch_gen.c
+  ${CMAKE_CURRENT_LIST_DIR}/components/led_channel_row_gen.c
+  ${CMAKE_CURRENT_LIST_DIR}/components/led_orb_gen.c
   ${CMAKE_CURRENT_LIST_DIR}/components/lock_clock_face_gen.c
   ${CMAKE_CURRENT_LIST_DIR}/components/matrix_equalizer_gen.c
+  ${CMAKE_CURRENT_LIST_DIR}/components/nav_strip_gen.c
   ${CMAKE_CURRENT_LIST_DIR}/components/news_dispatch_card_gen.c
   ${CMAKE_CURRENT_LIST_DIR}/components/note_card_gen.c
   ${CMAKE_CURRENT_LIST_DIR}/components/pcb_led_node_gen.c

@@ -70,7 +70,7 @@ lv_obj_t * screen_climate_create(void)
 
         lv_obj_t * lv_obj_0 = lv_obj_create(screen_climate);
         lv_obj_set_width(lv_obj_0, lv_pct(100));
-        lv_obj_set_height(lv_obj_0, 292);
+        lv_obj_set_height(lv_obj_0, 276);
         lv_obj_set_style_clip_corner(lv_obj_0, true, 0);
         lv_obj_set_style_pad_all(lv_obj_0, 0, 0);
         lv_obj_set_scrollable(lv_obj_0, false);
@@ -126,6 +126,8 @@ lv_obj_t * screen_climate_create(void)
         editorial_stat_card_create(lv_obj_3, "INDOOR", "23.0C", "STABLE", "emerald");
 
         editorial_stat_card_create(lv_obj_3, "AIR AQI", "28", "CLEAN", "cobalt");
+
+        nav_strip_create(screen_climate);
 
         the_root = screen_climate;
     }

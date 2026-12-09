@@ -5,18 +5,19 @@
   </api>
 
   <previews>
-    <preview name="header_light" width="300" height="36" style_bg_color="0xF7F7F4"/>
+    <preview name="header_light" width="300" height="40" style_bg_color="0xF7F7F4"/>
   </previews>
 
-  <view extends="lv_obj" width="100%" height="28" flex_flow="row" style_flex_main_place="space_between" style_flex_cross_place="center" scrollable="false">
+  <view extends="lv_obj" width="100%" height="34" flex_flow="row" style_flex_main_place="space_between" style_flex_cross_place="center" scrollable="false">
     <style name="style_clean"/>
 
-    <lv_button style_bg_opa="0" style_border_width="0" style_pad_all="2">
+    <!-- Permanent circular back button -->
+    <lv_button width="30" height="30" style_bg_color="{col_subtle_light}" style_bg_opa="100%" style_radius="{radius_pill}" style_border_width="1" style_border_color="{col_border_light}" style_pad_all="0">
+      <style name="style_subtle_dark" enabled="{subject_theme_dark == 1}"/>
+      <style name="style_pill_pressed" selector="pressed"/>
       <screen_load_event screen="screen_home" trigger="clicked" anim_type="move_right" duration="220"/>
-      <lv_label text="[ &lt; Home ]">
-        <style name="style_txt_sub"/>
-        <style name="style_txt_sub_dark" enabled="{subject_theme_dark == 1}"/>
-      </lv_label>
+      <lv_image src="icon_back" width="18" height="18" style_image_recolor_opa="100%"
+                style_image_recolor="{subject_theme_dark == 1 ? 0xF5F5F7 : 0x111113}"/>
     </lv_button>
 
     <lv_label text="{title}">

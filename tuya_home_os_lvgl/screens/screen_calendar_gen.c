@@ -98,6 +98,8 @@ lv_obj_t * screen_calendar_create(void)
 
         agenda_row_create(lv_obj_0, "21:15", "PCB GPIO Bench Test", lv_color_hex(0x10B981));
 
+        nav_strip_create(screen_calendar);
+
         the_root = screen_calendar;
     }
     #endif
