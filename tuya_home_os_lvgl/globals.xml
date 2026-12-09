@@ -1,25 +1,207 @@
 <globals>
+    <!-- ==================================================================
+         TUYA HOME OS — design tokens (DESIGN.md)
+         Light gallery palette + Obsidian thermal dark + 4 accent inks.
+         All colors 0xRRGGBB. All sizes in px tokens.
+         ================================================================== -->
+
     <api>
-        <!-- Add <enumdefs> here -->
+        <!-- Project-wide enums are not needed; widget schemas supply them. -->
     </api>
 
     <consts>
-        <!-- Add <px>, <int>, <color> etc here -->
+        <!-- Spacing scale -->
+        <px name="space_xs" value="4"/>
+        <px name="space_sm" value="8"/>
+        <px name="space_md" value="12"/>
+        <px name="space_lg" value="16"/>
+
+        <!-- Shape -->
+        <px name="radius_sm" value="8"/>
+        <px name="radius_md" value="12"/>
+        <px name="radius_card" value="16"/>
+        <px name="radius_pill" value="999"/>
+        <px name="hairline" value="1"/>
+        <opa name="opa_muted" value="60%"/>
+
+        <!-- Gallery Light -->
+        <color name="col_bg_light" value="0xF7F7F4"/>
+        <color name="col_surface_light" value="0xFFFFFF"/>
+        <color name="col_subtle_light" value="0xF1F1EC"/>
+        <color name="col_border_light" value="0xE5E5DF"/>
+        <color name="col_ink_light" value="0x111113"/>
+        <color name="col_sub_light" value="0x5C5C66"/>
+        <color name="col_muted_light" value="0x91919C"/>
+
+        <!-- Obsidian Thermal Dark -->
+        <color name="col_bg_dark" value="0x050507"/>
+        <color name="col_surface_dark" value="0x0E0E12"/>
+        <color name="col_subtle_dark" value="0x16161D"/>
+        <color name="col_border_dark" value="0x23232C"/>
+        <color name="col_ink_dark" value="0xF5F5F7"/>
+        <color name="col_sub_dark" value="0x9898A6"/>
+        <color name="col_muted_dark" value="0x5C5C68"/>
+
+        <!-- Signature accents + hardware surfaces -->
+        <color name="col_cobalt" value="0x294BFF"/>
+        <color name="col_cobalt_dark" value="0x6E82FF"/>
+        <color name="col_periwinkle" value="0x9EA4FF"/>
+        <color name="col_periwinkle_dark" value="0xC084FC"/>
+        <color name="col_coral" value="0xFF6B35"/>
+        <color name="col_coral_dark" value="0xFF7B47"/>
+        <color name="col_emerald" value="0x10B981"/>
+        <color name="col_emerald_dark" value="0x22C55E"/>
+        <color name="col_ochre" value="0xB47B2B"/>
+        <color name="col_ochre_dark" value="0xEAB308"/>
+        <color name="col_pcb_mask" value="0x0C1A14"/>
+        <color name="col_pcb_border" value="0x1F3D30"/>
+        <color name="col_pcb_silk" value="0x6EE7B7"/>
+        <color name="col_island_bg" value="0x0A0A0D"/>
+        <color name="col_white" value="0xFFFFFF"/>
+        <color name="col_black" value="0x000000"/>
     </consts>
 
-    <subjects>
-        <!-- Add <int>, <string>, or <float> subjects here -->
-    </subjects>
-
-    <images>
-        <!-- Add <file> or <data> tags here -->
-    </images>
-
+    <!-- ==================================================================
+         FONTS — editorial serif for numbers, geometric sans for UI
+         ================================================================== -->
     <fonts>
-        <!-- Add <bin> , <tiny_ttf>, <freetype> tags here -->
+        <bin name="font_serif_64" src_path="fonts/InstrumentSerif-Regular.ttf" size="64" bpp="4"
+             range="0x20-0x7F" symbols="•°" as_file="false"/>
+        <bin name="font_serif_32" src_path="fonts/InstrumentSerif-Regular.ttf" size="32" bpp="4"
+             range="0x20-0x7F" symbols="•°" as_file="false"/>
+        <bin name="font_body_14" src_path="fonts/Montserrat-Regular.ttf" size="14" bpp="4"
+             range="0x20-0x7F" symbols="•°" as_file="false"/>
+        <bin name="font_body_16" src_path="fonts/Montserrat-Medium.ttf" size="16" bpp="4"
+             range="0x20-0x7F" symbols="•°" as_file="false"/>
+        <bin name="font_h3" src_path="fonts/Montserrat-SemiBold.ttf" size="24" bpp="4"
+             range="0x20-0x7F" symbols="•°" as_file="false"/>
+        <bin name="font_micro" src_path="fonts/Montserrat-Regular.ttf" size="12" bpp="4"
+             range="0x20-0x7F" symbols="•°" as_file="false"/>
     </fonts>
 
+    <images>
+        <!-- All signature art is procedural XML; no bitmaps required. -->
+    </images>
+
+    <!-- ==================================================================
+         REACTIVE SUBJECTS — the C bridge writes these, XML binds them
+         ================================================================== -->
+    <subjects>
+        <int name="subject_theme_dark" value="0" min_value="0" max_value="1"/>
+        <int name="subject_accent_idx" value="0" min_value="0" max_value="3"/>
+        <int name="subject_backlight" value="95" min_value="20" max_value="100"/>
+        <int name="subject_volume" value="70" min_value="0" max_value="100"/>
+        <int name="subject_wifi_on" value="1" min_value="0" max_value="1"/>
+        <int name="subject_ble_on" value="1" min_value="0" max_value="1"/>
+        <int name="subject_haptics_on" value="1" min_value="0" max_value="1"/>
+
+        <int name="subject_lock_wp" value="0" min_value="0" max_value="5"/>
+        <int name="subject_lock_clock_style" value="0" min_value="0" max_value="2"/>
+
+        <int name="subject_pomo_min" value="25" min_value="5" max_value="60"/>
+        <int name="subject_pomo_running" value="0" min_value="0" max_value="1"/>
+        <int name="subject_countdown_min" value="5" min_value="1" max_value="90"/>
+
+        <int name="subject_led_io4" value="1" min_value="0" max_value="1"/>
+        <int name="subject_led_io7" value="1" min_value="0" max_value="1"/>
+        <int name="subject_led_io12" value="0" min_value="0" max_value="1"/>
+        <int name="subject_led_rgb" value="1" min_value="0" max_value="1"/>
+        <int name="subject_led_pwm" value="85" min_value="10" max_value="100"/>
+        <int name="subject_led_mode" value="0" min_value="0" max_value="2"/>
+
+        <int name="subject_rf_filter" value="0" min_value="0" max_value="2"/>
+        <string name="subject_rf_name" value="AirPods Pro 2"/>
+        <string name="subject_rf_rssi" value="-44 dBm • CH 37"/>
+        <string name="subject_rf_mac" value="AC:DE:48:90:12"/>
+
+        <int name="subject_living_on" value="1" min_value="0" max_value="1"/>
+        <int name="subject_living_pct" value="68" min_value="0" max_value="100"/>
+        <int name="subject_living_kelvin" value="1" min_value="0" max_value="3"/>
+        <int name="subject_climate_temp10" value="225" min_value="160" max_value="300"/>
+
+        <int name="subject_ai_skin" value="0" min_value="0" max_value="3"/>
+        <int name="subject_ai_talking" value="0" min_value="0" max_value="1"/>
+        <string name="subject_ai_reply" value="Namaste! Tap any quick action to control PCB LEDs, Timer, or RF Radar."/>
+        <string name="subject_calc_display" value="0"/>
+        <string name="subject_time_str" value="10:23"/>
+        <string name="subject_date_str" value="WED • 09 DEC"/>
+    </subjects>
+
+    <!-- ==================================================================
+         SHARED STYLES — light base, dark overrides gated by subject
+         ================================================================== -->
     <styles>
-        <!-- Add <style> tags here -->
+        <style name="style_scr" bg_color="{col_bg_light}" bg_opa="100%"
+               text_color="{col_ink_light}" text_font="font_body_14"
+               pad_left="{space_md}" pad_right="{space_md}"
+               pad_top="{space_sm}" pad_bottom="{space_sm}"/>
+        <style name="style_scr_dark" bg_color="{col_bg_dark}" text_color="{col_ink_dark}"/>
+
+        <style name="style_card" bg_color="{col_surface_light}" bg_opa="100%"
+               radius="{radius_card}" border_width="{hairline}" border_color="{col_border_light}"
+               pad_all="{space_md}">
+            <transition props="bg_color border_color" duration="180" easing="ease_out"/>
+        </style>
+        <style name="style_card_dark" bg_color="{col_surface_dark}" border_color="{col_border_dark}"/>
+        <style name="style_card_pressed" bg_opa="80%" border_color="{col_cobalt}"/>
+
+        <style name="style_subtle" bg_color="{col_subtle_light}" bg_opa="100%"
+               radius="{radius_md}" border_width="{hairline}" border_color="{col_border_light}"
+               pad_all="{space_sm}"/>
+        <style name="style_subtle_dark" bg_color="{col_subtle_dark}" border_color="{col_border_dark}"/>
+
+        <style name="style_pcb_board" bg_color="{col_pcb_mask}" bg_opa="100%"
+               radius="{radius_card}" border_width="{hairline}" border_color="{col_pcb_border}"
+               pad_all="{space_sm}"/>
+
+        <style name="style_pill_jet" bg_color="{col_ink_light}" bg_opa="100%"
+               radius="{radius_sm}" border_width="0"
+               pad_left="{space_md}" pad_right="{space_md}"
+               pad_top="{space_xs}" pad_bottom="{space_xs}">
+            <transition props="bg_opa" duration="120" easing="ease_out"/>
+        </style>
+        <style name="style_pill_jet_dark" bg_color="{col_ink_dark}"/>
+        <style name="style_pill_cobalt" bg_color="{col_cobalt}" bg_opa="100%"
+               radius="{radius_sm}" border_width="0"
+               pad_left="{space_md}" pad_right="{space_md}"
+               pad_top="{space_xs}" pad_bottom="{space_xs}"/>
+        <style name="style_pill_coral" bg_color="{col_coral}" bg_opa="100%"
+               radius="{radius_sm}" border_width="0"
+               pad_left="{space_md}" pad_right="{space_md}"
+               pad_top="{space_xs}" pad_bottom="{space_xs}"/>
+        <style name="style_pill_ghost" bg_color="{col_surface_light}" bg_opa="100%"
+               radius="{radius_sm}" border_width="{hairline}" border_color="{col_border_light}"
+               pad_left="{space_sm}" pad_right="{space_sm}"
+               pad_top="{space_xs}" pad_bottom="{space_xs}"/>
+        <style name="style_pill_ghost_dark" bg_color="{col_surface_dark}" border_color="{col_border_dark}"/>
+        <style name="style_pill_pressed" bg_opa="72%"/>
+
+        <!-- Typography -->
+        <style name="style_txt_hero" text_color="{col_ink_light}" text_font="font_serif_64" text_letter_space="-1"/>
+        <style name="style_txt_hero_dark" text_color="{col_ink_dark}"/>
+        <style name="style_txt_stat" text_color="{col_ink_light}" text_font="font_serif_32" text_letter_space="-1"/>
+        <style name="style_txt_stat_dark" text_color="{col_ink_dark}"/>
+        <style name="style_txt_h3" text_color="{col_ink_light}" text_font="font_h3"/>
+        <style name="style_txt_h3_dark" text_color="{col_ink_dark}"/>
+        <style name="style_txt_body" text_color="{col_ink_light}" text_font="font_body_14"/>
+        <style name="style_txt_body_dark" text_color="{col_ink_dark}"/>
+        <style name="style_txt_body_md" text_color="{col_ink_light}" text_font="font_body_16"/>
+        <style name="style_txt_body_md_dark" text_color="{col_ink_dark}"/>
+        <style name="style_txt_sub" text_color="{col_sub_light}" text_font="font_micro"/>
+        <style name="style_txt_sub_dark" text_color="{col_sub_dark}"/>
+        <style name="style_txt_muted" text_color="{col_muted_light}" text_font="font_micro"/>
+        <style name="style_txt_muted_dark" text_color="{col_muted_dark}"/>
+        <style name="style_txt_cobalt" text_color="{col_cobalt}" text_font="font_micro"/>
+        <style name="style_txt_cobalt_dark" text_color="{col_cobalt_dark}"/>
+        <style name="style_txt_coral" text_color="{col_coral}" text_font="font_micro"/>
+        <style name="style_txt_emerald" text_color="{col_emerald}" text_font="font_micro"/>
+        <style name="style_txt_ochre" text_color="{col_ochre}" text_font="font_micro"/>
+        <style name="style_txt_white" text_color="{col_white}" text_font="font_micro"/>
+        <style name="style_txt_white_hero" text_color="{col_white}" text_font="font_serif_64" text_letter_space="-1"/>
+        <style name="style_txt_white_body" text_color="{col_white}" text_font="font_body_14"/>
+        <style name="style_txt_pcb" text_color="{col_pcb_silk}" text_font="font_micro"/>
+
+        <!-- Transparent reset -->
+        <style name="style_clean" bg_opa="0" border_width="0" pad_all="0"/>
     </styles>
 </globals>
