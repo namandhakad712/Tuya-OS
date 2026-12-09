@@ -46,6 +46,6 @@
     </lv_obj>
 
     <!-- Full-Bleed Touch Slider Forming the Smooth Analog Left Curtain -->
-    <lv_slider width="100%" height="100%" min_value="5" max_value="100" bind_value="{level}" style_radius="0" style_bg_opa="0" style_radius-indicator="0" style_bg_opa-indicator="92%" style_bg_color-indicator="{kelvin == candle ? 0xF59E0B : (kelvin == day ? 0x93C5FD : (kelvin == crisp ? 0x818CF8 : 0xFBBF24))}" style_bg_color-knob="0xFFFFFF" style_radius-knob="{radius_pill}" style_pad_all-knob="2"/>
+    <lv_slider width="100%" height="100%" min_value="5" max_value="100" bind_value="level" style_radius="0" style_bg_opa="0" style_radius-indicator="0" style_bg_opa-indicator="92%" style_bg_color-indicator="{kelvin == candle ? 0xF59E0B : (kelvin == day ? 0x93C5FD : (kelvin == crisp ? 0x818CF8 : 0xFBBF24))}" style_bg_color-knob="0xFFFFFF" style_radius-knob="{radius_pill}" style_pad_all-knob="2"/>
   </view>
 </component>

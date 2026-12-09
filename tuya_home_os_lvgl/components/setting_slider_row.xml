@@ -20,11 +20,17 @@
         <style name="style_txt_body"/>
         <style name="style_txt_dark" enabled="{subject_theme_dark == 1}"/>
       </lv_label>
-      <lv_label text="{target . '%'}">
-        <style name="style_txt_cobalt"/>
-      </lv_label>
+      <lv_obj width="content" height="content" flex_flow="row" style_pad_column="1" clickable="false" scrollable="false">
+        <style name="style_clean"/>
+        <lv_label bind_text="target">
+          <style name="style_txt_cobalt"/>
+        </lv_label>
+        <lv_label text="%">
+          <style name="style_txt_muted"/>
+        </lv_label>
+      </lv_obj>
     </lv_obj>
 
-    <lv_slider width="100%" height="8" min_value="{min_val}" max_value="{max_val}" bind_value="{target}" style_bg_color="0xE5E5DF" style_bg_color-indicator="{col_cobalt}" style_bg_color-knob="{col_cobalt}"/>
+    <lv_slider width="100%" height="8" min_value="{min_val}" max_value="{max_val}" bind_value="target" style_bg_color="0xE5E5DF" style_bg_color-indicator="{col_cobalt}" style_bg_color-knob="{col_cobalt}"/>
   </view>
 </component>

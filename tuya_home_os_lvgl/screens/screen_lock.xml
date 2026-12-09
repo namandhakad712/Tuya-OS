@@ -14,7 +14,7 @@
         </pill_button>
       </lv_obj>
 
-      <!-- Center Clock Face & Status Pills -->
+      <!-- Center Clock Face &amp; Status Pills -->
       <lock_clock_face face="{subject_lock_clock_style == 1 ? mono : (subject_lock_clock_style == 2 ? compact : editorial)}"/>
 
       <!-- Bottom Wallpaper Switcher + Unlock Bar -->

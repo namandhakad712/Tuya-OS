@@ -1,7 +1,7 @@
 <component>
   <api>
     <prop name="dev_name" type="string" default="BLE Device" help="Discovered SSID or BLE name"/>
-    <prop name="dev_rssi" type="string" default="-52 dBm" help="Signal strength & channel"/>
+    <prop name="dev_rssi" type="string" default="-52 dBm" help="Signal strength &amp; channel"/>
     <prop name="dev_mac" type="string" default="A4:CF:12:8B" help="Hardware MAC address"/>
     <variants>
       <variant name="radio" options="ble wifi" default="ble"/>

@@ -25,8 +25,6 @@
       </lv_label>
     </lv_obj>
 
-    <lv_switch width="42" height="22" checked="{target == 1}" style_bg_color="0xCECEC5" style_bg_color-indicator-checked="{col_emerald}" style_bg_color-knob="0xFFFFFF">
-      <set_subject_event subject="{target}" value="{!target}" trigger="clicked"/>
-    </lv_switch>
+    <lv_switch width="42" height="22" bind_checked="target" style_bg_color="0xCECEC5" style_bg_color-indicator-checked="{col_emerald}" style_bg_color-knob="0xFFFFFF"/>
   </view>
 </component>

@@ -8,6 +8,13 @@
     <preview name="eq_card" width="296" height="92" style_bg_color="0xF7F7F4" style_pad_all="6"/>
   </previews>
 
+  <styles>
+    <style name="style_eq_track" bg_color="{col_subtle_light}" bg_opa="100%" radius="2" border_width="0"/>
+    <style name="style_eq_track_dark" bg_color="{col_subtle_dark}"/>
+    <style name="style_eq_fill" bg_color="{col_cobalt}" radius="2"/>
+    <style name="style_eq_fill_hot" bg_color="{col_coral}" radius="2"/>
+  </styles>
+
   <view extends="lv_obj" width="100%" height="content" flex_flow="column" style_pad_row="8" scrollable="false">
     <style name="style_card"/>
     <style name="style_card_dark" enabled="{subject_theme_dark == 1}"/>
@@ -18,21 +25,60 @@
         <style name="style_txt_body"/>
         <style name="style_txt_dark" enabled="{subject_theme_dark == 1}"/>
       </lv_label>
-      <lv_label text="{level_subj . '%'}">
-        <style name="style_txt_cobalt"/>
-      </lv_label>
+      <lv_obj width="content" height="content" flex_flow="row" style_pad_column="2" style_flex_cross_place="center" clickable="false" scrollable="false">
+        <style name="style_clean"/>
+        <lv_label bind_text="level_subj">
+          <style name="style_txt_cobalt"/>
+        </lv_label>
+        <lv_label text="%">
+          <style name="style_txt_muted"/>
+        </lv_label>
+      </lv_obj>
     </lv_obj>
 
-    <lv_obj width="100%" height="26" flex_flow="row" style_flex_main_place="space_between" style_flex_cross_place="end" scrollable="false">
+    <!-- 8 vertical meters: each fills fully once the level crosses its threshold -->
+    <lv_obj width="100%" height="26" flex_flow="row" style_flex_main_place="space_between" style_flex_cross_place="end" clickable="false" scrollable="false">
       <style name="style_clean"/>
-      <lv_obj width="28" height="8"  style_radius="2" style_border_width="0" style_bg_color="{level_subj GE 12 ? 0x294BFF : 0xCECEC5}"/>
-      <lv_obj width="28" height="11" style_radius="2" style_border_width="0" style_bg_color="{level_subj GE 25 ? 0x294BFF : 0xCECEC5}"/>
-      <lv_obj width="28" height="14" style_radius="2" style_border_width="0" style_bg_color="{level_subj GE 37 ? 0x294BFF : 0xCECEC5}"/>
-      <lv_obj width="28" height="17" style_radius="2" style_border_width="0" style_bg_color="{level_subj GE 50 ? 0x294BFF : 0xCECEC5}"/>
-      <lv_obj width="28" height="20" style_radius="2" style_border_width="0" style_bg_color="{level_subj GE 62 ? 0x294BFF : 0xCECEC5}"/>
-      <lv_obj width="28" height="22" style_radius="2" style_border_width="0" style_bg_color="{level_subj GE 75 ? 0x294BFF : 0xCECEC5}"/>
-      <lv_obj width="28" height="24" style_radius="2" style_border_width="0" style_bg_color="{level_subj GE 87 ? 0xFF6B35 : 0xCECEC5}"/>
-      <lv_obj width="28" height="26" style_radius="2" style_border_width="0" style_bg_color="{level_subj GE 95 ? 0xFF6B35 : 0xCECEC5}"/>
+      <lv_bar orientation="vertical" width="28" height="8"  min_value="0" max_value="12" bind_value="level_subj" clickable="false">
+        <style name="style_eq_track"/>
+        <style name="style_eq_track_dark" enabled="{subject_theme_dark == 1}"/>
+        <style name="style_eq_fill" selector="indicator"/>
+      </lv_bar>
+      <lv_bar orientation="vertical" width="28" height="11" min_value="0" max_value="25" bind_value="level_subj" clickable="false">
+        <style name="style_eq_track"/>
+        <style name="style_eq_track_dark" enabled="{subject_theme_dark == 1}"/>
+        <style name="style_eq_fill" selector="indicator"/>
+      </lv_bar>
+      <lv_bar orientation="vertical" width="28" height="14" min_value="0" max_value="37" bind_value="level_subj" clickable="false">
+        <style name="style_eq_track"/>
+        <style name="style_eq_track_dark" enabled="{subject_theme_dark == 1}"/>
+        <style name="style_eq_fill" selector="indicator"/>
+      </lv_bar>
+      <lv_bar orientation="vertical" width="28" height="17" min_value="0" max_value="50" bind_value="level_subj" clickable="false">
+        <style name="style_eq_track"/>
+        <style name="style_eq_track_dark" enabled="{subject_theme_dark == 1}"/>
+        <style name="style_eq_fill" selector="indicator"/>
+      </lv_bar>
+      <lv_bar orientation="vertical" width="28" height="20" min_value="0" max_value="62" bind_value="level_subj" clickable="false">
+        <style name="style_eq_track"/>
+        <style name="style_eq_track_dark" enabled="{subject_theme_dark == 1}"/>
+        <style name="style_eq_fill" selector="indicator"/>
+      </lv_bar>
+      <lv_bar orientation="vertical" width="28" height="22" min_value="0" max_value="75" bind_value="level_subj" clickable="false">
+        <style name="style_eq_track"/>
+        <style name="style_eq_track_dark" enabled="{subject_theme_dark == 1}"/>
+        <style name="style_eq_fill" selector="indicator"/>
+      </lv_bar>
+      <lv_bar orientation="vertical" width="28" height="24" min_value="0" max_value="87" bind_value="level_subj" clickable="false">
+        <style name="style_eq_track"/>
+        <style name="style_eq_track_dark" enabled="{subject_theme_dark == 1}"/>
+        <style name="style_eq_fill_hot" selector="indicator"/>
+      </lv_bar>
+      <lv_bar orientation="vertical" width="28" height="26" min_value="0" max_value="95" bind_value="level_subj" clickable="false">
+        <style name="style_eq_track"/>
+        <style name="style_eq_track_dark" enabled="{subject_theme_dark == 1}"/>
+        <style name="style_eq_fill_hot" selector="indicator"/>
+      </lv_bar>
     </lv_obj>
   </view>
 </component>

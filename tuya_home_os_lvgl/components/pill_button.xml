@@ -1,7 +1,7 @@
 <component>
   <api>
     <prop name="label" type="string" bindable="true" default="Action" help="Button text"/>
-    <prop name="tone" type="string" default="jet" help="jet | ghost | cobalt | coral"/>
+    <prop name="tone" type="string" bindable="true" default="jet" help="jet | ghost | cobalt | coral"/>
     <variants>
       <variant name="size" options="sm md" default="md"/>
     </variants>
