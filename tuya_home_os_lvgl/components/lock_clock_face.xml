@@ -1,39 +1,80 @@
 <component>
   <api>
     <variants>
-      <variant name="face" options="editorial mono compact" default="editorial"/>
+      <variant name="face" options="editorial mono compact stacked rail minimal" default="editorial"/>
     </variants>
   </api>
 
   <previews>
-    <preview name="lock_face" width="296" height="180" style_bg_color="0x0A0A0D"/>
+    <preview name="lock_face" width="296" height="220" style_bg_color="0x0A0A0D"/>
+    <preview name="lock_face_stacked" width="296" height="220" style_bg_color="0x050507"/>
   </previews>
-
-  <styles>
-    <style name="style_clock_compact" text_font="font_h3"/>
-  </styles>
 
   <view extends="lv_obj" width="100%" height="content" flex_flow="column" style_flex_cross_place="center" style_pad_row="8" scrollable="false">
     <style name="style_clean"/>
 
-    <lv_label text="{subject_date_str}" style_text_color="0xFFFFFF" style_text_font="font_micro" style_text_letter_space="2"/>
-
-    <lv_label text="{subject_time_str}" style_text_color="0xFFFFFF" style_text_font="font_serif_64" style_text_letter_space="{face == mono ? 4 : 0}">
-      <style name="style_clock_compact" enabled="{face == compact}"/>
-    </lv_label>
-
-    <lv_obj width="content" height="content" flex_flow="row" style_pad_column="8" scrollable="false">
+    <!-- 01 editorial: date, serif 64, pills -->
+    <lv_obj width="100%" height="content" flex_flow="column" style_flex_cross_place="center" style_pad_row="8" scrollable="false" hidden="{face != editorial}">
       <style name="style_clean"/>
-      <lv_obj width="content" height="24" flex_flow="row" style_flex_cross_place="center" style_bg_color="0x000000" style_bg_opa="55%" style_radius="{radius_pill}" style_border_width="1" style_border_color="0xFFFFFF" style_border_opa="25%" style_pad_left="10" style_pad_right="10">
-        <lv_label text="{'FOCUS ' . subject_pomo_min . ':00'}">
-          <style name="style_txt_white"/>
-        </lv_label>
+      <lv_label text="{subject_date_str}" style_text_color="0xFFFFFF" style_text_font="font_micro" style_text_letter_space="2"/>
+      <lv_label text="{subject_time_str}" style_text_color="0xFFFFFF" style_text_font="font_serif_64"/>
+      <lv_obj width="content" height="content" flex_flow="row" style_pad_column="8" scrollable="false">
+        <style name="style_clean"/>
+        <lv_obj width="content" height="24" flex_flow="row" style_flex_cross_place="center" style_bg_color="0x000000" style_bg_opa="55%" style_radius="{radius_pill}" style_border_width="1" style_border_color="0xFFFFFF" style_border_opa="25%" style_pad_left="10" style_pad_right="10">
+          <lv_label text="{'FOCUS ' . subject_pomo_min . ':00'}">
+            <style name="style_txt_white"/>
+          </lv_label>
+        </lv_obj>
+        <lv_obj width="content" height="24" flex_flow="row" style_flex_cross_place="center" style_bg_color="0x000000" style_bg_opa="55%" style_radius="{radius_pill}" style_border_width="1" style_border_color="0xFFFFFF" style_border_opa="25%" style_pad_left="10" style_pad_right="10">
+          <lv_label text="24C CLEAR">
+            <style name="style_txt_white"/>
+          </lv_label>
+        </lv_obj>
       </lv_obj>
-      <lv_obj width="content" height="24" flex_flow="row" style_flex_cross_place="center" style_bg_color="0x000000" style_bg_opa="55%" style_radius="{radius_pill}" style_border_width="1" style_border_color="0xFFFFFF" style_border_opa="25%" style_pad_left="10" style_pad_right="10">
-        <lv_label text="24C CLEAR">
-          <style name="style_txt_white"/>
-        </lv_label>
+    </lv_obj>
+
+    <!-- 02 mono: wide tracking -->
+    <lv_obj width="100%" height="content" flex_flow="column" style_flex_cross_place="center" style_pad_row="8" scrollable="false" hidden="{face != mono}">
+      <style name="style_clean"/>
+      <lv_label text="{subject_date_str}" style_text_color="0xFFFFFF" style_text_font="font_micro" style_text_letter_space="4"/>
+      <lv_label text="{subject_time_str}" style_text_color="0xFFFFFF" style_text_font="font_serif_64" style_text_letter_space="6"/>
+      <lv_label text="SYNCED • 480MHz" style_text_color="0x9898A6" style_text_font="font_micro" style_text_letter_space="2"/>
+    </lv_obj>
+
+    <!-- 03 compact: small sans clock -->
+    <lv_obj width="100%" height="content" flex_flow="column" style_flex_cross_place="center" style_pad_row="6" scrollable="false" hidden="{face != compact}">
+      <style name="style_clean"/>
+      <lv_label text="{subject_date_str}" style_text_color="0xFFFFFF" style_text_font="font_micro"/>
+      <lv_label text="{subject_time_str}" style_text_font="font_h3" style_text_color="0xFFFFFF"/>
+    </lv_obj>
+
+    <!-- 04 stacked: vertical digits like the phone watch faces -->
+    <lv_obj width="100%" height="content" flex_flow="column" style_flex_cross_place="center" style_pad_row="0" scrollable="false" hidden="{face != stacked}">
+      <style name="style_clean"/>
+      <lv_label text="{subject_date_str}" style_text_color="0xFFFFFF" style_text_font="font_micro" style_text_letter_space="2"/>
+      <lv_label bind_text="{subject_hh}" style_text_color="0xFFFFFF" style_text_font="font_serif_96" style_text_letter_space="-6"/>
+      <lv_label text=":" style_text_color="0x6E82FF" style_text_font="font_serif_32"/>
+      <lv_label bind_text="{subject_mm}" style_text_color="0xFFFFFF" style_text_font="font_serif_96" style_text_letter_space="-6"/>
+      <lv_label text="{subject_ampm}" style_text_color="0x9898A6" style_text_font="font_micro" style_text_letter_space="3"/>
+    </lv_obj>
+
+    <!-- 05 rail: big time + vertical rail of meta -->
+    <lv_obj width="100%" height="content" flex_flow="row" style_flex_main_place="space_between" style_flex_cross_place="center" style_pad_column="10" scrollable="false" hidden="{face != rail}">
+      <style name="style_clean"/>
+      <lv_label text="{subject_time_str}" style_text_color="0xFFFFFF" style_text_font="font_serif_64"/>
+      <lv_obj width="content" height="content" flex_flow="column" style_flex_cross_place="end" style_pad_row="4" scrollable="false">
+        <style name="style_clean"/>
+        <lv_label text="{subject_date_str}" style_text_color="0xFFFFFF" style_text_font="font_micro"/>
+        <lv_label text="T5-AI" style_text_color="0x6E82FF" style_text_font="font_micro" style_text_letter_space="2"/>
+        <lv_label text="480 MHz" style_text_color="0x9898A6" style_text_font="font_micro"/>
       </lv_obj>
+    </lv_obj>
+
+    <!-- 06 minimal: time only -->
+    <lv_obj width="100%" height="content" flex_flow="column" style_flex_cross_place="center" style_pad_row="4" scrollable="false" hidden="{face != minimal}">
+      <style name="style_clean"/>
+      <lv_label text="{subject_time_str}" style_text_color="0xFFFFFF" style_text_font="font_serif_64"/>
+      <lv_label text="{subject_date_str}" style_text_color="0x5C5C68" style_text_font="font_micro" style_text_letter_space="3"/>
     </lv_obj>
   </view>
 </component>
