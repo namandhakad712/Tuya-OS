@@ -1,0 +1,40 @@
+<screen permanent="true">
+  <view name="screen_confirm" flex_flow="column" style_flex_main_place="center" style_flex_cross_place="center" style_bg_color="{col_black}" style_bg_opa="60%" style_pad_all="18" scrollable="false">
+
+    <lv_obj width="100%" height="content" flex_flow="column" style_pad_row="10" style_pad_all="16" scrollable="false">
+      <style name="style_card"/>
+      <style name="style_card_dark" enabled="{subject_theme_dark == 1}"/>
+
+      <lv_label text="DESTRUCTIVE">
+        <style name="style_txt_coral"/>
+      </lv_label>
+      <lv_label text="Clear this session?" width="100%" long_mode="wrap">
+        <style name="style_txt_h2"/>
+        <style name="style_txt_dark" enabled="{subject_theme_dark == 1}"/>
+      </lv_label>
+      <lv_label text="Timer, LED, theme and clock face go back to their defaults. Nothing on the board is erased." width="100%" long_mode="wrap">
+        <style name="style_txt_muted"/>
+      </lv_label>
+
+      <lv_obj width="100%" height="content" flex_flow="row" style_pad_column="8" style_pad_top="6" scrollable="false">
+        <style name="style_clean"/>
+
+        <pill_button label="Cancel" tone="ghost" size="md">
+          <screen_load_event screen="screen_settings" trigger="clicked" anim_type="move_right" duration="200"/>
+        </pill_button>
+
+        <pill_button label="Reset session" tone="coral" size="md">
+          <set_subject_event subject="subject_theme_dark" value="0" trigger="clicked"/>
+          <set_subject_event subject="subject_led_on" value="1" trigger="clicked"/>
+          <set_subject_event subject="subject_led_mode" value="0" trigger="clicked"/>
+          <set_subject_event subject="subject_led_level" value="70" trigger="clicked"/>
+          <set_subject_event subject="subject_pomo_running" value="0" trigger="clicked"/>
+          <set_subject_event subject="subject_pomo_min" value="25" trigger="clicked"/>
+          <set_subject_event subject="subject_lock_clock_style" value="0" trigger="clicked"/>
+          <set_subject_event subject="subject_lock_photo_idx" value="0" trigger="clicked"/>
+          <screen_load_event screen="screen_settings" trigger="clicked" anim_type="fade_in" duration="220"/>
+        </pill_button>
+      </lv_obj>
+    </lv_obj>
+  </view>
+</screen>

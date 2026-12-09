@@ -3,7 +3,7 @@
     <style name="style_scr"/>
     <style name="style_scr_dark" enabled="{subject_theme_dark == 1}"/>
 
-    <top_bar title="Browser" right_tag="ALTARE"/>
+    <top_bar title="Browser" right_tag="{subject_browser_state == 1 ? 'LIVE' : (subject_browser_state == 2 ? 'OFFLINE' : 'CONNECTING')}"/>
 
     <!-- Address / search pill -->
     <lv_obj width="100%" height="44" flex_flow="row" style_flex_cross_place="center" style_pad_left="12" style_pad_right="6" style_pad_column="8" scrollable="false">
