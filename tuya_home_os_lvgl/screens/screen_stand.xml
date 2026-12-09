@@ -28,13 +28,13 @@
 
     <lv_obj width="100%" height="content" flex_flow="row" style_flex_main_place="space_between" style_pad_column="8" scrollable="false">
       <style name="style_clean"/>
-      <pill_button label="Wi-Fi" tone="{subject_stand_mode == 0 ? jet : ghost}" size="sm">
+      <pill_button label="Wi-Fi" tone="{subject_stand_mode == 0 ? 'jet' : 'ghost'}" size="sm">
         <set_subject_event subject="subject_stand_mode" value="0" trigger="clicked"/>
       </pill_button>
-      <pill_button label="UPI" tone="{subject_stand_mode == 1 ? jet : ghost}" size="sm">
+      <pill_button label="UPI" tone="{subject_stand_mode == 1 ? 'jet' : 'ghost'}" size="sm">
         <set_subject_event subject="subject_stand_mode" value="1" trigger="clicked"/>
       </pill_button>
-      <pill_button label="Docs" tone="{subject_stand_mode == 2 ? jet : ghost}" size="sm">
+      <pill_button label="Docs" tone="{subject_stand_mode == 2 ? 'jet' : 'ghost'}" size="sm">
         <set_subject_event subject="subject_stand_mode" value="2" trigger="clicked"/>
       </pill_button>
     </lv_obj>

@@ -15,10 +15,10 @@
     <!-- Color Temperature Selector -->
     <lv_obj width="100%" height="content" flex_flow="row" style_flex_main_place="space_between" scrollable="false">
       <style name="style_clean"/>
-      <pill_button label="2200K" tone="{subject_living_kelvin == 0 ? jet : ghost}" size="sm"><set_subject_event subject="subject_living_kelvin" value="0" trigger="clicked"/></pill_button>
-      <pill_button label="2700K" tone="{subject_living_kelvin == 1 ? jet : ghost}" size="sm"><set_subject_event subject="subject_living_kelvin" value="1" trigger="clicked"/></pill_button>
-      <pill_button label="4000K" tone="{subject_living_kelvin == 2 ? jet : ghost}" size="sm"><set_subject_event subject="subject_living_kelvin" value="2" trigger="clicked"/></pill_button>
-      <pill_button label="6500K" tone="{subject_living_kelvin == 3 ? jet : ghost}" size="sm"><set_subject_event subject="subject_living_kelvin" value="3" trigger="clicked"/></pill_button>
+      <pill_button label="2200K" tone="{subject_living_kelvin == 0 ? 'jet' : 'ghost'}" size="sm"><set_subject_event subject="subject_living_kelvin" value="0" trigger="clicked"/></pill_button>
+      <pill_button label="2700K" tone="{subject_living_kelvin == 1 ? 'jet' : 'ghost'}" size="sm"><set_subject_event subject="subject_living_kelvin" value="1" trigger="clicked"/></pill_button>
+      <pill_button label="4000K" tone="{subject_living_kelvin == 2 ? 'jet' : 'ghost'}" size="sm"><set_subject_event subject="subject_living_kelvin" value="2" trigger="clicked"/></pill_button>
+      <pill_button label="6500K" tone="{subject_living_kelvin == 3 ? 'jet' : 'ghost'}" size="sm"><set_subject_event subject="subject_living_kelvin" value="3" trigger="clicked"/></pill_button>
     </lv_obj>
 
     <emerald_switch title="Master Ceiling Light" subtitle="Matter / Tuya Dimmer" target="subject_living_on"/>

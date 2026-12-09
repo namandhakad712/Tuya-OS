@@ -27,26 +27,26 @@
 
       <lv_obj width="100%" height="content" flex_flow="row" style_flex_main_place="space_between" scrollable="false">
         <style name="style_clean"/>
-        <pill_button label="Wave" tone="{subject_lock_wp == 0 ? jet : ghost}" size="sm">
+        <pill_button label="Wave" tone="{subject_lock_wp == 0 ? 'jet' : 'ghost'}" size="sm">
           <set_subject_event subject="subject_lock_wp" value="0" trigger="clicked"/>
         </pill_button>
-        <pill_button label="Therm" tone="{subject_lock_wp == 1 ? jet : ghost}" size="sm">
+        <pill_button label="Therm" tone="{subject_lock_wp == 1 ? 'jet' : 'ghost'}" size="sm">
           <set_subject_event subject="subject_lock_wp" value="1" trigger="clicked"/>
         </pill_button>
-        <pill_button label="Globe" tone="{subject_lock_wp == 2 ? jet : ghost}" size="sm">
+        <pill_button label="Globe" tone="{subject_lock_wp == 2 ? 'jet' : 'ghost'}" size="sm">
           <set_subject_event subject="subject_lock_wp" value="2" trigger="clicked"/>
         </pill_button>
-        <pill_button label="Flora" tone="{subject_lock_wp == 3 ? jet : ghost}" size="sm">
+        <pill_button label="Flora" tone="{subject_lock_wp == 3 ? 'jet' : 'ghost'}" size="sm">
           <set_subject_event subject="subject_lock_wp" value="3" trigger="clicked"/>
         </pill_button>
       </lv_obj>
 
       <lv_obj width="100%" height="content" flex_flow="row" style_flex_main_place="space_between" scrollable="false">
         <style name="style_clean"/>
-        <pill_button label="Ochre" tone="{subject_lock_wp == 4 ? jet : ghost}" size="sm">
+        <pill_button label="Ochre" tone="{subject_lock_wp == 4 ? 'jet' : 'ghost'}" size="sm">
           <set_subject_event subject="subject_lock_wp" value="4" trigger="clicked"/>
         </pill_button>
-        <pill_button label="Mono" tone="{subject_lock_wp == 5 ? jet : ghost}" size="sm">
+        <pill_button label="Mono" tone="{subject_lock_wp == 5 ? 'jet' : 'ghost'}" size="sm">
           <set_subject_event subject="subject_lock_wp" value="5" trigger="clicked"/>
         </pill_button>
         <pill_button label="Lock Screen" tone="cobalt" size="sm">

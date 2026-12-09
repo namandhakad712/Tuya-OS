@@ -55,31 +55,31 @@
             </lv_obj>
             <lv_obj width="100%" height="content" flex_flow="row" style_flex_main_place="space_between" scrollable="false">
               <style name="style_clean"/>
-                            <pill_button label="Editorial" tone="{subject_lock_clock_style == 0 ? jet : ghost}" size="sm">
+                            <pill_button label="Editorial" tone="{subject_lock_clock_style == 0 ? 'jet' : 'ghost'}" size="sm">
                 <set_subject_event subject="subject_lock_clock_style" value="0" trigger="clicked"/>
               </pill_button>
-              <pill_button label="Stacked" tone="{subject_lock_clock_style == 3 ? jet : ghost}" size="sm">
+              <pill_button label="Stacked" tone="{subject_lock_clock_style == 3 ? 'jet' : 'ghost'}" size="sm">
                 <set_subject_event subject="subject_lock_clock_style" value="3" trigger="clicked"/>
               </pill_button>
-              <pill_button label="Dial" tone="{subject_lock_clock_style == 6 ? jet : ghost}" size="sm">
+              <pill_button label="Dial" tone="{subject_lock_clock_style == 6 ? 'jet' : 'ghost'}" size="sm">
                 <set_subject_event subject="subject_lock_clock_style" value="6" trigger="clicked"/>
               </pill_button>
-              <pill_button label="Solar" tone="{subject_lock_clock_style == 8 ? jet : ghost}" size="sm">
+              <pill_button label="Solar" tone="{subject_lock_clock_style == 8 ? 'jet' : 'ghost'}" size="sm">
                 <set_subject_event subject="subject_lock_clock_style" value="8" trigger="clicked"/>
               </pill_button>
             </lv_obj>
             <lv_obj width="100%" height="content" flex_flow="row" style_flex_main_place="space_between" scrollable="false">
               <style name="style_clean"/>
-              <pill_button label="Metal" tone="{subject_lock_clock_style == 9 ? jet : ghost}" size="sm">
+              <pill_button label="Metal" tone="{subject_lock_clock_style == 9 ? 'jet' : 'ghost'}" size="sm">
                 <set_subject_event subject="subject_lock_clock_style" value="9" trigger="clicked"/>
               </pill_button>
-              <pill_button label="Rabbit" tone="{subject_lock_clock_style == 10 ? jet : ghost}" size="sm">
+              <pill_button label="Rabbit" tone="{subject_lock_clock_style == 10 ? 'jet' : 'ghost'}" size="sm">
                 <set_subject_event subject="subject_lock_clock_style" value="10" trigger="clicked"/>
               </pill_button>
-              <pill_button label="Flip" tone="{subject_lock_clock_style == 11 ? jet : ghost}" size="sm">
+              <pill_button label="Flip" tone="{subject_lock_clock_style == 11 ? 'jet' : 'ghost'}" size="sm">
                 <set_subject_event subject="subject_lock_clock_style" value="11" trigger="clicked"/>
               </pill_button>
-              <pill_button label="Thermal" tone="{subject_lock_clock_style == 12 ? jet : ghost}" size="sm">
+              <pill_button label="Thermal" tone="{subject_lock_clock_style == 12 ? 'jet' : 'ghost'}" size="sm">
                 <set_subject_event subject="subject_lock_clock_style" value="12" trigger="clicked"/>
               </pill_button>
 </lv_obj>

@@ -3,9 +3,7 @@
     <prop name="kicker" type="string" default="METRIC" help="Top uppercase category"/>
     <prop name="value_text" type="string" bindable="true" default="22.5" help="Large display figure"/>
     <prop name="footer" type="string" bindable="true" default="OPTIMAL" help="Bottom detail line"/>
-    <variants>
-      <variant name="accent" options="cobalt coral emerald ochre" default="cobalt"/>
-    </variants>
+    <prop name="accent" type="string" bindable="true" default="cobalt" help="cobalt | coral | emerald | ochre | ink"/>
   </api>
 
   <styles>
@@ -25,9 +23,9 @@
 
     <lv_label text="{kicker}" style_text_font="font_micro">
       <style name="kicker_base"/>
-      <style name="kicker_coral" enabled="{accent == coral}"/>
-      <style name="kicker_emerald" enabled="{accent == emerald}"/>
-      <style name="kicker_ochre" enabled="{accent == ochre}"/>
+      <style name="kicker_coral" enabled="{accent == \'coral\'}"/>
+      <style name="kicker_emerald" enabled="{accent == \'emerald\'}"/>
+      <style name="kicker_ochre" enabled="{accent == \'ochre\'}"/>
     </lv_label>
 
     <lv_label text="{value_text}">

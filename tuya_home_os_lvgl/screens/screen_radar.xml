@@ -7,13 +7,13 @@
 
     <lv_obj width="100%" height="30" flex_flow="row" style_pad_column="6" scrollable="false">
       <style name="style_clean"/>
-      <pill_button label="All" tone="{subject_rf_filter == 0 ? jet : ghost}" size="sm">
+      <pill_button label="All" tone="{subject_rf_filter == 0 ? 'jet' : 'ghost'}" size="sm">
         <set_subject_event subject="subject_rf_filter" value="0" trigger="clicked"/>
       </pill_button>
-      <pill_button label="Bluetooth" tone="{subject_rf_filter == 1 ? cobalt : ghost}" size="sm">
+      <pill_button label="Bluetooth" tone="{subject_rf_filter == 1 ? 'cobalt' : 'ghost'}" size="sm">
         <set_subject_event subject="subject_rf_filter" value="1" trigger="clicked"/>
       </pill_button>
-      <pill_button label="Wi-Fi" tone="{subject_rf_filter == 2 ? coral : ghost}" size="sm">
+      <pill_button label="Wi-Fi" tone="{subject_rf_filter == 2 ? 'coral' : 'ghost'}" size="sm">
         <set_subject_event subject="subject_rf_filter" value="2" trigger="clicked"/>
       </pill_button>
     </lv_obj>
