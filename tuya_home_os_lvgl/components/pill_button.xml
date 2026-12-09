@@ -1,25 +1,26 @@
 <component>
   <api>
     <prop name="label" type="string" bindable="true" default="Action" help="Button text"/>
+    <prop name="tone" type="string" default="jet" help="jet | ghost | cobalt | coral"/>
     <variants>
-      <variant name="tone" options="jet ghost cobalt coral" default="jet"/>
       <variant name="size" options="sm md" default="md"/>
     </variants>
   </api>
 
   <previews>
-    <preview name="pills" width="160" height="56" style_bg_color="0xF7F7F4" style_pad_all="12"/>
+    <preview name="pills" width="180" height="56" style_bg_color="0xF7F7F4" style_pad_all="12"/>
   </previews>
 
   <view extends="lv_button" width="content" height="{size == sm ? 26 : 34}" flex_flow="row" style_flex_main_place="center" style_flex_cross_place="center">
-    <style name="style_pill_jet" enabled="{tone == jet}"/>
-    <style name="style_pill_jet_dark" enabled="{tone == jet AND subject_theme_dark == 1}"/>
-    <style name="style_pill_ghost" enabled="{tone == ghost}"/>
-    <style name="style_pill_ghost_dark" enabled="{tone == ghost AND subject_theme_dark == 1}"/>
-    <style name="style_pill_cobalt" enabled="{tone == cobalt}"/>
-    <style name="style_pill_coral" enabled="{tone == coral}"/>
+    <style name="style_pill_jet" enabled="{tone == 'jet'}"/>
+    <style name="style_pill_jet_dark" enabled="{tone == 'jet' AND subject_theme_dark == 1}"/>
+    <style name="style_pill_ghost" enabled="{tone == 'ghost'}"/>
+    <style name="style_pill_ghost_dark" enabled="{tone == 'ghost' AND subject_theme_dark == 1}"/>
+    <style name="style_pill_cobalt" enabled="{tone == 'cobalt'}"/>
+    <style name="style_pill_coral" enabled="{tone == 'coral'}"/>
     <style name="style_pill_pressed" selector="pressed"/>
 
-    <lv_label text="{label}" style_text_font="lv_font_montserrat_12" style_text_color="{tone == ghost ? (subject_theme_dark == 1 ? 0xF5F5F7 : 0x111113) : (tone == jet AND subject_theme_dark == 1 ? 0x09090B : 0xFFFFFF)}"/>
+    <lv_label text="{label}" style_text_font="font_micro"
+              style_text_color="{tone == 'ghost' ? (subject_theme_dark == 1 ? 0xF5F5F7 : 0x111113) : (tone == 'jet' AND subject_theme_dark == 1 ? 0x09090B : 0xFFFFFF)}"/>
   </view>
 </component>

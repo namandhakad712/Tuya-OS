@@ -8,7 +8,7 @@
       <!-- Top Row: Clock Face Switcher -->
       <lv_obj width="100%" height="content" flex_flow="row" style_flex_main_place="space_between" style_flex_cross_place="center" scrollable="false">
         <style name="style_clean"/>
-        <lv_label text="IDLE STUDIO" style_text_color="0xFFFFFF" style_text_font="lv_font_montserrat_12"/>
+        <lv_label text="IDLE STUDIO" style_text_color="0xFFFFFF" style_text_font="font_micro"/>
         <pill_button label="Clock Face" tone="cobalt" size="sm">
           <set_subject_event subject="subject_lock_clock_style" value="{subject_lock_clock_style == 2 ? 0 : subject_lock_clock_style + 1}" trigger="clicked"/>
         </pill_button>

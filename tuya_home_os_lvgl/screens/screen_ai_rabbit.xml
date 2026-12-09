@@ -11,10 +11,10 @@
     <!-- Skin Switcher Row -->
     <lv_obj width="100%" height="content" flex_flow="row" style_flex_main_place="space_between" scrollable="false">
       <style name="style_clean"/>
-      <pill_button label="Rabbit" tone="{subject_ai_skin == 0 ? jet : ghost}" size="sm"><set_subject_event subject="subject_ai_skin" value="0" trigger="clicked"/></pill_button>
-      <pill_button label="Therm" tone="{subject_ai_skin == 1 ? jet : ghost}" size="sm"><set_subject_event subject="subject_ai_skin" value="1" trigger="clicked"/></pill_button>
-      <pill_button label="Globe" tone="{subject_ai_skin == 2 ? jet : ghost}" size="sm"><set_subject_event subject="subject_ai_skin" value="2" trigger="clicked"/></pill_button>
-      <pill_button label="Wave" tone="{subject_ai_skin == 3 ? jet : ghost}" size="sm"><set_subject_event subject="subject_ai_skin" value="3" trigger="clicked"/></pill_button>
+      <pill_button label="Rabbit" tone="{subject_ai_skin == 0 ? 'jet' : 'ghost'}" size="sm"><set_subject_event subject="subject_ai_skin" value="0" trigger="clicked"/></pill_button>
+      <pill_button label="Therm" tone="{subject_ai_skin == 1 ? 'jet' : 'ghost'}" size="sm"><set_subject_event subject="subject_ai_skin" value="1" trigger="clicked"/></pill_button>
+      <pill_button label="Globe" tone="{subject_ai_skin == 2 ? 'jet' : 'ghost'}" size="sm"><set_subject_event subject="subject_ai_skin" value="2" trigger="clicked"/></pill_button>
+      <pill_button label="Wave" tone="{subject_ai_skin == 3 ? 'jet' : 'ghost'}" size="sm"><set_subject_event subject="subject_ai_skin" value="3" trigger="clicked"/></pill_button>
     </lv_obj>
 
     <!-- Live AI Transcript Card -->

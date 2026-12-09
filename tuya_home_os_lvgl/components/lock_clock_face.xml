@@ -12,9 +12,9 @@
   <view extends="lv_obj" width="100%" height="content" flex_flow="column" style_flex_cross_place="center" style_pad_row="8" scrollable="false">
     <style name="style_clean"/>
 
-    <lv_label text="{subject_date_str}" style_text_color="0xFFFFFF" style_text_font="lv_font_montserrat_12" style_text_letter_space="2"/>
+    <lv_label text="{subject_date_str}" style_text_color="0xFFFFFF" style_text_font="font_micro" style_text_letter_space="2"/>
 
-    <lv_label text="{subject_time_str}" style_text_color="0xFFFFFF" style_text_font="{face == compact ? lv_font_montserrat_24 : lv_font_montserrat_48}" style_text_letter_space="{face == mono ? 4 : 0}"/>
+    <lv_label text="{subject_time_str}" style_text_color="0xFFFFFF" style_text_font="{face == compact ? font_h3 : font_serif_64}" style_text_letter_space="{face == mono ? 4 : 0}"/>
 
     <lv_obj width="content" height="content" flex_flow="row" style_pad_column="8" scrollable="false">
       <style name="style_clean"/>

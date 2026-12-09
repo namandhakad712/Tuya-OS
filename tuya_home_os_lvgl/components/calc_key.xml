@@ -18,6 +18,6 @@
     <style name="style_pill_jet_dark" enabled="{kind == eq AND subject_theme_dark == 1}"/>
     <style name="style_pill_pressed" selector="pressed"/>
 
-    <lv_label text="{label}" style_text_font="lv_font_montserrat_14" style_text_color="{kind == num ? (subject_theme_dark == 1 ? 0xF5F5F7 : 0x111113) : (kind == eq AND subject_theme_dark == 1 ? 0x09090B : 0xFFFFFF)}"/>
+    <lv_label text="{label}" style_text_font="font_body_14" style_text_color="{kind == num ? (subject_theme_dark == 1 ? 0xF5F5F7 : 0x111113) : (kind == eq AND subject_theme_dark == 1 ? 0x09090B : 0xFFFFFF)}"/>
   </view>
 </component>
