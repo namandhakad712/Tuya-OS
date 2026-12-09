@@ -1,7 +1,7 @@
 <component>
   <api>
     <variants>
-      <variant name="face" options="editorial mono compact stacked rail minimal dial bauhaus" default="editorial"/>
+      <variant name="face" options="editorial mono compact stacked rail minimal dial bauhaus solar metal rabbit flip thermal orrery" default="editorial"/>
     </variants>
   </api>
 
@@ -98,6 +98,42 @@
         <lv_obj width="22" height="10" style_radius="1" style_border_width="0" style_bg_color="0x9EA4FF" style_bg_opa="60%"/>
       </lv_obj>
       <lv_label text="BAUHAUS 02" style_text_color="0x5C5C68" style_text_font="font_micro" style_text_letter_space="3"/>
+    </lv_obj>
+
+    <!-- 09 solar horizon arc -->
+    <lv_obj width="100%" height="content" scrollable="false" hidden="{face != solar}">
+      <style name="style_clean"/>
+      <face_solar/>
+    </lv_obj>
+
+    <!-- 10 braun metal disc -->
+    <lv_obj width="100%" height="content" scrollable="false" hidden="{face != metal}">
+      <style name="style_clean"/>
+      <face_metal/>
+    </lv_obj>
+
+    <!-- 11 rabbit mascot -->
+    <lv_obj width="100%" height="content" scrollable="false" hidden="{face != rabbit}">
+      <style name="style_clean"/>
+      <face_rabbit/>
+    </lv_obj>
+
+    <!-- 12 split-flap mechanical -->
+    <lv_obj width="100%" height="content" scrollable="false" hidden="{face != flip}">
+      <style name="style_clean"/>
+      <face_flip/>
+    </lv_obj>
+
+    <!-- 13 oled thermal pulse -->
+    <lv_obj width="100%" height="content" scrollable="false" hidden="{face != thermal}">
+      <style name="style_clean"/>
+      <face_thermal/>
+    </lv_obj>
+
+    <!-- 14 orbital orrery -->
+    <lv_obj width="100%" height="content" scrollable="false" hidden="{face != orrery}">
+      <style name="style_clean"/>
+      <face_orrery/>
     </lv_obj>
   </view>
 </component>

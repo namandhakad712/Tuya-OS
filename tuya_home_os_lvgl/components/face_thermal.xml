@@ -1,0 +1,31 @@
+<component>
+  <animations>
+    <timeline name="timeline_pulse" repeat_count="infinite">
+      <animation prop="opa" target="glow" start="90" end="255" duration="1800" easing="ease_in_out"/>
+      <animation prop="opa" target="glow" start="255" end="90" duration="1800" delay="1800" easing="ease_in_out"/>
+    </timeline>
+  </animations>
+
+  <previews>
+    <preview name="thermal" width="296" height="220" style_bg_color="0x050507"/>
+  </previews>
+
+  <view extends="lv_obj" width="100%" height="216" style_radius="{radius_card}" style_clip_corner="true" style_bg_color="0x050507" style_bg_opa="100%" style_pad_all="0" style_border_width="0" scrollable="false">
+    <play_timeline_event timeline="timeline_pulse" target="self" trigger="{true}"/>
+
+    <lv_obj name="glow" width="150" height="150" align="center" y="-8" style_radius="{radius_pill}" style_border_width="0" style_bg_grad_dir="ver" style_bg_color="0xFF6B35" style_bg_grad_color="0x6E82FF" style_bg_opa="40%"/>
+
+    <lv_obj width="100%" height="100%" flex_flow="column" style_flex_main_place="space_between" style_pad_all="12" scrollable="false">
+      <style name="style_clean"/>
+      <lv_obj width="100%" height="content" flex_flow="row" style_flex_main_place="space_between" scrollable="false">
+        <style name="style_clean"/>
+        <lv_label text="THERMAL PULSE" style_text_color="0xFFFFFF" style_text_font="font_micro" style_text_letter_space="2"/>
+        <lv_label text="{subject_date_str}" style_text_color="0xD8C7FF" style_text_font="font_micro"/>
+      </lv_obj>
+
+      <lv_label text="{subject_time_str}" align="center" style_text_color="0xFFFFFF" style_text_font="font_serif_64"/>
+
+      <lv_label text="OLED • IRIDESCENT" style_text_color="0xFFC9B0" style_text_font="font_micro" style_text_letter_space="2"/>
+    </lv_obj>
+  </view>
+</component>

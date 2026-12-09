@@ -1,0 +1,27 @@
+<component>
+  <previews>
+    <preview name="flip" width="296" height="220" style_bg_color="0xF7F7F4"/>
+  </previews>
+
+  <view extends="lv_obj" width="100%" height="216" style_radius="{radius_card}" style_clip_corner="true" style_border_width="1" style_border_color="{col_border_light}" style_pad_all="12" scrollable="false">
+    <style name="style_subtle"/>
+
+    <lv_obj width="100%" height="100%" flex_flow="column" style_flex_main_place="center" style_flex_cross_place="center" style_pad_row="12" scrollable="false">
+      <style name="style_clean"/>
+
+      <lv_obj width="content" height="content" flex_flow="row" style_pad_column="10" clickable="false" scrollable="false">
+        <style name="style_clean"/>
+
+        <lv_obj width="66" height="88" style_radius="12" style_border_width="0" style_bg_color="0x0B0B10" style_bg_opa="100%" flex_flow="row" style_flex_main_place="center" style_flex_cross_place="center" scrollable="false">
+          <lv_label bind_text="{subject_hh}" style_text_color="0xFFFFFF" style_text_font="font_h3"/>
+        </lv_obj>
+
+        <lv_obj width="66" height="88" style_radius="12" style_border_width="0" style_bg_color="0x0B0B10" style_bg_opa="100%" flex_flow="row" style_flex_main_place="center" style_flex_cross_place="center" scrollable="false">
+          <lv_label bind_text="{subject_mm}" style_text_color="0xFFFFFF" style_text_font="font_h3"/>
+        </lv_obj>
+      </lv_obj>
+
+      <lv_label text="SPLIT-FLAP • MECHANICAL" style_text_color="{col_muted_light}" style_text_font="font_micro" style_text_letter_space="2"/>
+    </lv_obj>
+  </view>
+</component>
