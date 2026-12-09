@@ -56,6 +56,9 @@ static lv_style_t * pill_button_style_pill_ghost_ref; /* set in create(), read b
 static lv_style_t * pill_button_style_pill_ghost_dark_ref; /* set in create(), read by a binding callback */
 static lv_style_t * pill_button_style_pill_cobalt_ref; /* set in create(), read by a binding callback */
 static lv_style_t * pill_button_style_pill_coral_ref; /* set in create(), read by a binding callback */
+static lv_style_t * pill_button_label_ghost_ref; /* set in create(), read by a binding callback */
+static lv_style_t * pill_button_label_ghost_dark_ref; /* set in create(), read by a binding callback */
+static lv_style_t * pill_button_label_jet_dark_ref; /* set in create(), read by a binding callback */
 static void pill_button_lv_button_0_height_binding_cb(lv_observer_t * observer, lv_subject_t * subject);
 static void pill_button_lv_button_0_style_enabled_cb(lv_observer_t * observer, lv_subject_t * subject);
 static void pill_button_lv_button_0_style_enabled_cb_2(lv_observer_t * observer, lv_subject_t * subject);
@@ -64,7 +67,9 @@ static void pill_button_lv_button_0_style_enabled_cb_4(lv_observer_t * observer,
 static void pill_button_lv_button_0_style_enabled_cb_5(lv_observer_t * observer, lv_subject_t * subject);
 static void pill_button_lv_button_0_style_enabled_cb_6(lv_observer_t * observer, lv_subject_t * subject);
 static void pill_button_lv_label_0_text_binding_cb(lv_observer_t * observer, lv_subject_t * subject);
-static void pill_button_lv_label_0_style_text_color_binding_cb(lv_observer_t * observer, lv_subject_t * subject);
+static void pill_button_lv_label_0_style_enabled_cb(lv_observer_t * observer, lv_subject_t * subject);
+static void pill_button_lv_label_0_style_enabled_cb_2(lv_observer_t * observer, lv_subject_t * subject);
+static void pill_button_lv_label_0_style_enabled_cb_3(lv_observer_t * observer, lv_subject_t * subject);
 
 /**********************
  *   GLOBAL FUNCTIONS
@@ -73,6 +78,28 @@ static void pill_button_lv_label_0_style_text_color_binding_cb(lv_observer_t * o
 lv_obj_t * pill_button_create(lv_obj_t * parent, const char * label, const char * tone)
 {
     LV_TRACE_OBJ_CREATE("begin");
+
+    static lv_style_t label_base;
+    static lv_style_t label_ghost;
+    static lv_style_t label_ghost_dark;
+    static lv_style_t label_jet_dark;
+
+    static bool style_inited = false;
+
+    if (!style_inited) {
+        /*Init all styles*/
+        lv_style_init(&label_base);
+        lv_style_init(&label_ghost);
+        lv_style_init(&label_ghost_dark);
+        lv_style_init(&label_jet_dark);
+
+        lv_style_set_text_color(&label_base, lv_color_hex(0xFFFFFF));
+        lv_style_set_text_color(&label_ghost, lv_color_hex(0x111113));
+        lv_style_set_text_color(&label_ghost_dark, lv_color_hex(0xF5F5F7));
+        lv_style_set_text_color(&label_jet_dark, lv_color_hex(0x09090B));
+
+        style_inited = true;
+    }
 
 
     lv_obj_t * the_root = NULL;
@@ -125,8 +152,18 @@ lv_obj_t * pill_button_create(lv_obj_t * parent, const char * label, const char 
         lv_obj_t * lv_label_0 = lv_label_create(lv_button_0);
         lv_subject_add_observer_obj(inst->label, pill_button_lv_label_0_text_binding_cb, lv_label_0, inst);
         lv_obj_set_style_text_font(lv_label_0, font_micro, 0);
-        lv_subject_add_observer_obj(inst->tone, pill_button_lv_label_0_style_text_color_binding_cb, lv_label_0, inst);
-        lv_subject_add_observer_obj(subject_theme_dark, pill_button_lv_label_0_style_text_color_binding_cb, lv_label_0, inst);
+        lv_obj_add_style(lv_label_0, &label_base, 0);
+        lv_obj_add_style(lv_label_0, &label_ghost, 0);
+        pill_button_label_ghost_ref = &label_ghost;
+        lv_subject_add_observer_obj(inst->tone, pill_button_lv_label_0_style_enabled_cb, lv_label_0, inst);
+        lv_obj_add_style(lv_label_0, &label_ghost_dark, 0);
+        pill_button_label_ghost_dark_ref = &label_ghost_dark;
+        lv_subject_add_observer_obj(inst->tone, pill_button_lv_label_0_style_enabled_cb_2, lv_label_0, inst);
+        lv_subject_add_observer_obj(subject_theme_dark, pill_button_lv_label_0_style_enabled_cb_2, lv_label_0, inst);
+        lv_obj_add_style(lv_label_0, &label_jet_dark, 0);
+        pill_button_label_jet_dark_ref = &label_jet_dark;
+        lv_subject_add_observer_obj(inst->tone, pill_button_lv_label_0_style_enabled_cb_3, lv_label_0, inst);
+        lv_subject_add_observer_obj(subject_theme_dark, pill_button_lv_label_0_style_enabled_cb_3, lv_label_0, inst);
 
         the_root = lv_button_0;
     }
@@ -272,11 +309,27 @@ static void pill_button_lv_label_0_text_binding_cb(lv_observer_t * observer, lv_
     lv_label_set_text(obj, lv_subject_get_string(inst->label));
 }
 
-static void pill_button_lv_label_0_style_text_color_binding_cb(lv_observer_t * observer, lv_subject_t * subject)
+static void pill_button_lv_label_0_style_enabled_cb(lv_observer_t * observer, lv_subject_t * subject)
 {
     LV_UNUSED(subject);
     pill_button_t * inst = lv_observer_get_user_data(observer);
     lv_obj_t * obj = lv_observer_get_target_obj(observer);
-    lv_obj_set_style_text_color(obj, lv_streq(lv_subject_get_string(inst->tone), "ghost") ? lv_subject_get_int(subject_theme_dark) == 1 ? 0xF5F5F7 : 0x111113 : (lv_streq(lv_subject_get_string(inst->tone), "jet") && lv_subject_get_int(subject_theme_dark) == 1 ? 0x09090B : 0xFFFFFF), 0);
+    lv_obj_set_style_enabled(obj, pill_button_label_ghost_ref, 0, lv_streq(lv_subject_get_string(inst->tone), "ghost"));
+}
+
+static void pill_button_lv_label_0_style_enabled_cb_2(lv_observer_t * observer, lv_subject_t * subject)
+{
+    LV_UNUSED(subject);
+    pill_button_t * inst = lv_observer_get_user_data(observer);
+    lv_obj_t * obj = lv_observer_get_target_obj(observer);
+    lv_obj_set_style_enabled(obj, pill_button_label_ghost_dark_ref, 0, lv_streq(lv_subject_get_string(inst->tone), "ghost") && lv_subject_get_int(subject_theme_dark) == 1);
+}
+
+static void pill_button_lv_label_0_style_enabled_cb_3(lv_observer_t * observer, lv_subject_t * subject)
+{
+    LV_UNUSED(subject);
+    pill_button_t * inst = lv_observer_get_user_data(observer);
+    lv_obj_t * obj = lv_observer_get_target_obj(observer);
+    lv_obj_set_style_enabled(obj, pill_button_label_jet_dark_ref, 0, lv_streq(lv_subject_get_string(inst->tone), "jet") && lv_subject_get_int(subject_theme_dark) == 1);
 }
 

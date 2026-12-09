@@ -54,9 +54,16 @@ static status_island_t * status_island_get_instance(lv_obj_t * obj);
 static void status_island_destroy_instance(status_island_t * inst);
 static void status_island_delete_cb(lv_event_t * e);
 static lv_style_t * status_island_style_txt_dark_ref; /* set in create(), read by a binding callback */
+static lv_style_t * status_island_island_focus_ref; /* set in create(), read by a binding callback */
+static lv_style_t * status_island_island_alert_ref; /* set in create(), read by a binding callback */
+static lv_style_t * status_island_dot_focus_ref; /* set in create(), read by a binding callback */
+static lv_style_t * status_island_dot_alert_ref; /* set in create(), read by a binding callback */
 static void status_island_lv_label_0_text_binding_cb(lv_observer_t * observer, lv_subject_t * subject);
 static void status_island_lv_label_0_style_enabled_cb(lv_observer_t * observer, lv_subject_t * subject);
-static void status_island_lv_obj_1_style_bg_color_binding_cb(lv_observer_t * observer, lv_subject_t * subject);
+static void status_island_island_pill_style_enabled_cb(lv_observer_t * observer, lv_subject_t * subject);
+static void status_island_island_pill_style_enabled_cb_2(lv_observer_t * observer, lv_subject_t * subject);
+static void status_island_lv_obj_1_style_enabled_cb(lv_observer_t * observer, lv_subject_t * subject);
+static void status_island_lv_obj_1_style_enabled_cb_2(lv_observer_t * observer, lv_subject_t * subject);
 static void status_island_lv_label_1_text_binding_cb(lv_observer_t * observer, lv_subject_t * subject);
 
 /**********************
@@ -66,6 +73,40 @@ static void status_island_lv_label_1_text_binding_cb(lv_observer_t * observer, l
 lv_obj_t * status_island_create(lv_obj_t * parent, const char * pill_text)
 {
     LV_TRACE_OBJ_CREATE("begin");
+
+    static lv_style_t island_idle;
+    static lv_style_t island_focus;
+    static lv_style_t island_alert;
+    static lv_style_t dot_idle;
+    static lv_style_t dot_focus;
+    static lv_style_t dot_alert;
+
+    static bool style_inited = false;
+
+    if (!style_inited) {
+        /*Init all styles*/
+        lv_style_init(&island_idle);
+        lv_style_init(&island_focus);
+        lv_style_init(&island_alert);
+        lv_style_init(&dot_idle);
+        lv_style_init(&dot_focus);
+        lv_style_init(&dot_alert);
+
+        lv_style_set_bg_color(&island_idle, lv_color_hex(0x10B981));
+        lv_style_set_bg_opa(&island_idle, (255 * 100 / 100));
+        lv_style_set_bg_color(&island_focus, lv_color_hex(0x294BFF));
+        lv_style_set_bg_opa(&island_focus, (255 * 100 / 100));
+        lv_style_set_bg_color(&island_alert, lv_color_hex(0xFF6B35));
+        lv_style_set_bg_opa(&island_alert, (255 * 100 / 100));
+        lv_style_set_bg_color(&dot_idle, lv_color_hex(0x10B981));
+        lv_style_set_bg_opa(&dot_idle, (255 * 100 / 100));
+        lv_style_set_bg_color(&dot_focus, lv_color_hex(0x294BFF));
+        lv_style_set_bg_opa(&dot_focus, (255 * 100 / 100));
+        lv_style_set_bg_color(&dot_alert, lv_color_hex(0xFF6B35));
+        lv_style_set_bg_opa(&dot_alert, (255 * 100 / 100));
+
+        style_inited = true;
+    }
 
 
     lv_obj_t * the_root = NULL;
@@ -107,18 +148,28 @@ lv_obj_t * status_island_create(lv_obj_t * parent, const char * pill_text)
         lv_obj_set_style_flex_main_place(island_pill, LV_FLEX_ALIGN_CENTER, 0);
         lv_obj_set_style_flex_cross_place(island_pill, LV_FLEX_ALIGN_CENTER, 0);
         lv_obj_set_style_pad_column(island_pill, 6, 0);
-        lv_obj_set_style_bg_color(island_pill, COL_ISLAND_BG, 0);
-        lv_obj_set_style_bg_opa(island_pill, (255 * 100 / 100), 0);
         lv_obj_set_style_radius(island_pill, RADIUS_PILL, 0);
-        lv_obj_set_style_border_width(island_pill, 1, 0);
-        lv_obj_set_style_border_color(island_pill, lv_color_hex(0x2A2A32), 0);
+        lv_obj_set_style_border_width(island_pill, 0, 0);
         lv_obj_set_style_pad_all(island_pill, 0, 0);
+        lv_obj_add_style(island_pill, &island_idle, 0);
+        lv_obj_add_style(island_pill, &island_focus, 0);
+        status_island_island_focus_ref = &island_focus;
+        lv_subject_add_observer_obj(inst->tone, status_island_island_pill_style_enabled_cb, island_pill, inst);
+        lv_obj_add_style(island_pill, &island_alert, 0);
+        status_island_island_alert_ref = &island_alert;
+        lv_subject_add_observer_obj(inst->tone, status_island_island_pill_style_enabled_cb_2, island_pill, inst);
         lv_obj_t * lv_obj_1 = lv_obj_create(island_pill);
         lv_obj_set_width(lv_obj_1, 6);
         lv_obj_set_height(lv_obj_1, 6);
         lv_obj_set_style_radius(lv_obj_1, RADIUS_PILL, 0);
         lv_obj_set_style_border_width(lv_obj_1, 0, 0);
-        lv_subject_add_observer_obj(inst->tone, status_island_lv_obj_1_style_bg_color_binding_cb, lv_obj_1, inst);
+        lv_obj_add_style(lv_obj_1, &dot_idle, 0);
+        lv_obj_add_style(lv_obj_1, &dot_focus, 0);
+        status_island_dot_focus_ref = &dot_focus;
+        lv_subject_add_observer_obj(inst->tone, status_island_lv_obj_1_style_enabled_cb, lv_obj_1, inst);
+        lv_obj_add_style(lv_obj_1, &dot_alert, 0);
+        status_island_dot_alert_ref = &dot_alert;
+        lv_subject_add_observer_obj(inst->tone, status_island_lv_obj_1_style_enabled_cb_2, lv_obj_1, inst);
 
         lv_obj_t * lv_label_1 = lv_label_create(island_pill);
         lv_subject_add_observer_obj(inst->pill_text, status_island_lv_label_1_text_binding_cb, lv_label_1, inst);
@@ -280,12 +331,36 @@ static void status_island_lv_label_0_style_enabled_cb(lv_observer_t * observer, 
     lv_obj_set_style_enabled(obj, status_island_style_txt_dark_ref, 0, lv_subject_get_int(subject_theme_dark) == 1);
 }
 
-static void status_island_lv_obj_1_style_bg_color_binding_cb(lv_observer_t * observer, lv_subject_t * subject)
+static void status_island_island_pill_style_enabled_cb(lv_observer_t * observer, lv_subject_t * subject)
 {
     LV_UNUSED(subject);
     status_island_t * inst = lv_observer_get_user_data(observer);
     lv_obj_t * obj = lv_observer_get_target_obj(observer);
-    lv_obj_set_style_bg_color(obj, lv_subject_get_int(inst->tone) == STATUS_ISLAND_TONE_ALERT ? lv_color_hex(0xFF6B35) : lv_subject_get_int(inst->tone) == STATUS_ISLAND_TONE_FOCUS ? 0x294BFF : 0x10B981, 0);
+    lv_obj_set_style_enabled(obj, status_island_island_focus_ref, 0, lv_subject_get_int(inst->tone) == STATUS_ISLAND_TONE_FOCUS);
+}
+
+static void status_island_island_pill_style_enabled_cb_2(lv_observer_t * observer, lv_subject_t * subject)
+{
+    LV_UNUSED(subject);
+    status_island_t * inst = lv_observer_get_user_data(observer);
+    lv_obj_t * obj = lv_observer_get_target_obj(observer);
+    lv_obj_set_style_enabled(obj, status_island_island_alert_ref, 0, lv_subject_get_int(inst->tone) == STATUS_ISLAND_TONE_ALERT);
+}
+
+static void status_island_lv_obj_1_style_enabled_cb(lv_observer_t * observer, lv_subject_t * subject)
+{
+    LV_UNUSED(subject);
+    status_island_t * inst = lv_observer_get_user_data(observer);
+    lv_obj_t * obj = lv_observer_get_target_obj(observer);
+    lv_obj_set_style_enabled(obj, status_island_dot_focus_ref, 0, lv_subject_get_int(inst->tone) == STATUS_ISLAND_TONE_FOCUS);
+}
+
+static void status_island_lv_obj_1_style_enabled_cb_2(lv_observer_t * observer, lv_subject_t * subject)
+{
+    LV_UNUSED(subject);
+    status_island_t * inst = lv_observer_get_user_data(observer);
+    lv_obj_t * obj = lv_observer_get_target_obj(observer);
+    lv_obj_set_style_enabled(obj, status_island_dot_alert_ref, 0, lv_subject_get_int(inst->tone) == STATUS_ISLAND_TONE_ALERT);
 }
 
 static void status_island_lv_label_1_text_binding_cb(lv_observer_t * observer, lv_subject_t * subject)

@@ -36,7 +36,12 @@ static void split_curtain_dimmer_get_instance_cb(lv_event_t * e);
 static split_curtain_dimmer_t * split_curtain_dimmer_get_instance(lv_obj_t * obj);
 static void split_curtain_dimmer_destroy_instance(split_curtain_dimmer_t * inst);
 static void split_curtain_dimmer_delete_cb(lv_event_t * e);
-static void split_curtain_dimmer_lv_slider_0_style_bg_color_binding_cb(lv_observer_t * observer, lv_subject_t * subject);
+static lv_style_t * split_curtain_dimmer_kelvin_candle_ref; /* set in create(), read by a binding callback */
+static lv_style_t * split_curtain_dimmer_kelvin_day_ref; /* set in create(), read by a binding callback */
+static lv_style_t * split_curtain_dimmer_kelvin_crisp_ref; /* set in create(), read by a binding callback */
+static void split_curtain_dimmer_lv_slider_0_style_enabled_cb(lv_observer_t * observer, lv_subject_t * subject);
+static void split_curtain_dimmer_lv_slider_0_style_enabled_cb_2(lv_observer_t * observer, lv_subject_t * subject);
+static void split_curtain_dimmer_lv_slider_0_style_enabled_cb_3(lv_observer_t * observer, lv_subject_t * subject);
 
 /**********************
  *   GLOBAL FUNCTIONS
@@ -45,6 +50,28 @@ static void split_curtain_dimmer_lv_slider_0_style_bg_color_binding_cb(lv_observ
 lv_obj_t * split_curtain_dimmer_create(lv_obj_t * parent, lv_subject_t * level)
 {
     LV_TRACE_OBJ_CREATE("begin");
+
+    static lv_style_t kelvin_candle;
+    static lv_style_t kelvin_warm;
+    static lv_style_t kelvin_day;
+    static lv_style_t kelvin_crisp;
+
+    static bool style_inited = false;
+
+    if (!style_inited) {
+        /*Init all styles*/
+        lv_style_init(&kelvin_candle);
+        lv_style_init(&kelvin_warm);
+        lv_style_init(&kelvin_day);
+        lv_style_init(&kelvin_crisp);
+
+        lv_style_set_bg_color(&kelvin_candle, lv_color_hex(0xF59E0B));
+        lv_style_set_bg_color(&kelvin_warm, lv_color_hex(0xFBBF24));
+        lv_style_set_bg_color(&kelvin_day, lv_color_hex(0x93C5FD));
+        lv_style_set_bg_color(&kelvin_crisp, lv_color_hex(0x818CF8));
+
+        style_inited = true;
+    }
 
 
     lv_obj_t * the_root = NULL;
@@ -420,10 +447,20 @@ lv_obj_t * split_curtain_dimmer_create(lv_obj_t * parent, lv_subject_t * level)
         lv_obj_set_style_bg_opa(lv_slider_0, 0, 0);
         lv_obj_set_style_radius(lv_slider_0, 0, LV_PART_INDICATOR);
         lv_obj_set_style_bg_opa(lv_slider_0, (255 * 92 / 100), LV_PART_INDICATOR);
-        lv_subject_add_observer_obj(inst->kelvin, split_curtain_dimmer_lv_slider_0_style_bg_color_binding_cb, lv_slider_0, inst);
+        lv_obj_set_style_bg_color(lv_slider_0, lv_color_hex(0xFBBF24), LV_PART_INDICATOR);
         lv_obj_set_style_bg_color(lv_slider_0, lv_color_hex(0xFFFFFF), LV_PART_KNOB);
         lv_obj_set_style_radius(lv_slider_0, RADIUS_PILL, LV_PART_KNOB);
         lv_obj_set_style_pad_all(lv_slider_0, 2, LV_PART_KNOB);
+        lv_obj_add_style(lv_slider_0, &kelvin_candle, LV_PART_INDICATOR);
+        split_curtain_dimmer_kelvin_candle_ref = &kelvin_candle;
+        lv_subject_add_observer_obj(inst->kelvin, split_curtain_dimmer_lv_slider_0_style_enabled_cb, lv_slider_0, inst);
+        lv_obj_add_style(lv_slider_0, &kelvin_warm, LV_PART_INDICATOR);
+        lv_obj_add_style(lv_slider_0, &kelvin_day, LV_PART_INDICATOR);
+        split_curtain_dimmer_kelvin_day_ref = &kelvin_day;
+        lv_subject_add_observer_obj(inst->kelvin, split_curtain_dimmer_lv_slider_0_style_enabled_cb_2, lv_slider_0, inst);
+        lv_obj_add_style(lv_slider_0, &kelvin_crisp, LV_PART_INDICATOR);
+        split_curtain_dimmer_kelvin_crisp_ref = &kelvin_crisp;
+        lv_subject_add_observer_obj(inst->kelvin, split_curtain_dimmer_lv_slider_0_style_enabled_cb_3, lv_slider_0, inst);
 
         the_root = lv_obj_0;
     }
@@ -479,11 +516,27 @@ static void split_curtain_dimmer_delete_cb(lv_event_t * e)
     split_curtain_dimmer_destroy_instance(lv_event_get_user_data(e));
 }
 
-static void split_curtain_dimmer_lv_slider_0_style_bg_color_binding_cb(lv_observer_t * observer, lv_subject_t * subject)
+static void split_curtain_dimmer_lv_slider_0_style_enabled_cb(lv_observer_t * observer, lv_subject_t * subject)
 {
     LV_UNUSED(subject);
     split_curtain_dimmer_t * inst = lv_observer_get_user_data(observer);
     lv_obj_t * obj = lv_observer_get_target_obj(observer);
-    lv_obj_set_style_bg_color(obj, lv_subject_get_int(inst->kelvin) == SPLIT_CURTAIN_DIMMER_KELVIN_CANDLE ? lv_color_hex(0xF59E0B) : lv_subject_get_int(inst->kelvin) == SPLIT_CURTAIN_DIMMER_KELVIN_DAY ? 0x93C5FD : (lv_subject_get_int(inst->kelvin) == SPLIT_CURTAIN_DIMMER_KELVIN_CRISP ? 0x818CF8 : 0xFBBF24), LV_PART_INDICATOR);
+    lv_obj_set_style_enabled(obj, split_curtain_dimmer_kelvin_candle_ref, LV_PART_INDICATOR, lv_subject_get_int(inst->kelvin) == SPLIT_CURTAIN_DIMMER_KELVIN_CANDLE);
+}
+
+static void split_curtain_dimmer_lv_slider_0_style_enabled_cb_2(lv_observer_t * observer, lv_subject_t * subject)
+{
+    LV_UNUSED(subject);
+    split_curtain_dimmer_t * inst = lv_observer_get_user_data(observer);
+    lv_obj_t * obj = lv_observer_get_target_obj(observer);
+    lv_obj_set_style_enabled(obj, split_curtain_dimmer_kelvin_day_ref, LV_PART_INDICATOR, lv_subject_get_int(inst->kelvin) == SPLIT_CURTAIN_DIMMER_KELVIN_DAY);
+}
+
+static void split_curtain_dimmer_lv_slider_0_style_enabled_cb_3(lv_observer_t * observer, lv_subject_t * subject)
+{
+    LV_UNUSED(subject);
+    split_curtain_dimmer_t * inst = lv_observer_get_user_data(observer);
+    lv_obj_t * obj = lv_observer_get_target_obj(observer);
+    lv_obj_set_style_enabled(obj, split_curtain_dimmer_kelvin_crisp_ref, LV_PART_INDICATOR, lv_subject_get_int(inst->kelvin) == SPLIT_CURTAIN_DIMMER_KELVIN_CRISP);
 }
 

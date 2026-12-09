@@ -7,6 +7,8 @@ Tuya OS turns the **Tuya T5AI** (`TUYA_T5AI_BOARD`, 3.5" `320×480` ILI9488 + GT
 - **One-command deploy.** `docker compose up -d --build` gives you the bridge, Chromium, AI proxy, news and the `/dashboard` control room with a healthcheck, persistent volume and sane defaults.
 
 
+**Firmware status:** the SDK LVGL is upgraded to **9.6.0**, the Pro-exported C is wired into the firmware, `tos.py build` passes and v1.5.0 was flashed to the board (COM3 @ 921600). See `firmware/LVGL_9.6_UPGRADE.md`.
+
 **Interactive documentation & architecture site (GitHub Pages):**
 [https://namandhakad712.github.io/Tuya-OS/](https://namandhakad712.github.io/Tuya-OS/)
 

@@ -484,7 +484,7 @@
         <a href="#flow">Data Flow</a>
         <a href="#hardware">Buttons &amp; Flash</a>
         <a href="#faq">Noob FAQ</a>
-        <a class="nav-cta" href="https://github.com/namandhakad712/Tuya-OS/releases/tag/v1.4.0">Download v1.4.0</a>
+        <a class="nav-cta" href="https://github.com/namandhakad712/Tuya-OS/releases/tag/v1.5.0">Download v1.5.0</a>
       </nav>
     </div>
   </header>
@@ -496,9 +496,9 @@
         <div>
           <h1>A native OS on the chip, a browser in the cloud</h1>
           <p class="lead">
-            Since v1.4.0 the interface is authored as <strong>LVGL Pro 9.6 XML</strong> and exported to plain LVGL C. It ships <span class="mono-inline">19 screens</span> on the Tuya T5AI board (<span class="mono-inline">320×480</span> LCD, touch, mic, speaker, Wi-Fi, BLE): a vertical editorial clock home with four swipe pages and a 64px icon rail (no mobile tab bar), <strong>14 lock-screen clock faces</strong> (60-tick <span class="mono-inline">lv_scale</span> dial, solar horizon arc, Braun metal disc, rabbit mascot, split-flap, OLED thermal pulse, lunar orrery), a frosted Control Center, an honest single-LED studio (GPIO 9), a QR Smart Stand, Wallpaper Studio, a tabbed Settings app with ON/OFF readouts and an accessibility tab, plus empty/error states instead of fake data. Everything local is instant and uses <strong>0 KB/s</strong> of network. Opening Browser wakes an on-demand headless Chromium on the bridge and streams dirty-rectangle frames to the LCD.</p>
+            Since v1.5.0 the interface is authored as <strong>LVGL Pro 9.6 XML</strong> and exported to plain LVGL C. It ships <span class="mono-inline">20 screens</span> on the Tuya T5AI board (<span class="mono-inline">320×480</span> LCD, touch, mic, speaker, Wi-Fi, BLE): a vertical editorial clock home with four swipe pages and a 64px icon rail (no mobile tab bar), <strong>14 lock-screen clock faces</strong> (60-tick <span class="mono-inline">lv_scale</span> dial, solar horizon arc, Braun metal disc, rabbit mascot, split-flap, OLED thermal pulse, lunar orrery), a frosted Control Center, an honest single-LED studio (GPIO 9), a QR Smart Stand, Wallpaper Studio, a tabbed Settings app with ON/OFF readouts and an accessibility tab, plus empty/error states instead of fake data. Everything local is instant and uses <strong>0 KB/s</strong> of network. Opening Browser wakes an on-demand headless Chromium on the bridge and streams dirty-rectangle frames to the LCD.</p>
 <div class="specs" style="margin-top:18px">
-<div class="spec"><div class="spec-k">UI source</div><div class="spec-v">LVGL Pro XML → C</div></div>
+<div class="spec"><div class="spec-k">UI source</div><div class="spec-v">XML → C → flashed</div></div>
 <div class="spec"><div class="spec-k">Screens</div><div class="spec-v">19 + 4 home pages</div></div>
 <div class="spec"><div class="spec-k">Watch faces</div><div class="spec-v">14 (lv_scale dial)</div></div>
 <div class="spec"><div class="spec-k">Deploy</div><div class="spec-v">docker compose up</div></div>
@@ -740,7 +740,7 @@
         </div>
 
         <div class="card" style="margin-top:18px;">
-          <h3>Flashing Prebuilt Release Firmware (<span class="mono-inline">v1.4.0</span>)</h3>
+          <h3>Flashing Prebuilt Release Firmware (<span class="mono-inline">v1.5.0</span>)</h3>
           <p class="prose">
             Plug the T5AI board in via USB. On dual-serial boards (like CH342 exposing <span class="mono-inline">COM3</span> and <span class="mono-inline">COM4</span>), flash the lowest USB interface (<span class="mono-inline">usbInterface: 0</span>, usually <span class="mono-inline">COM3</span>) at <span class="mono-inline">921600</span> baud:
           </p>
@@ -837,7 +837,7 @@
       <div><strong>Tuya OS</strong> • Tuya T5AI Cloud Display, Stream Bridge &amp; Embedded Firmware</div>
       <div>
         <a href="https://github.com/namandhakad712/Tuya-OS">Source Repository</a> &bull;
-        <a href="https://github.com/namandhakad712/Tuya-OS/releases/tag/v1.4.0">Firmware Releases</a> &bull;
+        <a href="https://github.com/namandhakad712/Tuya-OS/releases/tag/v1.5.0">Firmware Releases</a> &bull;
         <a href="https://github.com/namandhakad712/Tuya-OS/blob/main/README.md">README</a>
       </div>
     </div>

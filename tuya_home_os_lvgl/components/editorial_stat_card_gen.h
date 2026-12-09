@@ -64,6 +64,20 @@ void editorial_stat_card_set_footer(lv_obj_t * obj, const char * footer);
  */
 const char * editorial_stat_card_get_footer(lv_obj_t * obj);
 
+/**
+ * Set the `accent` property of a editorial_stat_card, and notify everything bound to it.
+ * @param obj       pointer to a editorial_stat_card, or to any widget inside one
+ * @param accent  the new value. It is copied, so it need not stay alive
+ */
+void editorial_stat_card_set_accent(lv_obj_t * obj, const char * accent);
+
+/**
+ * Get the current `accent` property of a editorial_stat_card.
+ * @param obj       pointer to a editorial_stat_card, or to any widget inside one
+ * @return          the current value, or NULL if `obj` is not in a editorial_stat_card
+ */
+const char * editorial_stat_card_get_accent(lv_obj_t * obj);
+
 /**********************
  *      MACROS
  **********************/

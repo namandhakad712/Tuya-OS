@@ -32,6 +32,9 @@ typedef struct {
     lv_subject_t * footer;
     char footer_buf[EDITORIAL_STAT_CARD_STRING_LEN];
     char footer_prev_buf[EDITORIAL_STAT_CARD_STRING_LEN];
+    lv_subject_t * accent;
+    char accent_buf[EDITORIAL_STAT_CARD_STRING_LEN];
+    char accent_prev_buf[EDITORIAL_STAT_CARD_STRING_LEN];
 } editorial_stat_card_t;
 
 /***********************
@@ -48,9 +51,15 @@ static editorial_stat_card_t * editorial_stat_card_get_instance(lv_obj_t * obj);
 static void editorial_stat_card_destroy_instance(editorial_stat_card_t * inst);
 static void editorial_stat_card_delete_cb(lv_event_t * e);
 static lv_style_t * editorial_stat_card_style_card_dark_ref; /* set in create(), read by a binding callback */
+static lv_style_t * editorial_stat_card_kicker_coral_ref; /* set in create(), read by a binding callback */
+static lv_style_t * editorial_stat_card_kicker_emerald_ref; /* set in create(), read by a binding callback */
+static lv_style_t * editorial_stat_card_kicker_ochre_ref; /* set in create(), read by a binding callback */
 static lv_style_t * editorial_stat_card_style_txt_dark_ref; /* set in create(), read by a binding callback */
 static lv_style_t * editorial_stat_card_style_txt_sub_dark_ref; /* set in create(), read by a binding callback */
 static void editorial_stat_card_lv_obj_0_style_enabled_cb(lv_observer_t * observer, lv_subject_t * subject);
+static void editorial_stat_card_lv_label_0_style_enabled_cb(lv_observer_t * observer, lv_subject_t * subject);
+static void editorial_stat_card_lv_label_0_style_enabled_cb_2(lv_observer_t * observer, lv_subject_t * subject);
+static void editorial_stat_card_lv_label_0_style_enabled_cb_3(lv_observer_t * observer, lv_subject_t * subject);
 static void editorial_stat_card_lv_label_1_text_binding_cb(lv_observer_t * observer, lv_subject_t * subject);
 static void editorial_stat_card_lv_label_1_style_enabled_cb(lv_observer_t * observer, lv_subject_t * subject);
 static void editorial_stat_card_lv_label_2_text_binding_cb(lv_observer_t * observer, lv_subject_t * subject);
@@ -64,6 +73,28 @@ lv_obj_t * editorial_stat_card_create(lv_obj_t * parent, const char * kicker, co
 {
     LV_TRACE_OBJ_CREATE("begin");
 
+    static lv_style_t kicker_base;
+    static lv_style_t kicker_coral;
+    static lv_style_t kicker_emerald;
+    static lv_style_t kicker_ochre;
+
+    static bool style_inited = false;
+
+    if (!style_inited) {
+        /*Init all styles*/
+        lv_style_init(&kicker_base);
+        lv_style_init(&kicker_coral);
+        lv_style_init(&kicker_emerald);
+        lv_style_init(&kicker_ochre);
+
+        lv_style_set_text_color(&kicker_base, lv_color_hex(0x294BFF));
+        lv_style_set_text_color(&kicker_coral, lv_color_hex(0xFF6B35));
+        lv_style_set_text_color(&kicker_emerald, lv_color_hex(0x10B981));
+        lv_style_set_text_color(&kicker_ochre, lv_color_hex(0xB47B2B));
+
+        style_inited = true;
+    }
+
 
     lv_obj_t * the_root = NULL;
 
@@ -76,6 +107,9 @@ lv_obj_t * editorial_stat_card_create(lv_obj_t * parent, const char * kicker, co
     inst->footer = lv_subject_create(LV_SUBJECT_TYPE_STRING);
     lv_subject_set_string_buffer_static(inst->footer, inst->footer_buf, inst->footer_prev_buf, EDITORIAL_STAT_CARD_STRING_LEN);
     lv_subject_set_string(inst->footer, footer);
+    inst->accent = lv_subject_create(LV_SUBJECT_TYPE_STRING);
+    lv_subject_set_string_buffer_static(inst->accent, inst->accent_buf, inst->accent_prev_buf, EDITORIAL_STAT_CARD_STRING_LEN);
+    lv_subject_set_string(inst->accent, accent);
 
     #if TUYA_HOME_OS_CHECK_COMPILE_TARGET(TUYA_HOME_OS_TARGET_ALL)
     if (tuya_home_os_check_target(TUYA_HOME_OS_TARGET_ALL)) {
@@ -95,7 +129,16 @@ lv_obj_t * editorial_stat_card_create(lv_obj_t * parent, const char * kicker, co
         lv_obj_t * lv_label_0 = lv_label_create(lv_obj_0);
         lv_label_set_text(lv_label_0, kicker);
         lv_obj_set_style_text_font(lv_label_0, font_micro, 0);
-        lv_obj_set_style_text_color(lv_label_0, lv_streq(accent, "coral") ? lv_color_hex(0xFF6B35) : lv_streq(accent, "emerald" ? 0x10B981 : (accent == "ochre" ? 0xB47B2B : 0x294BFF)), 0);
+        lv_obj_add_style(lv_label_0, &kicker_base, 0);
+        lv_obj_add_style(lv_label_0, &kicker_coral, 0);
+        editorial_stat_card_kicker_coral_ref = &kicker_coral;
+        lv_subject_add_observer_obj(inst->accent, editorial_stat_card_lv_label_0_style_enabled_cb, lv_label_0, inst);
+        lv_obj_add_style(lv_label_0, &kicker_emerald, 0);
+        editorial_stat_card_kicker_emerald_ref = &kicker_emerald;
+        lv_subject_add_observer_obj(inst->accent, editorial_stat_card_lv_label_0_style_enabled_cb_2, lv_label_0, inst);
+        lv_obj_add_style(lv_label_0, &kicker_ochre, 0);
+        editorial_stat_card_kicker_ochre_ref = &kicker_ochre;
+        lv_subject_add_observer_obj(inst->accent, editorial_stat_card_lv_label_0_style_enabled_cb_3, lv_label_0, inst);
 
         lv_obj_t * lv_label_1 = lv_label_create(lv_obj_0);
         lv_subject_add_observer_obj(inst->value_text, editorial_stat_card_lv_label_1_text_binding_cb, lv_label_1, inst);
@@ -147,6 +190,18 @@ const char * editorial_stat_card_get_footer(lv_obj_t * obj)
     return inst ? lv_subject_get_string(inst->footer) : NULL;
 }
 
+void editorial_stat_card_set_accent(lv_obj_t * obj, const char * accent)
+{
+    editorial_stat_card_t * inst = editorial_stat_card_get_instance(obj);
+    if(inst) lv_subject_set_string(inst->accent, accent);
+}
+
+const char * editorial_stat_card_get_accent(lv_obj_t * obj)
+{
+    editorial_stat_card_t * inst = editorial_stat_card_get_instance(obj);
+    return inst ? lv_subject_get_string(inst->accent) : NULL;
+}
+
 /**********************
  *   STATIC FUNCTIONS
  **********************/
@@ -170,6 +225,7 @@ static void editorial_stat_card_destroy_instance(editorial_stat_card_t * inst)
 {
     lv_subject_delete(inst->value_text);
     lv_subject_delete(inst->footer);
+    lv_subject_delete(inst->accent);
     lv_free(inst);
 }
 
@@ -183,6 +239,30 @@ static void editorial_stat_card_lv_obj_0_style_enabled_cb(lv_observer_t * observ
     LV_UNUSED(subject);
     lv_obj_t * obj = lv_observer_get_target_obj(observer);
     lv_obj_set_style_enabled(obj, editorial_stat_card_style_card_dark_ref, 0, lv_subject_get_int(subject_theme_dark) == 1);
+}
+
+static void editorial_stat_card_lv_label_0_style_enabled_cb(lv_observer_t * observer, lv_subject_t * subject)
+{
+    LV_UNUSED(subject);
+    editorial_stat_card_t * inst = lv_observer_get_user_data(observer);
+    lv_obj_t * obj = lv_observer_get_target_obj(observer);
+    lv_obj_set_style_enabled(obj, editorial_stat_card_kicker_coral_ref, 0, lv_streq(lv_subject_get_string(inst->accent), "coral"));
+}
+
+static void editorial_stat_card_lv_label_0_style_enabled_cb_2(lv_observer_t * observer, lv_subject_t * subject)
+{
+    LV_UNUSED(subject);
+    editorial_stat_card_t * inst = lv_observer_get_user_data(observer);
+    lv_obj_t * obj = lv_observer_get_target_obj(observer);
+    lv_obj_set_style_enabled(obj, editorial_stat_card_kicker_emerald_ref, 0, lv_streq(lv_subject_get_string(inst->accent), "emerald"));
+}
+
+static void editorial_stat_card_lv_label_0_style_enabled_cb_3(lv_observer_t * observer, lv_subject_t * subject)
+{
+    LV_UNUSED(subject);
+    editorial_stat_card_t * inst = lv_observer_get_user_data(observer);
+    lv_obj_t * obj = lv_observer_get_target_obj(observer);
+    lv_obj_set_style_enabled(obj, editorial_stat_card_kicker_ochre_ref, 0, lv_streq(lv_subject_get_string(inst->accent), "ochre"));
 }
 
 static void editorial_stat_card_lv_label_1_text_binding_cb(lv_observer_t * observer, lv_subject_t * subject)
