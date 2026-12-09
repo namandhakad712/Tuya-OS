@@ -27,6 +27,7 @@
  **********************/
 
 static void screen_lock_bayer_wallpaper_0_pattern_variant_binding_cb(lv_observer_t * observer, lv_subject_t * subject);
+static void screen_lock_lv_label_1_text_binding_cb(lv_observer_t * observer, lv_subject_t * subject);
 static void screen_lock_set_subject_cb(lv_event_t * e);
 static void screen_lock_lock_clock_face_0_face_variant_binding_cb(lv_observer_t * observer, lv_subject_t * subject);
 static void screen_lock_set_subject_cb_2(lv_event_t * e);
@@ -87,6 +88,10 @@ lv_obj_t * screen_lock_create(void)
         lv_obj_set_style_text_color(lv_label_0, lv_color_hex(0xFFFFFF), 0);
         lv_obj_set_style_text_font(lv_label_0, font_micro, 0);
 
+        lv_obj_t * lv_label_1 = lv_label_create(lv_obj_1);
+        lv_subject_add_observer_obj(subject_lock_clock_style, screen_lock_lv_label_1_text_binding_cb, lv_label_1, NULL);
+        lv_obj_add_style(lv_label_1, &style_txt_white, 0);
+
         lv_obj_t * pill_button_0 = pill_button_create(lv_obj_1, "Clock Face", "cobalt");
         pill_button_set_size(pill_button_0, PILL_BUTTON_SIZE_SM);
         lv_obj_add_event_cb(pill_button_0, screen_lock_set_subject_cb, LV_EVENT_CLICKED, NULL);
@@ -137,9 +142,9 @@ lv_obj_t * screen_lock_create(void)
         lv_obj_set_style_flex_main_place(lv_button_0, LV_FLEX_ALIGN_CENTER, 0);
         lv_obj_set_style_flex_cross_place(lv_button_0, LV_FLEX_ALIGN_CENTER, 0);
         lv_obj_add_screen_load_event(lv_button_0, LV_EVENT_CLICKED, screen_home, LV_SCREEN_LOAD_ANIM_MOVE_TOP, 260, 0);
-        lv_obj_t * lv_label_1 = lv_label_create(lv_button_0);
-        lv_label_set_text(lv_label_1, "TAP TO UNLOCK");
-        lv_obj_add_style(lv_label_1, &style_txt_white, 0);
+        lv_obj_t * lv_label_2 = lv_label_create(lv_button_0);
+        lv_label_set_text(lv_label_2, "TAP TO UNLOCK");
+        lv_obj_add_style(lv_label_2, &style_txt_white, 0);
 
         the_root = screen_lock;
     }
@@ -163,17 +168,26 @@ static void screen_lock_bayer_wallpaper_0_pattern_variant_binding_cb(lv_observer
     bayer_wallpaper_set_pattern(obj, lv_subject_get_int(subject_lock_wp) == 1 ? BAYER_WALLPAPER_PATTERN_THERMAL_OBSIDIAN : lv_subject_get_int(subject_lock_wp) == 2 ? BAYER_WALLPAPER_PATTERN_TILE_GLOBE : (lv_subject_get_int(subject_lock_wp) == 3 ? BAYER_WALLPAPER_PATTERN_BOTANICAL_STEM : (lv_subject_get_int(subject_lock_wp) == 4 ? BAYER_WALLPAPER_PATTERN_OCHRE_ARCH : (lv_subject_get_int(subject_lock_wp) == 5 ? BAYER_WALLPAPER_PATTERN_MONO_GRID : BAYER_WALLPAPER_PATTERN_PERIWINKLE_WAVE))));
 }
 
+static void screen_lock_lv_label_1_text_binding_cb(lv_observer_t * observer, lv_subject_t * subject)
+{
+    LV_UNUSED(subject);
+    lv_obj_t * obj = lv_observer_get_target_obj(observer);
+    char eval_buf_1[LV_XML_EVAL_STRING_BUF_SIZE];
+    lv_snprintf(eval_buf_1, sizeof(eval_buf_1), "%s%d%s", "FACE ", (int)((lv_subject_get_int(subject_lock_clock_style) + 1)), " / 6");
+    lv_label_set_text(obj, eval_buf_1);
+}
+
 static void screen_lock_set_subject_cb(lv_event_t * e)
 {
     LV_UNUSED(e);
-    lv_subject_set_int(subject_lock_clock_style, lv_subject_get_int(subject_lock_clock_style) == 2 ? 0 : lv_subject_get_int(subject_lock_clock_style) + 1);
+    lv_subject_set_int(subject_lock_clock_style, lv_subject_get_int(subject_lock_clock_style) == 5 ? 0 : lv_subject_get_int(subject_lock_clock_style) + 1);
 }
 
 static void screen_lock_lock_clock_face_0_face_variant_binding_cb(lv_observer_t * observer, lv_subject_t * subject)
 {
     LV_UNUSED(subject);
     lv_obj_t * obj = lv_observer_get_target_obj(observer);
-    lock_clock_face_set_face(obj, lv_subject_get_int(subject_lock_clock_style) == 1 ? LOCK_CLOCK_FACE_FACE_MONO : lv_subject_get_int(subject_lock_clock_style) == 2 ? LOCK_CLOCK_FACE_FACE_COMPACT : LOCK_CLOCK_FACE_FACE_EDITORIAL);
+    lock_clock_face_set_face(obj, lv_subject_get_int(subject_lock_clock_style) == 1 ? LOCK_CLOCK_FACE_FACE_MONO : lv_subject_get_int(subject_lock_clock_style) == 2 ? LOCK_CLOCK_FACE_FACE_COMPACT : (lv_subject_get_int(subject_lock_clock_style) == 3 ? LOCK_CLOCK_FACE_FACE_STACKED : (lv_subject_get_int(subject_lock_clock_style) == 4 ? LOCK_CLOCK_FACE_FACE_RAIL : (lv_subject_get_int(subject_lock_clock_style) == 5 ? LOCK_CLOCK_FACE_FACE_MINIMAL : LOCK_CLOCK_FACE_FACE_EDITORIAL))));
 }
 
 static void screen_lock_set_subject_cb_2(lv_event_t * e)

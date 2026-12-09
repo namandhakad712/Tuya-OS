@@ -34,7 +34,10 @@ extern "C" {
 typedef enum {
     LOCK_CLOCK_FACE_FACE_EDITORIAL = 0,
     LOCK_CLOCK_FACE_FACE_MONO = 1,
-    LOCK_CLOCK_FACE_FACE_COMPACT = 2
+    LOCK_CLOCK_FACE_FACE_COMPACT = 2,
+    LOCK_CLOCK_FACE_FACE_STACKED = 3,
+    LOCK_CLOCK_FACE_FACE_RAIL = 4,
+    LOCK_CLOCK_FACE_FACE_MINIMAL = 5
 } lock_clock_face_face_t;
 
 /**********************

@@ -30,6 +30,8 @@ list(
   ${CMAKE_CURRENT_LIST_DIR}/fonts/font_micro_data.c
   ${CMAKE_CURRENT_LIST_DIR}/fonts/font_serif_32_data.c
   ${CMAKE_CURRENT_LIST_DIR}/fonts/font_serif_64_data.c
+  ${CMAKE_CURRENT_LIST_DIR}/fonts/font_serif_96_data.c
+  ${CMAKE_CURRENT_LIST_DIR}/images/icon_back_data.c
   ${CMAKE_CURRENT_LIST_DIR}/images/icon_brush_data.c
   ${CMAKE_CURRENT_LIST_DIR}/images/icon_calculator_data.c
   ${CMAKE_CURRENT_LIST_DIR}/images/icon_calendar_data.c
@@ -52,6 +54,7 @@ list(
   ${CMAKE_CURRENT_LIST_DIR}/screens/screen_calendar_gen.c
   ${CMAKE_CURRENT_LIST_DIR}/screens/screen_climate_gen.c
   ${CMAKE_CURRENT_LIST_DIR}/screens/screen_dimmer_gen.c
+  ${CMAKE_CURRENT_LIST_DIR}/screens/screen_home_2_gen.c
   ${CMAKE_CURRENT_LIST_DIR}/screens/screen_home_gen.c
   ${CMAKE_CURRENT_LIST_DIR}/screens/screen_lock_gen.c
   ${CMAKE_CURRENT_LIST_DIR}/screens/screen_notes_gen.c

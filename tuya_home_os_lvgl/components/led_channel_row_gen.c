@@ -84,12 +84,13 @@ lv_obj_t * led_channel_row_create(lv_obj_t * parent, const char * label, lv_colo
         lv_subject_add_observer_obj(subject_theme_dark, led_channel_row_lv_label_0_style_enabled_cb, lv_label_0, NULL);
 
         lv_obj_t * lv_switch_0 = lv_switch_create(lv_obj_0);
-        lv_obj_set_width(lv_switch_0, 42);
-        lv_obj_set_height(lv_switch_0, 22);
+        lv_obj_set_width(lv_switch_0, 48);
+        lv_obj_set_height(lv_switch_0, 26);
         lv_obj_bind_checked(lv_switch_0, target);
-        lv_obj_set_style_bg_color(lv_switch_0, lv_color_hex(0xCECEC5), 0);
-        lv_obj_set_style_bg_color(lv_switch_0, COL_EMERALD, LV_PART_INDICATOR | LV_STATE_CHECKED);
-        lv_obj_set_style_bg_color(lv_switch_0, lv_color_hex(0xFFFFFF), LV_PART_KNOB);
+        lv_obj_add_style(lv_switch_0, &style_switch_track, 0);
+        lv_obj_add_style(lv_switch_0, &style_switch_track_on, LV_STATE_CHECKED);
+        lv_obj_add_style(lv_switch_0, &style_switch_track_on, LV_PART_INDICATOR | LV_STATE_CHECKED);
+        lv_obj_add_style(lv_switch_0, &style_switch_knob, LV_PART_KNOB);
 
         the_root = lv_obj_0;
     }

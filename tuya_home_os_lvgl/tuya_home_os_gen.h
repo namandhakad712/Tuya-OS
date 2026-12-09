@@ -63,6 +63,7 @@ bool tuya_home_os_check_target(uint32_t target);
 #define COL_BG_LIGHT (lv_color_hex(0xF7F7F4))
 #define COL_SURFACE_LIGHT (lv_color_hex(0xFFFFFF))
 #define COL_SUBTLE_LIGHT (lv_color_hex(0xF1F1EC))
+#define COL_HAIRLINE (lv_color_hex(0xE5E5DF))
 #define COL_BORDER_LIGHT (lv_color_hex(0xE5E5DF))
 #define COL_INK_LIGHT (lv_color_hex(0x111113))
 #define COL_SUB_LIGHT (lv_color_hex(0x5C5C66))
@@ -130,6 +131,7 @@ extern lv_obj_t * screen_calendar;
 extern lv_obj_t * screen_climate;
 extern lv_obj_t * screen_dimmer;
 extern lv_obj_t * screen_home;
+extern lv_obj_t * screen_home_2;
 extern lv_obj_t * screen_lock;
 extern lv_obj_t * screen_notes;
 extern lv_obj_t * screen_pcb_led;
@@ -182,12 +184,18 @@ extern lv_style_t style_txt_white_hero;
 extern lv_style_t style_txt_white_body;
 extern lv_style_t style_txt_pcb;
 extern lv_style_t style_clean;
+extern lv_style_t style_switch_track;
+extern lv_style_t style_switch_track_on;
+extern lv_style_t style_switch_knob;
+extern lv_style_t style_txt_clock_96;
+extern lv_style_t style_txt_clock_colon;
 
 /*----------------
  * Fonts
  *----------------*/
 
 /* Targets: any */
+extern lv_font_t * font_serif_96;
 extern lv_font_t * font_serif_64;
 extern lv_font_t * font_serif_32;
 extern lv_font_t * font_body_14;
@@ -201,6 +209,7 @@ extern lv_font_t * font_micro;
  *----------------*/
 
 /* Targets: any */
+extern const void * icon_back;
 extern const void * icon_timer;
 extern const void * icon_calendar;
 extern const void * icon_radar;
@@ -253,6 +262,9 @@ extern lv_subject_t * subject_ai_talking;
 extern lv_subject_t * subject_ai_reply;
 extern lv_subject_t * subject_calc_expr;
 extern lv_subject_t * subject_calc_display;
+extern lv_subject_t * subject_hh;
+extern lv_subject_t * subject_mm;
+extern lv_subject_t * subject_ampm;
 extern lv_subject_t * subject_time_str;
 extern lv_subject_t * subject_date_str;
 
@@ -312,6 +324,7 @@ void tuya_home_os_init_gen(const char * asset_path);
 #include "screens/screen_calendar_gen.h"
 #include "screens/screen_climate_gen.h"
 #include "screens/screen_dimmer_gen.h"
+#include "screens/screen_home_2_gen.h"
 #include "screens/screen_home_gen.h"
 #include "screens/screen_lock_gen.h"
 #include "screens/screen_notes_gen.h"

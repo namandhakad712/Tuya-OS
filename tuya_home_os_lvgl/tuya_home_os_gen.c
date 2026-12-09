@@ -60,6 +60,7 @@ lv_obj_t * screen_calendar = NULL;
 lv_obj_t * screen_climate = NULL;
 lv_obj_t * screen_dimmer = NULL;
 lv_obj_t * screen_home = NULL;
+lv_obj_t * screen_home_2 = NULL;
 lv_obj_t * screen_lock = NULL;
 lv_obj_t * screen_notes = NULL;
 lv_obj_t * screen_pcb_led = NULL;
@@ -71,6 +72,8 @@ lv_obj_t * screen_timer = NULL;
  * Fonts
  *----------------*/
 
+lv_font_t * font_serif_96;
+extern lv_font_t font_serif_96_data;
 lv_font_t * font_serif_64;
 extern lv_font_t font_serif_64_data;
 lv_font_t * font_serif_32;
@@ -89,6 +92,8 @@ extern lv_font_t font_micro_data;
  *----------------*/
 
 /* Targets: any */
+const void * icon_back = NULL;
+extern const void * icon_back_data;
 const void * icon_timer = NULL;
 extern const void * icon_timer_data;
 const void * icon_calendar = NULL;
@@ -167,6 +172,11 @@ lv_style_t style_txt_white_hero;
 lv_style_t style_txt_white_body;
 lv_style_t style_txt_pcb;
 lv_style_t style_clean;
+lv_style_t style_switch_track;
+lv_style_t style_switch_track_on;
+lv_style_t style_switch_knob;
+lv_style_t style_txt_clock_96;
+lv_style_t style_txt_clock_colon;
 
 /*----------------
  * Subjects
@@ -203,6 +213,9 @@ lv_subject_t * subject_ai_talking;
 lv_subject_t * subject_ai_reply;
 lv_subject_t * subject_calc_expr;
 lv_subject_t * subject_calc_display;
+lv_subject_t * subject_hh;
+lv_subject_t * subject_mm;
+lv_subject_t * subject_ampm;
 lv_subject_t * subject_time_str;
 lv_subject_t * subject_date_str;
 
@@ -236,6 +249,12 @@ void tuya_home_os_init_gen(const char * asset_path)
 
     #if TUYA_HOME_OS_CHECK_COMPILE_TARGET(TUYA_HOME_OS_TARGET_ALL)
     if (tuya_home_os_check_target(TUYA_HOME_OS_TARGET_ALL)) {
+        if (!font_serif_96) {
+            /* font_serif_96 */
+            /* get font 'font_serif_96' from a C array */
+            font_serif_96 = &font_serif_96_data;
+
+        }
         if (!font_serif_64) {
             /* font_serif_64 */
             /* get font 'font_serif_64' from a C array */
@@ -282,6 +301,10 @@ void tuya_home_os_init_gen(const char * asset_path)
     /* Targets: any */
     #if TUYA_HOME_OS_CHECK_COMPILE_TARGET(TUYA_HOME_OS_TARGET_ALL)
     if (tuya_home_os_check_target(TUYA_HOME_OS_TARGET_ALL)) {
+        /* icon_back */
+        if (!icon_back) {
+            icon_back = &icon_back_data;
+        }
         /* icon_timer */
         if (!icon_timer) {
             icon_timer = &icon_timer_data;
@@ -404,6 +427,11 @@ void tuya_home_os_init_gen(const char * asset_path)
         lv_style_init(&style_txt_white_body);
         lv_style_init(&style_txt_pcb);
         lv_style_init(&style_clean);
+        lv_style_init(&style_switch_track);
+        lv_style_init(&style_switch_track_on);
+        lv_style_init(&style_switch_knob);
+        lv_style_init(&style_txt_clock_96);
+        lv_style_init(&style_txt_clock_colon);
 
         lv_style_set_bg_color(&style_scr, COL_BG_LIGHT);
         lv_style_set_bg_opa(&style_scr, (255 * 100 / 100));
@@ -527,6 +555,20 @@ void tuya_home_os_init_gen(const char * asset_path)
         lv_style_set_bg_opa(&style_clean, 0);
         lv_style_set_border_width(&style_clean, 0);
         lv_style_set_pad_all(&style_clean, 0);
+        lv_style_set_bg_color(&style_switch_track, COL_HAIRLINE);
+        lv_style_set_bg_opa(&style_switch_track, (255 * 100 / 100));
+        lv_style_set_radius(&style_switch_track, RADIUS_PILL);
+        lv_style_set_border_width(&style_switch_track, 0);
+        lv_style_set_bg_color(&style_switch_track_on, COL_EMERALD);
+        lv_style_set_bg_opa(&style_switch_track_on, (255 * 100 / 100));
+        lv_style_set_bg_color(&style_switch_knob, lv_color_hex(0xFFFFFF));
+        lv_style_set_radius(&style_switch_knob, RADIUS_PILL);
+        lv_style_set_pad_all(&style_switch_knob, 2);
+        lv_style_set_shadow_width(&style_switch_knob, 0);
+        lv_style_set_text_font(&style_txt_clock_96, font_serif_96);
+        lv_style_set_text_letter_space(&style_txt_clock_96, -6);
+        lv_style_set_text_font(&style_txt_clock_colon, font_serif_32);
+        lv_style_set_text_color(&style_txt_clock_colon, COL_COBALT);
 
         style_inited = true;
     }
@@ -664,6 +706,21 @@ void tuya_home_os_init_gen(const char * asset_path)
     subject_calc_display = lv_subject_create(LV_SUBJECT_TYPE_STRING);
     lv_subject_set_string_buffer_static(subject_calc_display, subject_calc_display_buf, subject_calc_display_prev_buf, UI_SUBJECT_STRING_LENGTH);
     lv_subject_set_string(subject_calc_display, "11");
+    static char subject_hh_buf[UI_SUBJECT_STRING_LENGTH];
+    static char subject_hh_prev_buf[UI_SUBJECT_STRING_LENGTH];
+    subject_hh = lv_subject_create(LV_SUBJECT_TYPE_STRING);
+    lv_subject_set_string_buffer_static(subject_hh, subject_hh_buf, subject_hh_prev_buf, UI_SUBJECT_STRING_LENGTH);
+    lv_subject_set_string(subject_hh, "10");
+    static char subject_mm_buf[UI_SUBJECT_STRING_LENGTH];
+    static char subject_mm_prev_buf[UI_SUBJECT_STRING_LENGTH];
+    subject_mm = lv_subject_create(LV_SUBJECT_TYPE_STRING);
+    lv_subject_set_string_buffer_static(subject_mm, subject_mm_buf, subject_mm_prev_buf, UI_SUBJECT_STRING_LENGTH);
+    lv_subject_set_string(subject_mm, "23");
+    static char subject_ampm_buf[UI_SUBJECT_STRING_LENGTH];
+    static char subject_ampm_prev_buf[UI_SUBJECT_STRING_LENGTH];
+    subject_ampm = lv_subject_create(LV_SUBJECT_TYPE_STRING);
+    lv_subject_set_string_buffer_static(subject_ampm, subject_ampm_buf, subject_ampm_prev_buf, UI_SUBJECT_STRING_LENGTH);
+    lv_subject_set_string(subject_ampm, "PM");
     static char subject_time_str_buf[UI_SUBJECT_STRING_LENGTH];
     static char subject_time_str_prev_buf[UI_SUBJECT_STRING_LENGTH];
     subject_time_str = lv_subject_create(LV_SUBJECT_TYPE_STRING);
@@ -689,6 +746,7 @@ void tuya_home_os_init_gen(const char * asset_path)
 
     /* Check all fonts / default if needed. This prevents fonts that are used in one target but
        defined in another from causing assertion failures during rendering of the Preview. */
+    check_font(&font_serif_96, "font_serif_96");
     check_font(&font_serif_64, "font_serif_64");
     check_font(&font_serif_32, "font_serif_32");
     check_font(&font_body_14, "font_body_14");
@@ -697,6 +755,7 @@ void tuya_home_os_init_gen(const char * asset_path)
     check_font(&font_micro, "font_micro");
 
     /* Register fonts */
+    lv_xml_register_font(NULL, "font_serif_96", font_serif_96);
     lv_xml_register_font(NULL, "font_serif_64", font_serif_64);
     lv_xml_register_font(NULL, "font_serif_32", font_serif_32);
     lv_xml_register_font(NULL, "font_body_14", font_body_14);
@@ -736,6 +795,9 @@ void tuya_home_os_init_gen(const char * asset_path)
     lv_xml_register_subject(NULL, "subject_ai_reply", subject_ai_reply);
     lv_xml_register_subject(NULL, "subject_calc_expr", subject_calc_expr);
     lv_xml_register_subject(NULL, "subject_calc_display", subject_calc_display);
+    lv_xml_register_subject(NULL, "subject_hh", subject_hh);
+    lv_xml_register_subject(NULL, "subject_mm", subject_mm);
+    lv_xml_register_subject(NULL, "subject_ampm", subject_ampm);
     lv_xml_register_subject(NULL, "subject_time_str", subject_time_str);
     lv_xml_register_subject(NULL, "subject_date_str", subject_date_str);
 
@@ -748,6 +810,7 @@ void tuya_home_os_init_gen(const char * asset_path)
      * While running in the editor skip this step to update the preview when the XML changes */
 #if defined(LV_USE_XML) && LV_USE_XML && !defined(LV_EDITOR_PREVIEW)
     /* Register images */
+    lv_xml_register_image(NULL, "icon_back", icon_back);
     lv_xml_register_image(NULL, "icon_timer", icon_timer);
     lv_xml_register_image(NULL, "icon_calendar", icon_calendar);
     lv_xml_register_image(NULL, "icon_radar", icon_radar);
@@ -780,6 +843,7 @@ void tuya_home_os_init_gen(const char * asset_path)
     screen_climate = lv_obj_create(NULL);
     screen_dimmer = lv_obj_create(NULL);
     screen_home = lv_obj_create(NULL);
+    screen_home_2 = lv_obj_create(NULL);
     screen_lock = lv_obj_create(NULL);
     screen_notes = lv_obj_create(NULL);
     screen_pcb_led = lv_obj_create(NULL);
@@ -794,6 +858,7 @@ void tuya_home_os_init_gen(const char * asset_path)
     screen_climate_create();
     screen_dimmer_create();
     screen_home_create();
+    screen_home_2_create();
     screen_lock_create();
     screen_notes_create();
     screen_pcb_led_create();

@@ -28,7 +28,6 @@
 		<color name="col_bg_light" value="0xF7F7F4" />
 		<color name="col_surface_light" value="0xFFFFFF" />
 		<color name="col_subtle_light" value="0xF1F1EC" />
-		<color name="col_hairline" value="0xE5E5DF"/>
 		<color name="col_border_light" value="0xE5E5DF" />
 		<color name="col_ink_light" value="0x111113" />
 		<color name="col_sub_light" value="0x5C5C66" />
@@ -466,7 +465,7 @@
 		<!-- Transparent reset -->
 		<style name="style_clean" bg_opa="0" border_width="0" pad_all="0" />
 
-		<style name="style_switch_track" bg_color="{col_hairline}" bg_opa="100%" radius="{radius_pill}" border_width="0"/>
+		<style name="style_switch_track" bg_color="{col_border_light}" bg_opa="100%" radius="{radius_pill}" border_width="0"/>
 		<style name="style_switch_track_on" bg_color="{col_emerald}" bg_opa="100%"/>
 		<style name="style_switch_knob" bg_color="0xFFFFFF" radius="{radius_pill}" pad_all="2" shadow_width="0"/>
 
