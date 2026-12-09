@@ -3,10 +3,10 @@
     <style name="style_scr"/>
     <style name="style_scr_dark" enabled="{subject_theme_dark == 1}"/>
 
-    <status_island pill_text="24C • T5 Ready" tone="idle"/>
+    <status_island pill_text="T5 • READY" tone="idle"/>
 
-    <!-- Hero Bayer Halftone Card (Tap to Open Lock / Wallpaper Studio) -->
-    <lv_button width="100%" height="114" style_clip_corner="true" style_pad_all="0">
+    <!-- Hero: live Bayer halftone wallpaper + editorial clock -->
+    <lv_button width="100%" height="104" style_clip_corner="true" style_pad_all="0">
       <style name="style_card"/>
       <style name="style_card_dark" enabled="{subject_theme_dark == 1}"/>
       <screen_load_event screen="screen_lock" trigger="clicked" anim_type="over_bottom" duration="260"/>
@@ -16,42 +16,59 @@
       <lv_label text="{subject_date_str}" align="top_left" x="12" y="10">
         <style name="style_txt_cobalt"/>
       </lv_label>
-      <lv_label text="{subject_time_str}" align="bottom_left" x="12" y="-12">
+      <lv_label text="T5-AI" align="top_right" x="-12" y="10">
+        <style name="style_txt_sub"/>
+      </lv_label>
+      <lv_label text="{subject_time_str}" align="bottom_left" x="12" y="-10">
         <style name="style_txt_hero"/>
         <style name="style_txt_dark" enabled="{subject_theme_dark == 1 OR subject_lock_wp == 1 OR subject_lock_wp == 2}"/>
       </lv_label>
-      <lv_label text="480MHz • LVGL 9.6" align="bottom_right" x="-12" y="-12">
+      <lv_label text="OPEN LOCK" align="bottom_right" x="-12" y="-10">
         <style name="style_txt_sub"/>
       </lv_label>
     </lv_button>
 
-    <!-- 4x2 Tactile App Squircle Grid -->
-    <lv_obj width="100%" height="156" flex_flow="row_wrap" style_flex_main_place="space_between" style_flex_track_place="space_between" scrollable="false">
+    <!-- 4 x 3 tactile app grid -->
+    <lv_obj width="100%" height="252" flex_flow="row_wrap" style_flex_main_place="space_between" style_flex_track_place="space_between" scrollable="false">
       <style name="style_clean"/>
 
-      <app_squircle code="TM" label="Timer" accent="cobalt">
+      <app_squircle icon="icon_timer" label="Timer" accent="cobalt">
         <screen_load_event screen="screen_timer" trigger="clicked" anim_type="move_left" duration="220"/>
       </app_squircle>
-      <app_squircle code="CL" label="Calendar" accent="coral">
+      <app_squircle icon="icon_calendar" label="Calendar" accent="coral">
         <screen_load_event screen="screen_calendar" trigger="clicked" anim_type="move_left" duration="220"/>
       </app_squircle>
-      <app_squircle code="RF" label="Radar" accent="cobalt">
+      <app_squircle icon="icon_radar" label="RF Radar" accent="cobalt">
         <screen_load_event screen="screen_radar" trigger="clicked" anim_type="move_left" duration="220"/>
       </app_squircle>
-      <app_squircle code="IO" label="PCB LED" accent="emerald">
+      <app_squircle icon="icon_cpu" label="PCB LED" accent="emerald">
         <screen_load_event screen="screen_pcb_led" trigger="clicked" anim_type="move_left" duration="220"/>
       </app_squircle>
-      <app_squircle code="LT" label="Dimmer" accent="ochre">
+
+      <app_squircle icon="icon_lamp" label="Dimmer" accent="ochre">
         <screen_load_event screen="screen_dimmer" trigger="clicked" anim_type="move_left" duration="220"/>
       </app_squircle>
-      <app_squircle code="22" label="Climate" accent="coral">
+      <app_squircle icon="icon_thermometer" label="Climate" accent="coral">
         <screen_load_event screen="screen_climate" trigger="clicked" anim_type="move_left" duration="220"/>
       </app_squircle>
-      <app_squircle code="=" label="Calc" accent="ink">
+      <app_squircle icon="icon_globe" label="Browser" accent="cobalt">
+        <screen_load_event screen="screen_browser" trigger="clicked" anim_type="move_left" duration="220"/>
+      </app_squircle>
+      <app_squircle icon="icon_calculator" label="Calc" accent="ink">
         <screen_load_event screen="screen_calc" trigger="clicked" anim_type="move_left" duration="220"/>
       </app_squircle>
-      <app_squircle code="NT" label="Notes" accent="ochre">
+
+      <app_squircle icon="icon_file_text" label="Notes" accent="ochre">
         <screen_load_event screen="screen_notes" trigger="clicked" anim_type="move_left" duration="220"/>
+      </app_squircle>
+      <app_squircle icon="icon_mic" label="Rabbit AI" accent="cobalt">
+        <screen_load_event screen="screen_ai_rabbit" trigger="clicked" anim_type="move_left" duration="220"/>
+      </app_squircle>
+      <app_squircle icon="icon_settings" label="Settings" accent="ink">
+        <screen_load_event screen="screen_settings" trigger="clicked" anim_type="move_left" duration="220"/>
+      </app_squircle>
+      <app_squircle icon="icon_lock" label="Lock BG" accent="emerald">
+        <screen_load_event screen="screen_lock" trigger="clicked" anim_type="over_bottom" duration="260"/>
       </app_squircle>
     </lv_obj>
 

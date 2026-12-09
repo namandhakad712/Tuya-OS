@@ -1,6 +1,6 @@
 <component>
   <api>
-    <prop name="code" type="string" default="01" help="Two-character icon glyph or code"/>
+    <prop name="icon" type="image" default="icon_timer" help="Icon image from globals"/>
     <prop name="label" type="string" default="App" help="Label underneath squircle"/>
     <prop name="accent" type="string" default="cobalt" help="cobalt | coral | emerald | ochre | ink"/>
   </api>
@@ -15,8 +15,8 @@
       <style name="style_subtle_dark" enabled="{subject_theme_dark == 1}"/>
       <style name="style_card_pressed" selector="pressed"/>
 
-      <lv_label text="{code}" style_text_font="font_body_14"
-                style_text_color="{accent == 'coral' ? 0xFF6B35 : (accent == 'emerald' ? 0x10B981 : (accent == 'ochre' ? 0xB47B2B : (accent == 'ink' ? 0x111113 : 0x294BFF)))}"/>
+      <lv_image src="{icon}" style_image_recolor_opa="100%"
+                style_image_recolor="{accent == 'coral' ? 0xFF6B35 : (accent == 'emerald' ? 0x10B981 : (accent == 'ochre' ? 0xB47B2B : (accent == 'ink' ? 0x111113 : 0x294BFF)))}"/>
     </lv_obj>
 
     <lv_label text="{label}">

@@ -69,6 +69,20 @@ void pill_button_set_label(lv_obj_t * obj, const char * label);
  */
 const char * pill_button_get_label(lv_obj_t * obj);
 
+/**
+ * Set the `tone` property of a pill_button, and notify everything bound to it.
+ * @param obj       pointer to a pill_button, or to any widget inside one
+ * @param tone  the new value. It is copied, so it need not stay alive
+ */
+void pill_button_set_tone(lv_obj_t * obj, const char * tone);
+
+/**
+ * Get the current `tone` property of a pill_button.
+ * @param obj       pointer to a pill_button, or to any widget inside one
+ * @return          the current value, or NULL if `obj` is not in a pill_button
+ */
+const char * pill_button_get_tone(lv_obj_t * obj);
+
 /**********************
  *      MACROS
  **********************/

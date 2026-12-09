@@ -35,7 +35,20 @@ extern "C" {
  * GLOBAL PROTOTYPES
  **********************/
 
-lv_obj_t * pcb_led_node_create(lv_obj_t * parent, const char * pin_name, lv_color_t led_color, lv_subject_t * gpio_subj);
+lv_obj_t * pcb_led_node_create(lv_obj_t * parent, const char * pin_name, lv_color_t led_color, int32_t on);
+/**
+ * Set the `on` property of a pcb_led_node, and notify everything bound to it.
+ * @param obj       pointer to a pcb_led_node, or to any widget inside one
+ * @param on  the new value
+ */
+void pcb_led_node_set_on(lv_obj_t * obj, int32_t on);
+
+/**
+ * Get the current `on` property of a pcb_led_node.
+ * @param obj       pointer to a pcb_led_node, or to any widget inside one
+ * @return          the current value, or 0 if `obj` is not in a pcb_led_node
+ */
+int32_t pcb_led_node_get_on(lv_obj_t * obj);
 
 /**********************
  *      MACROS

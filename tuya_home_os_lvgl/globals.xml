@@ -122,7 +122,38 @@
 	</fonts>
 
 	<images>
-		<!-- All signature art is procedural XML; no bitmaps required. -->
+		<convert src="images/icons/svg/timer.svg" dest="images/icons/timer.png" width="22" color_format="argb8888"/>
+		<data name="icon_timer" src_path="images/icons/timer.png" color_format="argb8888"/>
+		<convert src="images/icons/svg/calendar.svg" dest="images/icons/calendar.png" width="22" color_format="argb8888"/>
+		<data name="icon_calendar" src_path="images/icons/calendar.png" color_format="argb8888"/>
+		<convert src="images/icons/svg/radar.svg" dest="images/icons/radar.png" width="22" color_format="argb8888"/>
+		<data name="icon_radar" src_path="images/icons/radar.png" color_format="argb8888"/>
+		<convert src="images/icons/svg/cpu.svg" dest="images/icons/cpu.png" width="22" color_format="argb8888"/>
+		<data name="icon_cpu" src_path="images/icons/cpu.png" color_format="argb8888"/>
+		<convert src="images/icons/svg/globe.svg" dest="images/icons/globe.png" width="22" color_format="argb8888"/>
+		<data name="icon_globe" src_path="images/icons/globe.png" color_format="argb8888"/>
+		<convert src="images/icons/svg/brush.svg" dest="images/icons/brush.png" width="22" color_format="argb8888"/>
+		<data name="icon_brush" src_path="images/icons/brush.png" color_format="argb8888"/>
+		<convert src="images/icons/svg/file-text.svg" dest="images/icons/file-text.png" width="22" color_format="argb8888"/>
+		<data name="icon_file_text" src_path="images/icons/file-text.png" color_format="argb8888"/>
+		<convert src="images/icons/svg/calculator.svg" dest="images/icons/calculator.png" width="22" color_format="argb8888"/>
+		<data name="icon_calculator" src_path="images/icons/calculator.png" color_format="argb8888"/>
+		<convert src="images/icons/svg/newspaper.svg" dest="images/icons/newspaper.png" width="22" color_format="argb8888"/>
+		<data name="icon_newspaper" src_path="images/icons/newspaper.png" color_format="argb8888"/>
+		<convert src="images/icons/svg/lamp.svg" dest="images/icons/lamp.png" width="22" color_format="argb8888"/>
+		<data name="icon_lamp" src_path="images/icons/lamp.png" color_format="argb8888"/>
+		<convert src="images/icons/svg/thermometer.svg" dest="images/icons/thermometer.png" width="22" color_format="argb8888"/>
+		<data name="icon_thermometer" src_path="images/icons/thermometer.png" color_format="argb8888"/>
+		<convert src="images/icons/svg/zap.svg" dest="images/icons/zap.png" width="22" color_format="argb8888"/>
+		<data name="icon_zap" src_path="images/icons/zap.png" color_format="argb8888"/>
+		<convert src="images/icons/svg/lock.svg" dest="images/icons/lock.png" width="22" color_format="argb8888"/>
+		<data name="icon_lock" src_path="images/icons/lock.png" color_format="argb8888"/>
+		<convert src="images/icons/svg/settings.svg" dest="images/icons/settings.png" width="22" color_format="argb8888"/>
+		<data name="icon_settings" src_path="images/icons/settings.png" color_format="argb8888"/>
+		<convert src="images/icons/svg/mic.svg" dest="images/icons/mic.png" width="22" color_format="argb8888"/>
+		<data name="icon_mic" src_path="images/icons/mic.png" color_format="argb8888"/>
+		<convert src="images/icons/svg/sun.svg" dest="images/icons/sun.png" width="22" color_format="argb8888"/>
+		<data name="icon_sun" src_path="images/icons/sun.png" color_format="argb8888"/>
 	</images>
 
 	<!-- ==================================================================
