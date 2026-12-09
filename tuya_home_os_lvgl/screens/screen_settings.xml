@@ -260,6 +260,90 @@
           </lv_obj>
         </lv_obj>
       </lv_tabview-tab>
+      <lv_tabview-tab text="A11y">
+        <lv_obj width="100%" height="100%" flex_flow="column" style_pad_row="8" style_pad_all="2" scrollable="false">
+          <style name="style_clean"/>
+
+          <lv_obj width="100%" height="52" flex_flow="row" style_flex_main_place="space_between" style_flex_cross_place="center" style_pad_left="12" style_pad_right="8" scrollable="false">
+            <style name="style_subtle"/>
+            <style name="style_subtle_dark" enabled="{subject_theme_dark == 1}"/>
+            <lv_obj width="content" height="content" flex_flow="row" style_flex_cross_place="center" style_pad_column="10" clickable="false" scrollable="false">
+              <style name="style_clean"/>
+              <lv_image src="icon_sun" width="18" height="18" style_image_recolor_opa="100%" style_image_recolor="{col_ochre}"/>
+              <lv_obj width="content" height="content" flex_flow="column" style_pad_row="2" clickable="false" scrollable="false">
+                <style name="style_clean"/>
+                <lv_label text="Reduce Motion">
+                  <style name="style_txt_body"/>
+                  <style name="style_txt_dark" enabled="{subject_theme_dark == 1}"/>
+                </lv_label>
+                <lv_label text="Calms ambient timelines">
+                  <style name="style_txt_muted"/>
+                </lv_label>
+              </lv_obj>
+            </lv_obj>
+            <lv_obj width="content" height="content" flex_flow="row" style_flex_cross_place="center" style_pad_column="8" clickable="false" scrollable="false">
+              <style name="style_clean"/>
+              <lv_label text="ON" hidden="{subject_reduce_motion == 0}">
+                <style name="style_txt_emerald"/>
+              </lv_label>
+              <lv_label text="OFF" hidden="{subject_reduce_motion != 0}">
+                <style name="style_txt_muted"/>
+              </lv_label>
+              <lv_switch width="48" height="26" bind_checked="{subject_reduce_motion}">
+                <style name="style_switch_track"/>
+                <style name="style_switch_track_on" selector="checked"/>
+                <style name="style_switch_track_on" selector="checked|indicator"/>
+                <style name="style_switch_knob" selector="knob"/>
+              </lv_switch>
+            </lv_obj>
+          </lv_obj>
+
+          <lv_obj width="100%" height="52" flex_flow="row" style_flex_main_place="space_between" style_flex_cross_place="center" style_pad_left="12" style_pad_right="8" scrollable="false">
+            <style name="style_subtle"/>
+            <style name="style_subtle_dark" enabled="{subject_theme_dark == 1}"/>
+            <lv_obj width="content" height="content" flex_flow="row" style_flex_cross_place="center" style_pad_column="10" clickable="false" scrollable="false">
+              <style name="style_clean"/>
+              <lv_image src="icon_file_text" width="18" height="18" style_image_recolor_opa="100%" style_image_recolor="{col_cobalt}"/>
+              <lv_obj width="content" height="content" flex_flow="column" style_pad_row="2" clickable="false" scrollable="false">
+                <style name="style_clean"/>
+                <lv_label text="Larger Text">
+                  <style name="style_txt_body"/>
+                  <style name="style_txt_dark" enabled="{subject_theme_dark == 1}"/>
+                </lv_label>
+                <lv_label text="Boosts body size">
+                  <style name="style_txt_muted"/>
+                </lv_label>
+              </lv_obj>
+            </lv_obj>
+            <lv_obj width="content" height="content" flex_flow="row" style_flex_cross_place="center" style_pad_column="8" clickable="false" scrollable="false">
+              <style name="style_clean"/>
+              <lv_label text="ON" hidden="{subject_large_text == 0}">
+                <style name="style_txt_emerald"/>
+              </lv_label>
+              <lv_label text="OFF" hidden="{subject_large_text != 0}">
+                <style name="style_txt_muted"/>
+              </lv_label>
+              <lv_switch width="48" height="26" bind_checked="{subject_large_text}">
+                <style name="style_switch_track"/>
+                <style name="style_switch_track_on" selector="checked"/>
+                <style name="style_switch_track_on" selector="checked|indicator"/>
+                <style name="style_switch_knob" selector="knob"/>
+              </lv_switch>
+            </lv_obj>
+          </lv_obj>
+
+          <lv_obj width="100%" height="64" flex_flow="column" style_pad_all="10" style_pad_row="2" scrollable="false">
+            <style name="style_subtle"/>
+            <style name="style_subtle_dark" enabled="{subject_theme_dark == 1}"/>
+            <lv_label text="CONTRAST">
+              <style name="style_txt_cobalt"/>
+            </lv_label>
+            <lv_label text="Body text stays at 4.5:1 on both themes; captions are decorative only.">
+              <style name="style_txt_muted"/>
+            </lv_label>
+          </lv_obj>
+        </lv_obj>
+      </lv_tabview-tab>
     </lv_tabview>
 
   </view>

@@ -3,58 +3,50 @@
     <style name="style_scr"/>
     <style name="style_scr_dark" enabled="{subject_theme_dark == 1}"/>
 
+    <animations>
+      <timeline name="timeline_sweep" repeat_count="infinite">
+        <animation prop="transform_rotation" target="sweep" start="0" end="3600" duration="2600" easing="linear"/>
+      </timeline>
+    </animations>
+
     <top_bar title="RF Radar" right_tag="2.4 GHz"/>
 
-    <!-- Radio Filter Pills -->
-    <lv_obj width="100%" height="content" flex_flow="row" style_pad_column="6" scrollable="false">
+    <lv_obj width="100%" height="30" flex_flow="row" style_pad_column="6" scrollable="false">
       <style name="style_clean"/>
-      <pill_button label="ALL" tone="{subject_rf_filter == 0 ? 'jet' : 'ghost'}" size="sm">
+      <pill_button label="All" tone="{subject_rf_filter == 0 ? 'jet' : 'ghost'}" size="sm">
         <set_subject_event subject="subject_rf_filter" value="0" trigger="clicked"/>
       </pill_button>
-      <pill_button label="BLE 5.4" tone="{subject_rf_filter == 1 ? 'cobalt' : 'ghost'}" size="sm">
+      <pill_button label="Bluetooth" tone="{subject_rf_filter == 1 ? 'cobalt' : 'ghost'}" size="sm">
         <set_subject_event subject="subject_rf_filter" value="1" trigger="clicked"/>
       </pill_button>
-      <pill_button label="Wi-Fi 6" tone="{subject_rf_filter == 2 ? 'coral' : 'ghost'}" size="sm">
+      <pill_button label="Wi-Fi" tone="{subject_rf_filter == 2 ? 'coral' : 'ghost'}" size="sm">
         <set_subject_event subject="subject_rf_filter" value="2" trigger="clicked"/>
       </pill_button>
     </lv_obj>
 
-    <!-- Radar Field with Concentric Rings &amp; Discovered Blips -->
-    <lv_obj width="100%" height="284" scrollable="false">
+    <lv_obj width="100%" height="270" style_clip_corner="true" style_pad_all="0" scrollable="false">
       <style name="style_card"/>
       <style name="style_card_dark" enabled="{subject_theme_dark == 1}"/>
 
-      <lv_obj width="224" height="224" align="center" style_radius="{radius_pill}" style_bg_opa="0" style_border_width="1" style_border_color="{col_border_light}" clickable="false"/>
-      <lv_obj width="144" height="144" align="center" style_radius="{radius_pill}" style_bg_opa="0" style_border_width="1" style_border_color="{col_border_light}" clickable="false"/>
-      <lv_obj width="68" height="68" align="center" style_radius="{radius_pill}" style_bg_opa="0" style_border_width="1" style_border_color="{col_border_light}" clickable="false"/>
-      <lv_obj width="8" height="8" align="center" style_radius="{radius_pill}" style_bg_color="{col_cobalt}" style_border_width="0" clickable="false"/>
+      <lv_obj width="220" height="220" align="center" style_radius="{radius_pill}" style_bg_opa="0" style_border_width="1" style_border_color="{col_border_light}" clickable="false"/>
+      <lv_obj width="150" height="150" align="center" style_radius="{radius_pill}" style_bg_opa="0" style_border_width="1" style_border_color="{col_border_light}" clickable="false"/>
+      <lv_obj width="80" height="80" align="center" style_radius="{radius_pill}" style_bg_opa="0" style_border_width="1" style_border_color="{col_border_light}" clickable="false"/>
+      <lv_obj width="8" height="8" align="center" style_radius="{radius_pill}" style_border_width="0" style_bg_color="{col_cobalt}" style_bg_opa="100%" clickable="false"/>
 
-      <!-- Discovered BLE &amp; Wi-Fi Nodes -->
-      <rf_radar_blip x="172" y="84" radio="ble" dev_name="AirPods Pro 2" dev_rssi="-44 dBm • CH 37" dev_mac="AC:DE:48:90:12" hidden="{subject_rf_filter == 2}"/>
-      <rf_radar_blip x="78" y="102" radio="wifi" dev_name="JioFiber-5G-Studio" dev_rssi="-48 dBm • CH 6" dev_mac="D8:F1:5B:21:8A" hidden="{subject_rf_filter == 1}"/>
-      <rf_radar_blip x="196" y="188" radio="ble" dev_name="Tuya-T5-Mesh-02" dev_rssi="-55 dBm • CH 38" dev_mac="A4:CF:12:8B:04" hidden="{subject_rf_filter == 2}"/>
-      <rf_radar_blip x="94" y="196" radio="wifi" dev_name="TP-Link_Workshop" dev_rssi="-67 dBm • CH 11" dev_mac="B0:BE:76:11:4C" hidden="{subject_rf_filter == 1}"/>
-    </lv_obj>
-
-    <!-- Live Selected Node Telemetry Card -->
-    <lv_obj width="100%" height="66" flex_flow="row" style_flex_main_place="space_between" style_flex_cross_place="center" scrollable="false">
-      <style name="style_card"/>
-      <style name="style_card_dark" enabled="{subject_theme_dark == 1}"/>
-
-      <lv_obj width="content" height="content" flex_flow="column" style_pad_row="2" scrollable="false">
-        <style name="style_clean"/>
-        <lv_label text="{subject_rf_name}">
-          <style name="style_txt_body"/>
-          <style name="style_txt_dark" enabled="{subject_theme_dark == 1}"/>
-        </lv_label>
-        <lv_label text="{subject_rf_mac}">
-          <style name="style_txt_sub"/>
-        </lv_label>
+      <!-- sweeping line: the honest "we are scanning" state, no fake devices -->
+      <lv_obj name="sweep" width="2" height="110" align="center" y="-55" style_bg_grad_dir="ver" style_bg_color="{col_cobalt}" style_bg_grad_color="{col_bg_light}" style_bg_opa="80%" style_border_width="0" style_transform_pivot_y="100%" clickable="false">
+        <play_timeline_event timeline="timeline_sweep" target="sweep" trigger="{true}"/>
       </lv_obj>
 
-      <lv_label text="{subject_rf_rssi}">
-        <style name="style_txt_emerald"/>
+      <lv_label text="SWEEPING • 2.4 GHz" align="bottom_mid" y="-10">
+        <style name="style_txt_muted"/>
       </lv_label>
     </lv_obj>
+
+    <empty_state icon="icon_radar" title="No devices yet" hint="Wi-Fi and BLE scanning starts when the firmware link is up."/>
+
+    <lv_label text="Radio scan runs on the T5; this screen only shows what it reports.">
+      <style name="style_txt_muted"/>
+    </lv_label>
   </view>
 </screen>

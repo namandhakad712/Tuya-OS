@@ -5,26 +5,22 @@
 
     <top_bar title="News Dispatch" right_tag="CLOUD"/>
 
-    <lv_obj width="100%" height="content" flex_flow="column" style_pad_row="6" scrollable="false">
-      <style name="style_clean"/>
-      <news_dispatch_card category="HARDWARE • 3 MIN" headline="{subject_news_1}"/>
-      <news_dispatch_card category="GRAPHICS • 5 MIN" headline="{subject_news_2}"/>
-      <news_dispatch_card category="NETWORK • 2 MIN" headline="{subject_news_3}"/>
-    </lv_obj>
+    <empty_state icon="icon_newspaper" title="Waiting for a dispatch" hint="The bridge publishes three headlines and one reader body to subjects."/>
 
-    <lv_obj width="100%" flex_grow="1" flex_flow="column" style_pad_row="6" scrollable="true">
+    <lv_obj width="100%" flex_grow="1" flex_flow="column" style_pad_row="6" style_pad_all="10" scrollable="true">
       <style name="style_card"/>
       <style name="style_card_dark" enabled="{subject_theme_dark == 1}"/>
-      <lv_label text="READER" style_text_font="font_micro" style_text_color="{col_coral}"/>
+      <lv_label text="READER">
+        <style name="style_txt_cobalt"/>
+      </lv_label>
       <lv_label text="{subject_news_body}" width="100%" long_mode="wrap">
         <style name="style_txt_body"/>
         <style name="style_txt_dark" enabled="{subject_theme_dark == 1}"/>
       </lv_label>
     </lv_obj>
 
-    <lv_label text="Pulled from Hacker News by the Altare bridge">
+    <lv_label text="No demo headlines — this space stays quiet until real stories arrive.">
       <style name="style_txt_muted"/>
     </lv_label>
-
   </view>
 </screen>

@@ -3,21 +3,42 @@
     <style name="style_scr"/>
     <style name="style_scr_dark" enabled="{subject_theme_dark == 1}"/>
 
-    <top_bar title="Notes &amp; Dispatch" right_tag="SYNC"/>
+    <top_bar title="Scratchpad" right_tag="LOCAL"/>
 
-    <lv_obj width="100%" height="372" flex_flow="column" style_pad_row="8" scrollable="true">
+    <lv_obj width="100%" height="content" flex_flow="row" style_flex_main_place="space_between" style_flex_cross_place="center" scrollable="false">
       <style name="style_clean"/>
-
-      <note_card title="Tuya T5-AI Pinout" snippet="GPIO 4, 7, 12 LEDs • GPIO 15 PWM RGB" date_tag="Today"/>
-      <note_card title="LVGL 9.6 CLI Build" snippet="Run lvglpro validate . then generate ." date_tag="Dec 09"/>
-
-      <news_dispatch_card category="HARDWARE • 3 MIN" headline="Edge AI Chips Shrink to 480MHz Cortex-M33"/>
-      <news_dispatch_card category="DESIGN • 4 MIN" headline="Ordered Bayer Halftone on RGB565 Displays"/>
-
-      <lv_textarea width="100%" height="78" placeholder_text="Quick scratchpad note..." style_radius="{radius_md}">
-        <style name="style_card"/>
-        <style name="style_card_dark" enabled="{subject_theme_dark == 1}"/>
-      </lv_textarea>
+      <lv_label text="TYPE OR DICTATE">
+        <style name="style_txt_caption"/>
+        <style name="style_txt_caption_dark" enabled="{subject_theme_dark == 1}"/>
+      </lv_label>
+      <pill_button label="{subject_notes_dictating == 1 ? 'Stop' : 'Dictate'}" tone="{subject_notes_dictating == 1 ? 'coral' : 'jet'}" size="sm">
+        <set_subject_event subject="subject_notes_dictating" value="{!subject_notes_dictating}" trigger="clicked"/>
+      </pill_button>
     </lv_obj>
+
+    <lv_textarea width="100%" flex_grow="1" placeholder_text="Type here, or tap Dictate and speak into the T5 mic..."
+                 style_radius="{radius_card}" style_pad_all="12">
+      <style name="style_card"/>
+      <style name="style_card_dark" enabled="{subject_theme_dark == 1}"/>
+    </lv_textarea>
+
+    <!-- live dictation state: 5 bars breathe while the mic is open -->
+    <lv_obj width="100%" height="64" flex_flow="row" style_flex_main_place="center" style_flex_cross_place="center" style_pad_column="6" scrollable="false" hidden="{subject_notes_dictating == 0}">
+      <style name="style_card"/>
+      <style name="style_card_dark" enabled="{subject_theme_dark == 1}"/>
+      <lv_image src="icon_mic" width="18" height="18" style_image_recolor_opa="100%" style_image_recolor="{col_coral}"/>
+      <lv_obj width="4" height="14" style_radius="{radius_pill}" style_border_width="0" style_bg_color="{col_coral}" style_bg_opa="100%"/>
+      <lv_obj width="4" height="22" style_radius="{radius_pill}" style_border_width="0" style_bg_color="{col_coral}" style_bg_opa="80%"/>
+      <lv_obj width="4" height="10" style_radius="{radius_pill}" style_border_width="0" style_bg_color="{col_coral}" style_bg_opa="100%"/>
+      <lv_obj width="4" height="26" style_radius="{radius_pill}" style_border_width="0" style_bg_color="{col_coral}" style_bg_opa="70%"/>
+      <lv_obj width="4" height="16" style_radius="{radius_pill}" style_border_width="0" style_bg_color="{col_coral}" style_bg_opa="90%"/>
+      <lv_label text="LISTENING">
+        <style name="style_txt_muted"/>
+      </lv_label>
+    </lv_obj>
+
+    <lv_label text="Speech-to-text runs on the bridge; notes stay on the board.">
+      <style name="style_txt_muted"/>
+    </lv_label>
   </view>
 </screen>

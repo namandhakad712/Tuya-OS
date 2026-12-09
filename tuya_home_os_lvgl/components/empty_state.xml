@@ -1,0 +1,30 @@
+<component>
+  <api>
+    <prop name="icon" type="image" default="icon_radar" help="Empty-state glyph"/>
+    <prop name="title" type="string" default="Nothing yet" help="Primary line"/>
+    <prop name="hint" type="string" default="Waiting for data" help="Secondary line"/>
+  </api>
+
+  <previews>
+    <preview name="empty" width="296" height="140" style_bg_color="0xF7F7F4"/>
+  </previews>
+
+  <view extends="lv_obj" width="100%" height="100%" flex_flow="column" style_flex_main_place="center" style_flex_cross_place="center" style_pad_row="8" style_pad_all="16" scrollable="false">
+    <style name="style_card"/>
+    <style name="style_card_dark" enabled="{subject_theme_dark == 1}"/>
+
+    <lv_obj width="52" height="52" flex_flow="row" style_flex_main_place="center" style_flex_cross_place="center" style_radius="{radius_pill}" clickable="false" scrollable="false">
+      <style name="style_subtle"/>
+      <style name="style_subtle_dark" enabled="{subject_theme_dark == 1}"/>
+      <lv_image src="{icon}" width="22" height="22" style_image_recolor_opa="100%" style_image_recolor="{subject_theme_dark == 1 ? 0x9898A6 : 0x91919C}"/>
+    </lv_obj>
+
+    <lv_label text="{title}">
+      <style name="style_txt_body"/>
+      <style name="style_txt_dark" enabled="{subject_theme_dark == 1}"/>
+    </lv_label>
+    <lv_label text="{hint}" width="100%" long_mode="wrap" style_text_align="center">
+      <style name="style_txt_muted"/>
+    </lv_label>
+  </view>
+</component>

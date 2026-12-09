@@ -31,7 +31,7 @@
     <lv_obj width="100%" height="content" flex_flow="row" style_flex_main_place="space_between" scrollable="false">
       <style name="style_clean"/>
       <pill_button label="Toggle LEDs" tone="cobalt" size="sm">
-        <set_subject_event subject="subject_led_io4" value="{!subject_led_io4}" trigger="clicked"/>
+        <set_subject_event subject="subject_led_on" value="{!subject_led_on}" trigger="clicked"/>
         <set_subject_event subject="subject_ai_reply" value="Toggled GPIO_04 LED on your Tuya T5 PCB!" trigger="clicked"/>
       </pill_button>
       <pill_button label="Start 25m" tone="ghost" size="sm">

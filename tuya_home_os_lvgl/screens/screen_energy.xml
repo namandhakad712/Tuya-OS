@@ -3,50 +3,25 @@
     <style name="style_scr"/>
     <style name="style_scr_dark" enabled="{subject_theme_dark == 1}"/>
 
-    <top_bar title="Energy" right_tag="LIVE"/>
+    <top_bar title="Energy" right_tag="NO METER"/>
 
-    <lv_obj width="100%" height="content" flex_flow="row" style_flex_cross_place="end" style_pad_column="6" scrollable="false">
-      <style name="style_clean"/>
-      <lv_label bind_text="{subject_energy_w}">
-        <style name="style_txt_hero"/>
-        <style name="style_txt_dark" enabled="{subject_theme_dark == 1}"/>
-      </lv_label>
-      <lv_label text="W NOW" style_text_color="{col_cobalt}" style_text_font="font_micro" style_pad_bottom="10"/>
-      <lv_obj width="content" height="content" flex_grow="1" scrollable="false" style_bg_opa="0"/>
-      <lv_label text="{'TODAY ' . (subject_energy_kwh10 / 10) . '.' . (subject_energy_kwh10 % 10) . ' kWh'}">
-        <style name="style_txt_sub"/>
-        <style name="style_txt_sub_dark" enabled="{subject_theme_dark == 1}"/>
-      </lv_label>
-    </lv_obj>
+    <empty_state icon="icon_zap" title="No power meter bound" hint="Bind a metering DP or a solar input; this screen stays empty until real watts exist."/>
 
-    <lv_obj width="100%" height="170" flex_flow="column" style_pad_all="10" style_pad_row="6" scrollable="false">
+    <lv_obj width="100%" height="190" flex_flow="column" style_pad_all="10" style_pad_row="6" scrollable="false">
       <style name="style_card"/>
       <style name="style_card_dark" enabled="{subject_theme_dark == 1}"/>
       <lv_label text="POWER DRAW • 24H">
         <style name="style_txt_cobalt"/>
       </lv_label>
-      <lv_chart width="100%" flex_grow="1" type="bar" point_count="12"
-                hor_div_line_count="3" ver_div_line_count="0"
-                style_bg_opa="0" style_border_width="0" style_pad_all="0" style_pad_column="3">
-        <style name="style_clean"/>
-        <lv_chart-series color="0x294BFF" axis="primary_y" values="12 9 8 10 14 18 22 26 24 20 16 13"/>
-        <lv_chart-axis axis="primary_y" min_value="0" max_value="30"/>
-      </lv_chart>
-      <lv_scale width="100%" height="16" mode="horizontal_bottom"
+      <lv_label text="—" align="center" style_text_color="{col_muted_light}" style_text_font="font_serif_32"/>
+      <lv_scale width="100%" flex_grow="1" mode="horizontal_bottom"
                 total_tick_count="5" major_tick_every="1" label_show="true"
                 text_src="'00' '06' '12' '18' '24'"
                 style_line_width="1" style_line_color="{col_border_light}" style_text_font-indicator="font_micro" style_text_color-indicator="{col_muted_light}"/>
     </lv_obj>
 
-    <lv_obj width="100%" height="content" flex_flow="row" style_flex_main_place="space_between" scrollable="false">
-      <style name="style_clean"/>
-      <editorial_stat_card kicker="PEAK" value_text="26 W" footer="18:00" accent="coral"/>
-      <editorial_stat_card kicker="LOW" value_text="8 W" footer="03:00" accent="emerald"/>
-    </lv_obj>
-
-    <lv_label text="Sampled by the Altare bridge, stored as subjects">
+    <lv_label text="Charts render only after a data source is connected — no invented numbers.">
       <style name="style_txt_muted"/>
     </lv_label>
-
   </view>
 </screen>

@@ -3,50 +3,46 @@
     <style name="style_scr"/>
     <style name="style_scr_dark" enabled="{subject_theme_dark == 1}"/>
 
-    <top_bar title="LED Studio" right_tag="{'PWM ' . subject_led_pwm . '%'}"/>
+    <top_bar title="Indicator LED" right_tag="T5-AI"/>
 
-    <!-- Live LED orb with mode-specific animation -->
-    <lv_obj width="100%" height="136" flex_flow="column" style_flex_main_place="center" style_flex_cross_place="center" style_pad_all="0" scrollable="false">
+    <!-- the one real LED: onboard GPIO 9, active high -->
+    <lv_obj width="100%" height="150" flex_flow="column" style_flex_main_place="center" style_flex_cross_place="center" style_pad_all="0" scrollable="false">
       <style name="style_card"/>
       <style name="style_card_dark" enabled="{subject_theme_dark == 1}"/>
 
-      <led_orb on="{subject_led_io4}" color="0x10B981" pulse="none" hidden="{subject_led_mode != 0}"/>
-      <led_orb on="{subject_led_io4}" color="0x10B981" pulse="blink" hidden="{subject_led_mode != 1}"/>
-      <led_orb on="{subject_led_io4}" color="0x10B981" pulse="chase" hidden="{subject_led_mode != 2}"/>
-      <led_orb on="{subject_led_io4}" color="0x10B981" pulse="soothe" hidden="{subject_led_mode != 3}"/>
+      <led_orb on="{subject_led_on}" color="{col_emerald}" pulse="none" hidden="{subject_led_mode != 0}"/>
+      <led_orb on="{subject_led_on}" color="{col_emerald}" pulse="soothe" hidden="{subject_led_mode != 1}"/>
+      <led_orb on="{subject_led_on}" color="{col_coral}" pulse="blink" hidden="{subject_led_mode != 2}"/>
+      <led_orb on="{subject_led_on}" color="{col_cobalt}" pulse="chase" hidden="{subject_led_mode != 3}"/>
 
-      <lv_label text="D1 / IO4 • 480MHz" align="bottom_mid" y="-4">
+      <lv_label text="GPIO 9 • ACTIVE HIGH" align="bottom_mid" y="-6">
         <style name="style_txt_muted"/>
       </lv_label>
     </lv_obj>
 
-    <!-- Animation mode segmented pills -->
+    <!-- friendly modes, no PCB jargon -->
     <lv_obj width="100%" height="30" flex_flow="row" style_flex_main_place="space_between" scrollable="false">
       <style name="style_clean"/>
       <pill_button label="Solid" tone="{subject_led_mode == 0 ? 'jet' : 'ghost'}" size="sm">
         <set_subject_event subject="subject_led_mode" value="0" trigger="clicked"/>
       </pill_button>
-      <pill_button label="Blink" tone="{subject_led_mode == 1 ? 'jet' : 'ghost'}" size="sm">
+      <pill_button label="Breathe" tone="{subject_led_mode == 1 ? 'jet' : 'ghost'}" size="sm">
         <set_subject_event subject="subject_led_mode" value="1" trigger="clicked"/>
       </pill_button>
-      <pill_button label="Chase" tone="{subject_led_mode == 2 ? 'jet' : 'ghost'}" size="sm">
+      <pill_button label="Blink" tone="{subject_led_mode == 2 ? 'jet' : 'ghost'}" size="sm">
         <set_subject_event subject="subject_led_mode" value="2" trigger="clicked"/>
       </pill_button>
-      <pill_button label="Soothe" tone="{subject_led_mode == 3 ? 'jet' : 'ghost'}" size="sm">
+      <pill_button label="Heartbeat" tone="{subject_led_mode == 3 ? 'jet' : 'ghost'}" size="sm">
         <set_subject_event subject="subject_led_mode" value="3" trigger="clicked"/>
       </pill_button>
     </lv_obj>
 
-    <!-- Channel rows -->
-    <lv_obj width="100%" height="152" flex_flow="column" style_pad_row="4" scrollable="false">
-      <style name="style_clean"/>
-      <led_channel_row label="D1 / IO4" color="0x10B981" target="subject_led_io4"/>
-      <led_channel_row label="D2 / IO7" color="0x294BFF" target="subject_led_io7"/>
-      <led_channel_row label="D3 / IO12" color="0xEAB308" target="subject_led_io12"/>
-      <led_channel_row label="RGB / PWM" color="0xFF6B35" target="subject_led_rgb"/>
-    </lv_obj>
+    <emerald_switch title="Indicator LED" subtitle="Onboard • GPIO 9" target="subject_led_on"/>
 
-    <setting_slider_row title="PWM Duty" target="subject_led_pwm" min_val="10" max_val="100"/>
+    <setting_slider_row title="Brightness" target="subject_led_level" min_val="5" max_val="100"/>
 
+    <lv_label text="One LED on this board — what the firmware can actually drive." width="100%" long_mode="wrap">
+      <style name="style_txt_muted"/>
+    </lv_label>
   </view>
 </screen>
