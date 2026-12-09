@@ -3,27 +3,30 @@ list(
   LV_EDITOR_PROJECT_SOURCES
   ${CMAKE_CURRENT_LIST_DIR}/components/agenda_row_gen.c
   ${CMAKE_CURRENT_LIST_DIR}/components/ai_orb_stage_gen.c
+  ${CMAKE_CURRENT_LIST_DIR}/components/app_rail_gen.c
   ${CMAKE_CURRENT_LIST_DIR}/components/app_squircle_gen.c
   ${CMAKE_CURRENT_LIST_DIR}/components/bayer_wallpaper_gen.c
-  ${CMAKE_CURRENT_LIST_DIR}/components/bottom_dock_gen.c
   ${CMAKE_CURRENT_LIST_DIR}/components/calc_key_gen.c
   ${CMAKE_CURRENT_LIST_DIR}/components/editorial_stat_card_gen.c
   ${CMAKE_CURRENT_LIST_DIR}/components/emerald_switch_gen.c
-  ${CMAKE_CURRENT_LIST_DIR}/components/led_channel_row_gen.c
+  ${CMAKE_CURRENT_LIST_DIR}/components/empty_state_gen.c
+  ${CMAKE_CURRENT_LIST_DIR}/components/face_flip_gen.c
+  ${CMAKE_CURRENT_LIST_DIR}/components/face_metal_gen.c
+  ${CMAKE_CURRENT_LIST_DIR}/components/face_orrery_gen.c
+  ${CMAKE_CURRENT_LIST_DIR}/components/face_rabbit_gen.c
+  ${CMAKE_CURRENT_LIST_DIR}/components/face_solar_gen.c
+  ${CMAKE_CURRENT_LIST_DIR}/components/face_thermal_gen.c
   ${CMAKE_CURRENT_LIST_DIR}/components/led_orb_gen.c
   ${CMAKE_CURRENT_LIST_DIR}/components/lock_clock_face_gen.c
   ${CMAKE_CURRENT_LIST_DIR}/components/matrix_equalizer_gen.c
-  ${CMAKE_CURRENT_LIST_DIR}/components/nav_strip_gen.c
-  ${CMAKE_CURRENT_LIST_DIR}/components/news_dispatch_card_gen.c
-  ${CMAKE_CURRENT_LIST_DIR}/components/note_card_gen.c
-  ${CMAKE_CURRENT_LIST_DIR}/components/pcb_led_node_gen.c
   ${CMAKE_CURRENT_LIST_DIR}/components/pill_button_gen.c
   ${CMAKE_CURRENT_LIST_DIR}/components/pomo_dial_arc_gen.c
-  ${CMAKE_CURRENT_LIST_DIR}/components/rf_radar_blip_gen.c
+  ${CMAKE_CURRENT_LIST_DIR}/components/radar_sweep_gen.c
   ${CMAKE_CURRENT_LIST_DIR}/components/setting_slider_row_gen.c
   ${CMAKE_CURRENT_LIST_DIR}/components/split_curtain_dimmer_gen.c
   ${CMAKE_CURRENT_LIST_DIR}/components/status_island_gen.c
   ${CMAKE_CURRENT_LIST_DIR}/components/top_bar_gen.c
+  ${CMAKE_CURRENT_LIST_DIR}/components/watch_dial_gen.c
   ${CMAKE_CURRENT_LIST_DIR}/fonts/font_body_14_data.c
   ${CMAKE_CURRENT_LIST_DIR}/fonts/font_body_16_data.c
   ${CMAKE_CURRENT_LIST_DIR}/fonts/font_h3_data.c
@@ -48,19 +51,30 @@ list(
   ${CMAKE_CURRENT_LIST_DIR}/images/icon_thermometer_data.c
   ${CMAKE_CURRENT_LIST_DIR}/images/icon_timer_data.c
   ${CMAKE_CURRENT_LIST_DIR}/images/icon_zap_data.c
+  ${CMAKE_CURRENT_LIST_DIR}/images/photo_1_data.c
+  ${CMAKE_CURRENT_LIST_DIR}/images/photo_2_data.c
+  ${CMAKE_CURRENT_LIST_DIR}/images/photo_3_data.c
   ${CMAKE_CURRENT_LIST_DIR}/screens/screen_ai_rabbit_gen.c
   ${CMAKE_CURRENT_LIST_DIR}/screens/screen_browser_gen.c
   ${CMAKE_CURRENT_LIST_DIR}/screens/screen_calc_gen.c
   ${CMAKE_CURRENT_LIST_DIR}/screens/screen_calendar_gen.c
   ${CMAKE_CURRENT_LIST_DIR}/screens/screen_climate_gen.c
+  ${CMAKE_CURRENT_LIST_DIR}/screens/screen_confirm_gen.c
   ${CMAKE_CURRENT_LIST_DIR}/screens/screen_dimmer_gen.c
+  ${CMAKE_CURRENT_LIST_DIR}/screens/screen_energy_gen.c
   ${CMAKE_CURRENT_LIST_DIR}/screens/screen_home_2_gen.c
+  ${CMAKE_CURRENT_LIST_DIR}/screens/screen_home_3_gen.c
+  ${CMAKE_CURRENT_LIST_DIR}/screens/screen_home_4_gen.c
   ${CMAKE_CURRENT_LIST_DIR}/screens/screen_home_gen.c
   ${CMAKE_CURRENT_LIST_DIR}/screens/screen_lock_gen.c
+  ${CMAKE_CURRENT_LIST_DIR}/screens/screen_news_gen.c
   ${CMAKE_CURRENT_LIST_DIR}/screens/screen_notes_gen.c
+  ${CMAKE_CURRENT_LIST_DIR}/screens/screen_paint_gen.c
   ${CMAKE_CURRENT_LIST_DIR}/screens/screen_pcb_led_gen.c
+  ${CMAKE_CURRENT_LIST_DIR}/screens/screen_quick_gen.c
   ${CMAKE_CURRENT_LIST_DIR}/screens/screen_radar_gen.c
   ${CMAKE_CURRENT_LIST_DIR}/screens/screen_settings_gen.c
+  ${CMAKE_CURRENT_LIST_DIR}/screens/screen_stand_gen.c
   ${CMAKE_CURRENT_LIST_DIR}/screens/screen_timer_gen.c
   ${CMAKE_CURRENT_LIST_DIR}/tuya_home_os_gen.c
   ${CMAKE_CURRENT_LIST_DIR}/tuya_home_os.c)
