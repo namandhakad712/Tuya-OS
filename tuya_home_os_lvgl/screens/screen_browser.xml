@@ -90,6 +90,5 @@
     <lv_label text="Full web pages render in the Altare Cloud Browser">
       <style name="style_txt_muted"/>
     </lv_label>
-    <nav_strip/>
   </view>
 </screen>

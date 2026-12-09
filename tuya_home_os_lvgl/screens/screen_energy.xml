@@ -48,6 +48,5 @@
       <style name="style_txt_muted"/>
     </lv_label>
 
-    <nav_strip/>
   </view>
 </screen>

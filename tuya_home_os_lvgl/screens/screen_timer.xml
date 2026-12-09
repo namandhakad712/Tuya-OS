@@ -37,6 +37,5 @@
     </lv_obj>
 
     <matrix_equalizer title="Focus Intensity" level_subj="subject_pomo_min"/>
-    <nav_strip/>
   </view>
 </screen>

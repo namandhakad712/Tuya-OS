@@ -19,6 +19,5 @@
         <style name="style_card_dark" enabled="{subject_theme_dark == 1}"/>
       </lv_textarea>
     </lv_obj>
-    <nav_strip/>
   </view>
 </screen>

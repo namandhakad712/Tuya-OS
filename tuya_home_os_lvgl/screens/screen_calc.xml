@@ -47,6 +47,5 @@
       <calc_key label="=" kind="eq"/>
     </lv_obj>
 
-    <nav_strip/>
   </view>
 </screen>

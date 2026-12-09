@@ -39,6 +39,5 @@
         <set_subject_event subject="subject_ai_reply" value="25-minute Focus Pomodoro started!" trigger="clicked"/>
       </pill_button>
     </lv_obj>
-    <nav_strip/>
   </view>
 </screen>

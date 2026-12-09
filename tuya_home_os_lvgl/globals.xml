@@ -157,6 +157,12 @@
 		<data name="icon_mic" src_path="images/icons/mic.png" color_format="argb8888"/>
 		<convert src="images/icons/svg/sun.svg" dest="images/icons/sun.png" width="22" color_format="argb8888"/>
 		<data name="icon_sun" src_path="images/icons/sun.png" color_format="argb8888"/>
+		<convert src="images/photos/slide1.jpg" dest="images/photos/slide1.png" width="240" color_format="rgb565"/>
+		<data name="photo_1" src_path="images/photos/slide1.png" color_format="rgb565"/>
+		<convert src="images/photos/slide2.jpg" dest="images/photos/slide2.png" width="240" color_format="rgb565"/>
+		<data name="photo_2" src_path="images/photos/slide2.png" color_format="rgb565"/>
+		<convert src="images/photos/slide3.jpg" dest="images/photos/slide3.png" width="240" color_format="rgb565"/>
+		<data name="photo_3" src_path="images/photos/slide3.png" color_format="rgb565"/>
 	</images>
 
 	<!-- ==================================================================
@@ -251,6 +257,10 @@
 		<string name="subject_news_body" value="Dispatch pulled from Hacker News by the Altare bridge. Tap a story to read it here." />
 		<int name="subject_energy_w" value="184" min_value="0" max_value="5000" />
 		<int name="subject_energy_kwh10" value="1420" min_value="0" max_value="100000" />
+
+		<string name="subject_quote" value="Simplicity is the soul of efficiency." />
+		<string name="subject_quote_author" value="AUSTIN FREEMAN" />
+		<int name="subject_lock_photo_idx" value="0" min_value="0" max_value="3" />
 		<string name="subject_date_str" value="WED • 09 DEC" />
 	</subjects>
 
@@ -489,5 +499,12 @@
 
 		<!-- tactile press: iOS-style scale down (LVGL 9.1 safe) -->
 		<style name="style_press" transform_scale_x="236" transform_scale_y="236" transform_pivot_x="50%" transform_pivot_y="50%" opa="96%"/>
+
+		<!-- TYPE HIERARCHY: display 96 / h1 64 / h2 32 / body / caption -->
+		<style name="style_txt_display" text_font="font_serif_96" text_letter_space="-6"/>
+		<style name="style_txt_h1" text_font="font_serif_64" text_letter_space="-2"/>
+		<style name="style_txt_h2" text_font="font_serif_32"/>
+		<style name="style_txt_caption" text_font="font_micro" text_letter_space="3" text_color="{col_muted_light}"/>
+		<style name="style_txt_caption_dark" text_color="{col_muted_dark}"/>
 	</styles>
 </globals>

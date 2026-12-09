@@ -63,6 +63,5 @@
                 style_line_width="1" style_line_color="{col_border_light}" style_text_font-indicator="font_micro" style_text_color-indicator="{col_muted_light}"/>
     </lv_obj>
 
-    <nav_strip/>
   </view>
 </screen>

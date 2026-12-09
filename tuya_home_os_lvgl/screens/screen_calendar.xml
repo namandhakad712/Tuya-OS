@@ -22,6 +22,5 @@
       <agenda_row time="19:00" title="Tuya T5 LVGL Flash" rail_color="0x294BFF"/>
       <agenda_row time="21:15" title="PCB GPIO Bench Test" rail_color="0x10B981"/>
     </lv_obj>
-    <nav_strip/>
   </view>
 </screen>

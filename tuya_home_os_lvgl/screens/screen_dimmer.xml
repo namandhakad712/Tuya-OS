@@ -22,6 +22,5 @@
     </lv_obj>
 
     <emerald_switch title="Master Ceiling Light" subtitle="Matter / Tuya Dimmer" target="subject_living_on"/>
-    <nav_strip/>
   </view>
 </screen>

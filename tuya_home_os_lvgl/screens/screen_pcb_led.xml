@@ -48,6 +48,5 @@
 
     <setting_slider_row title="PWM Duty" target="subject_led_pwm" min_val="10" max_val="100"/>
 
-    <nav_strip/>
   </view>
 </screen>
