@@ -31,12 +31,33 @@ def load(path):
         return f.read()
 
 
+def duplicate_variant_options(root):
+    """Two components sharing an option name make a bare option reference ambiguous."""
+    owners = {}
+    dups = {}
+    for path in glob.glob(os.path.join(root, "components", "*.xml")):
+        xml = load(path)
+        for m in re.finditer(r'<variant\s+name="([^"]+)"\s+options="([^"]+)"', xml):
+            for opt in m.group(2).split():
+                if opt in owners and owners[opt] != os.path.basename(path):
+                    dups.setdefault(opt, {owners[opt]}).add(os.path.basename(path))
+                owners[opt] = os.path.basename(path)
+    return dups
+
+
 def main():
     globals_xml = load(os.path.join(ROOT, "globals.xml"))
     global_styles = set(STYLE_DEF.findall(globals_xml))
     fonts = set(re.findall(r'<bin\s+name="([^"]+)"', globals_xml)) | set(
         re.findall(r'<tiny_ttf\s+name="([^"]+)"', globals_xml)
     )
+
+    dups = duplicate_variant_options(ROOT)
+    if dups:
+        print("DUPLICATE VARIANT OPTIONS (ambiguous bare references):")
+        for opt, files in sorted(dups.items()):
+            print(f"  {opt}: {', '.join(sorted(files))}")
+        print()
 
     problems = 0
     rows = []
@@ -77,7 +98,7 @@ def main():
     print()
     total_hex = sum(n for _, n, _ in rows)
     print(f"files: {len(rows)}   raw hex: {total_hex}   flagged: {problems}")
-    return 1 if problems else 0
+    return 1 if (problems or dups) else 0
 
 
 if __name__ == "__main__":

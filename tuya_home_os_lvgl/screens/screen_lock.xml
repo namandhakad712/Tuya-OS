@@ -29,7 +29,7 @@
       </lv_obj>
 
       <!-- Center Clock Face &amp; Status Pills -->
-      <lock_clock_face face="{(subject_lock_clock_style == 1 ? mono : (subject_lock_clock_style == 2 ? compact : (subject_lock_clock_style == 3 ? stacked : (subject_lock_clock_style == 4 ? rail : (subject_lock_clock_style == 5 ? minimal : (subject_lock_clock_style == 6 ? dial : (subject_lock_clock_style == 7 ? bauhaus : (subject_lock_clock_style == 8 ? solar : (subject_lock_clock_style == 9 ? metal : (subject_lock_clock_style == 10 ? rabbit : (subject_lock_clock_style == 11 ? flip : (subject_lock_clock_style == 12 ? thermal : (subject_lock_clock_style == 13 ? orrery : editorial)))))))))))))}"/>
+      <lock_clock_face face="{(subject_lock_clock_style == 1 ? mono : (subject_lock_clock_style == 2 ? compact : (subject_lock_clock_style == 3 ? stacked : (subject_lock_clock_style == 4 ? rail : (subject_lock_clock_style == 5 ? minimal : (subject_lock_clock_style == 6 ? dial : (subject_lock_clock_style == 7 ? bauhaus : (subject_lock_clock_style == 8 ? solar : (subject_lock_clock_style == 9 ? metal : (subject_lock_clock_style == 10 ? mascot : (subject_lock_clock_style == 11 ? flip : (subject_lock_clock_style == 12 ? pulse : (subject_lock_clock_style == 13 ? orrery : editorial)))))))))))))}"/>
 
       <!-- Bottom Wallpaper Switcher + Unlock Bar -->
       <lv_obj width="100%" height="content" flex_flow="column" style_pad_row="8" scrollable="false">

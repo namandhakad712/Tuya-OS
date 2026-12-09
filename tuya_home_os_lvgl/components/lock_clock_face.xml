@@ -1,7 +1,7 @@
 <component>
   <api>
     <variants>
-      <variant name="face" options="editorial mono compact stacked rail minimal dial bauhaus solar metal rabbit flip thermal orrery" default="editorial"/>
+      <variant name="face" options="editorial mono compact stacked rail minimal dial bauhaus solar metal mascot flip pulse orrery" default="editorial"/>
     </variants>
   </api>
 
@@ -113,7 +113,7 @@
     </lv_obj>
 
     <!-- 11 rabbit mascot -->
-    <lv_obj width="100%" height="content" scrollable="false" hidden="{face != rabbit}">
+    <lv_obj width="100%" height="content" scrollable="false" hidden="{face != mascot}">
       <style name="style_clean"/>
       <face_rabbit/>
     </lv_obj>
@@ -125,7 +125,7 @@
     </lv_obj>
 
     <!-- 13 oled thermal pulse -->
-    <lv_obj width="100%" height="content" scrollable="false" hidden="{face != thermal}">
+    <lv_obj width="100%" height="content" scrollable="false" hidden="{face != pulse}">
       <style name="style_clean"/>
       <face_thermal/>
     </lv_obj>
