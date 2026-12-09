@@ -958,7 +958,7 @@ static void radar_build(void)
         lv_canvas_set_buffer(cv, s_rf_buf, 296, 232, LV_COLOR_FORMAT_RGB565);
         lv_obj_set_size(cv, 296, 232);
         lv_obj_set_pos(cv, 1, 8);
-        lv_obj_add_flag(cv, LV_OBJ_FLAG_CLICKABLE);
+        lv_obj_set_clickable(cv, true);
         lv_obj_add_event_cb(cv, on_rf_cv, LV_EVENT_CLICKED, NULL);
         s_rf_cv = cv;
     }
@@ -1136,7 +1136,7 @@ static void paint_build(void)
         lv_canvas_set_buffer(cv, s_pt_buf, PT_W, PT_H, LV_COLOR_FORMAT_RGB565);
         lv_obj_set_size(cv, PT_W, PT_H);
         lv_obj_set_pos(cv, 1, 5);
-        lv_obj_add_flag(cv, LV_OBJ_FLAG_CLICKABLE);
+        lv_obj_set_clickable(cv, true);
         lv_obj_add_event_cb(cv, on_pt_touch, LV_EVENT_ALL, NULL);
         s_pt_cv = cv;
         lv_obj_invalidate(cv);
