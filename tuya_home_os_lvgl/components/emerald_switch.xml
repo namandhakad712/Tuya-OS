@@ -25,6 +25,6 @@
       </lv_label>
     </lv_obj>
 
-    <lv_switch width="42" height="22" bind_checked="target" style_bg_color="0xCECEC5" style_bg_color-indicator-checked="{col_emerald}" style_bg_color-knob="0xFFFFFF"/>
+    <lv_switch width="42" height="22" bind_checked="{target}" style_bg_color="0xCECEC5" style_bg_color-indicator-checked="{col_emerald}" style_bg_color-knob="0xFFFFFF"/>
   </view>
 </component>

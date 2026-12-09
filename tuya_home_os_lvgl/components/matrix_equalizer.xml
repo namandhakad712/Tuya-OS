@@ -27,7 +27,7 @@
       </lv_label>
       <lv_obj width="content" height="content" flex_flow="row" style_pad_column="2" style_flex_cross_place="center" clickable="false" scrollable="false">
         <style name="style_clean"/>
-        <lv_label bind_text="level_subj">
+        <lv_label bind_text="{level_subj}">
           <style name="style_txt_cobalt"/>
         </lv_label>
         <lv_label text="%">
@@ -39,42 +39,42 @@
     <!-- 8 vertical meters: each fills fully once the level crosses its threshold -->
     <lv_obj width="100%" height="26" flex_flow="row" style_flex_main_place="space_between" style_flex_cross_place="end" clickable="false" scrollable="false">
       <style name="style_clean"/>
-      <lv_bar orientation="vertical" width="28" height="8"  min_value="0" max_value="12" bind_value="level_subj" clickable="false">
+      <lv_bar orientation="vertical" width="28" height="8"  min_value="0" max_value="12" bind_value="{level_subj}" clickable="false">
         <style name="style_eq_track"/>
         <style name="style_eq_track_dark" enabled="{subject_theme_dark == 1}"/>
         <style name="style_eq_fill" selector="indicator"/>
       </lv_bar>
-      <lv_bar orientation="vertical" width="28" height="11" min_value="0" max_value="25" bind_value="level_subj" clickable="false">
+      <lv_bar orientation="vertical" width="28" height="11" min_value="0" max_value="25" bind_value="{level_subj}" clickable="false">
         <style name="style_eq_track"/>
         <style name="style_eq_track_dark" enabled="{subject_theme_dark == 1}"/>
         <style name="style_eq_fill" selector="indicator"/>
       </lv_bar>
-      <lv_bar orientation="vertical" width="28" height="14" min_value="0" max_value="37" bind_value="level_subj" clickable="false">
+      <lv_bar orientation="vertical" width="28" height="14" min_value="0" max_value="37" bind_value="{level_subj}" clickable="false">
         <style name="style_eq_track"/>
         <style name="style_eq_track_dark" enabled="{subject_theme_dark == 1}"/>
         <style name="style_eq_fill" selector="indicator"/>
       </lv_bar>
-      <lv_bar orientation="vertical" width="28" height="17" min_value="0" max_value="50" bind_value="level_subj" clickable="false">
+      <lv_bar orientation="vertical" width="28" height="17" min_value="0" max_value="50" bind_value="{level_subj}" clickable="false">
         <style name="style_eq_track"/>
         <style name="style_eq_track_dark" enabled="{subject_theme_dark == 1}"/>
         <style name="style_eq_fill" selector="indicator"/>
       </lv_bar>
-      <lv_bar orientation="vertical" width="28" height="20" min_value="0" max_value="62" bind_value="level_subj" clickable="false">
+      <lv_bar orientation="vertical" width="28" height="20" min_value="0" max_value="62" bind_value="{level_subj}" clickable="false">
         <style name="style_eq_track"/>
         <style name="style_eq_track_dark" enabled="{subject_theme_dark == 1}"/>
         <style name="style_eq_fill" selector="indicator"/>
       </lv_bar>
-      <lv_bar orientation="vertical" width="28" height="22" min_value="0" max_value="75" bind_value="level_subj" clickable="false">
+      <lv_bar orientation="vertical" width="28" height="22" min_value="0" max_value="75" bind_value="{level_subj}" clickable="false">
         <style name="style_eq_track"/>
         <style name="style_eq_track_dark" enabled="{subject_theme_dark == 1}"/>
         <style name="style_eq_fill" selector="indicator"/>
       </lv_bar>
-      <lv_bar orientation="vertical" width="28" height="24" min_value="0" max_value="87" bind_value="level_subj" clickable="false">
+      <lv_bar orientation="vertical" width="28" height="24" min_value="0" max_value="87" bind_value="{level_subj}" clickable="false">
         <style name="style_eq_track"/>
         <style name="style_eq_track_dark" enabled="{subject_theme_dark == 1}"/>
         <style name="style_eq_fill_hot" selector="indicator"/>
       </lv_bar>
-      <lv_bar orientation="vertical" width="28" height="26" min_value="0" max_value="95" bind_value="level_subj" clickable="false">
+      <lv_bar orientation="vertical" width="28" height="26" min_value="0" max_value="95" bind_value="{level_subj}" clickable="false">
         <style name="style_eq_track"/>
         <style name="style_eq_track_dark" enabled="{subject_theme_dark == 1}"/>
         <style name="style_eq_fill_hot" selector="indicator"/>
