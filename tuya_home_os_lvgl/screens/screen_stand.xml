@@ -1,0 +1,44 @@
+<screen permanent="true">
+  <view name="screen_stand" flex_flow="column" style_flex_main_place="space_between" scrollable="false">
+    <style name="style_scr"/>
+    <style name="style_scr_dark" enabled="{subject_theme_dark == 1}"/>
+
+    <top_bar title="Smart Stand" right_tag="DESK MODE"/>
+
+    <!-- QR plate -->
+    <lv_obj width="100%" flex_grow="1" flex_flow="column" style_flex_main_place="center" style_flex_cross_place="center" style_pad_row="10" scrollable="false">
+      <style name="style_card"/>
+      <style name="style_card_dark" enabled="{subject_theme_dark == 1}"/>
+
+      <lv_obj width="188" height="188" flex_flow="row" style_flex_main_place="center" style_flex_cross_place="center"
+              style_bg_color="0xFFFFFF" style_bg_opa="100%" style_radius="14" style_border_width="0" style_pad_all="10" scrollable="false">
+        <lv_qrcode size="168" quiet_zone="true" data="WIFI:T:WPA;S:Tuya-Studio;P:t5ai-480;H:false;;" hidden="{subject_stand_mode != 0}"/>
+        <lv_qrcode size="168" quiet_zone="true" data="upi://pay?pa=naman@upi&amp;pn=Tuya%20OS&amp;cu=INR" hidden="{subject_stand_mode != 1}"/>
+        <lv_qrcode size="168" quiet_zone="true" data="https://namandhakad712.github.io/Tuya-OS/" hidden="{subject_stand_mode != 2}"/>
+      </lv_obj>
+
+      <lv_label text="{subject_stand_mode == 0 ? 'JOIN THE WI-FI' : (subject_stand_mode == 1 ? 'UPI PAYMENT' : 'PROJECT DOCS')}">
+        <style name="style_txt_body"/>
+        <style name="style_txt_dark" enabled="{subject_theme_dark == 1}"/>
+      </lv_label>
+      <lv_label text="SCAN WITH YOUR PHONE CAMERA">
+        <style name="style_txt_muted"/>
+      </lv_label>
+    </lv_obj>
+
+    <lv_obj width="100%" height="content" flex_flow="row" style_flex_main_place="space_between" style_pad_column="8" scrollable="false">
+      <style name="style_clean"/>
+      <pill_button label="Wi-Fi" tone="{subject_stand_mode == 0 ? 'jet' : 'ghost'}" size="sm">
+        <set_subject_event subject="subject_stand_mode" value="0" trigger="clicked"/>
+      </pill_button>
+      <pill_button label="UPI" tone="{subject_stand_mode == 1 ? 'jet' : 'ghost'}" size="sm">
+        <set_subject_event subject="subject_stand_mode" value="1" trigger="clicked"/>
+      </pill_button>
+      <pill_button label="Docs" tone="{subject_stand_mode == 2 ? 'jet' : 'ghost'}" size="sm">
+        <set_subject_event subject="subject_stand_mode" value="2" trigger="clicked"/>
+      </pill_button>
+    </lv_obj>
+
+    <nav_strip/>
+  </view>
+</screen>

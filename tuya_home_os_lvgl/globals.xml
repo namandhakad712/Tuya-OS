@@ -238,6 +238,7 @@
 		/>
 		<string name="subject_calc_expr" value="5 + 6" />
 		<string name="subject_calc_display" value="11" />
+		<int name="subject_stand_mode" value="0" min_value="0" max_value="2" />
 		<int name="subject_muted" value="0" min_value="0" max_value="1" />
 		<int name="subject_time_24h" value="0" min_value="0" max_value="1" />
 		<string name="subject_hh" value="10" />
@@ -473,5 +474,11 @@
 
 		<style name="style_txt_clock_96" text_font="font_serif_96" text_letter_space="-6"/>
 		<style name="style_txt_clock_colon" text_font="font_serif_32" text_color="{col_cobalt}"/>
+
+		<!-- frosted glass (LVGL 9.6 blur_backdrop) -->
+		<style name="style_glass" bg_color="0xFFFFFF" bg_opa="26%" radius="{radius_card}" border_width="1" border_color="0xFFFFFF" border_opa="30%" pad_all="12" blur_backdrop="true" blur_radius="16"/>
+		<style name="style_glass_dark" bg_color="0x0E0E12" bg_opa="62%"/>
+
+		<style name="style_float" shadow_width="18" shadow_opa="18%" shadow_offset_y="6" shadow_color="0x111113"/>
 	</styles>
 </globals>

@@ -3,6 +3,7 @@
     <style name="style_scr"/>
     <style name="style_scr_dark" enabled="{subject_theme_dark == 1}"/>
     <screen_load_event screen="screen_home_2" trigger="gesture_left" anim_type="move_left" duration="240"/>
+    <screen_load_event screen="screen_quick" trigger="gesture_down" anim_type="over_top" duration="240"/>
 
     <lv_obj width="100%" flex_grow="1" flex_flow="row" style_flex_main_place="space_between" style_flex_cross_place="center" scrollable="false">
       <style name="style_clean"/>
