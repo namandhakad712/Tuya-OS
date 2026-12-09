@@ -1,0 +1,34 @@
+<component>
+  <api>
+    <prop name="accent" type="color" default="0x6E82FF" help="Major tick + hand accent"/>
+  </api>
+
+  <previews>
+    <preview name="dial" width="220" height="220" style_bg_color="0x050507"/>
+  </previews>
+
+  <styles>
+    <style name="style_dial" bg_color="0x0A0A0D" bg_opa="100%" radius="{radius_pill}" border_width="1" border_color="0x2A2A32"/>
+    <style name="style_dial_track" line_width="1" line_color="0x3A3A44" line_opa="100%"/>
+    <style name="style_dial_minor" line_width="1" line_color="0x9898A6" line_opa="70%" length="6"/>
+    <style name="style_dial_major" line_width="2" line_color="{accent}" line_opa="100%" length="10"/>
+  </styles>
+
+  <view extends="lv_obj" width="200" height="200" style_pad_all="0" scrollable="false">
+    <style name="style_dial"/>
+    <style name="style_card_pressed" selector="pressed"/>
+
+    <lv_scale width="184" height="184" align="center" mode="round_inner"
+              total_tick_count="60" major_tick_every="5" label_show="false"
+              angle_range="270" rotation="135" min_value="0" max_value="60">
+      <style name="style_dial_track"/>
+      <style name="style_dial_minor" selector="items"/>
+      <style name="style_dial_major" selector="indicator"/>
+    </lv_scale>
+
+    <lv_obj width="6" height="6" align="top_mid" y="14" style_radius="{radius_pill}" style_border_width="0" style_bg_color="{accent}" style_bg_opa="100%"/>
+
+    <lv_label text="{subject_time_str}" align="center" y="-10" style_text_color="0xFFFFFF" style_text_font="font_serif_64"/>
+    <lv_label text="{subject_date_str}" align="center" y="34" style_text_color="0x9898A6" style_text_font="font_micro" style_text_letter_space="2"/>
+  </view>
+</component>

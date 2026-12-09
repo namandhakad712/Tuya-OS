@@ -1,7 +1,7 @@
 <component>
   <api>
     <variants>
-      <variant name="face" options="editorial mono compact stacked rail minimal" default="editorial"/>
+      <variant name="face" options="editorial mono compact stacked rail minimal dial bauhaus" default="editorial"/>
     </variants>
   </api>
 
@@ -75,6 +75,29 @@
       <style name="style_clean"/>
       <lv_label text="{subject_time_str}" style_text_color="0xFFFFFF" style_text_font="font_serif_64"/>
       <lv_label text="{subject_date_str}" style_text_color="0x5C5C68" style_text_font="font_micro" style_text_letter_space="3"/>
+    </lv_obj>
+
+    <!-- 07 dial: real watch face with 60 ticks -->
+    <lv_obj width="100%" height="content" flex_flow="column" style_flex_cross_place="center" style_pad_row="6" scrollable="false" hidden="{face != dial}">
+      <style name="style_clean"/>
+      <watch_dial accent="0x6E82FF"/>
+    </lv_obj>
+
+    <!-- 08 bauhaus: type + bar rhythm -->
+    <lv_obj width="100%" height="content" flex_flow="column" style_flex_cross_place="center" style_pad_row="10" scrollable="false" hidden="{face != bauhaus}">
+      <style name="style_clean"/>
+      <lv_label text="{subject_date_str}" style_text_color="0xFFFFFF" style_text_font="font_micro" style_text_letter_space="4"/>
+      <lv_label text="{subject_time_str}" style_text_color="0xFFFFFF" style_text_font="font_serif_96" style_text_letter_space="-6"/>
+      <lv_obj width="180" height="26" flex_flow="row" style_flex_main_place="space_between" style_flex_cross_place="end" clickable="false" scrollable="false">
+        <style name="style_clean"/>
+        <lv_obj width="22" height="8"  style_radius="1" style_border_width="0" style_bg_color="0x294BFF" style_bg_opa="100%"/>
+        <lv_obj width="22" height="14" style_radius="1" style_border_width="0" style_bg_color="0x294BFF" style_bg_opa="80%"/>
+        <lv_obj width="22" height="20" style_radius="1" style_border_width="0" style_bg_color="0x9EA4FF" style_bg_opa="100%"/>
+        <lv_obj width="22" height="26" style_radius="1" style_border_width="0" style_bg_color="0xFF6B35" style_bg_opa="100%"/>
+        <lv_obj width="22" height="18" style_radius="1" style_border_width="0" style_bg_color="0x294BFF" style_bg_opa="80%"/>
+        <lv_obj width="22" height="10" style_radius="1" style_border_width="0" style_bg_color="0x9EA4FF" style_bg_opa="60%"/>
+      </lv_obj>
+      <lv_label text="BAUHAUS 02" style_text_color="0x5C5C68" style_text_font="font_micro" style_text_letter_space="3"/>
     </lv_obj>
   </view>
 </component>

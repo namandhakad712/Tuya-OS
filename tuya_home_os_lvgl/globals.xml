@@ -181,7 +181,7 @@
 			name="subject_lock_clock_style"
 			value="0"
 			min_value="0"
-			max_value="2"
+			max_value="7"
 		/>
 
 		<int name="subject_pomo_min" value="25" min_value="5" max_value="60" />
@@ -238,6 +238,8 @@
 		/>
 		<string name="subject_calc_expr" value="5 + 6" />
 		<string name="subject_calc_display" value="11" />
+		<int name="subject_muted" value="0" min_value="0" max_value="1" />
+		<int name="subject_time_24h" value="0" min_value="0" max_value="1" />
 		<string name="subject_hh" value="10" />
 		<string name="subject_mm" value="23" />
 		<string name="subject_ampm" value="PM" />

@@ -3,30 +3,250 @@
     <style name="style_scr"/>
     <style name="style_scr_dark" enabled="{subject_theme_dark == 1}"/>
 
-    <top_bar title="Settings" right_tag="OS v3.0"/>
+    <top_bar title="Settings" right_tag="T5-AI"/>
 
-    <lv_obj width="100%" height="380" flex_flow="column" style_pad_row="8" scrollable="true">
-      <style name="style_clean"/>
-
-      <emerald_switch title="Obsidian Dark Mode" subtitle="OLED Thermal Theme" target="subject_theme_dark"/>
-      <setting_slider_row title="ILI9488 Backlight" target="subject_backlight" min_val="20" max_val="100"/>
-      <matrix_equalizer title="Speaker Gain" level_subj="subject_volume"/>
-      <emerald_switch title="Wi-Fi 6 (2.4 GHz)" subtitle="Connected • 72 Mbps" target="subject_wifi_on"/>
-      <emerald_switch title="Bluetooth 5.4 LE" subtitle="Radar Scanner Ready" target="subject_ble_on"/>
-      <emerald_switch title="Touch Haptics" subtitle="640Hz Piezo Click" target="subject_haptics_on"/>
-
-      <!-- PSRAM Hardware Telemetry -->
-      <lv_obj width="100%" height="content" flex_flow="column" style_pad_row="6" scrollable="false">
-        <style name="style_card"/>
-        <style name="style_card_dark" enabled="{subject_theme_dark == 1}"/>
-        <lv_obj width="100%" height="content" flex_flow="row" style_flex_main_place="space_between" scrollable="false">
+    <lv_tabview width="100%" flex_grow="1" tab_bar_position="bottom" active="0"
+                style_bg_opa="0" style_border_width="0" style_pad_all="0" style_pad_row="1">
+      <lv_tabview-tab text="Look">
+        <lv_obj width="100%" height="100%" flex_flow="column" style_pad_row="8" style_pad_all="2" scrollable="false">
           <style name="style_clean"/>
-          <lv_label text="PSRAM USAGE"><style name="style_txt_sub"/></lv_label>
-          <lv_label text="2.1 / 16.0 MB"><style name="style_txt_cobalt"/></lv_label>
+
+          <lv_obj width="100%" height="52" flex_flow="row" style_flex_main_place="space_between" style_flex_cross_place="center" style_pad_left="12" style_pad_right="8" scrollable="false">
+            <style name="style_subtle"/>
+            <style name="style_subtle_dark" enabled="{subject_theme_dark == 1}"/>
+            <lv_obj width="content" height="content" flex_flow="column" style_pad_row="2" clickable="false" scrollable="false">
+              <style name="style_clean"/>
+              <lv_label text="Obsidian Dark">
+                <style name="style_txt_body"/>
+                <style name="style_txt_dark" enabled="{subject_theme_dark == 1}"/>
+              </lv_label>
+              <lv_label text="Gallery light / thermal dark">
+                <style name="style_txt_muted"/>
+              </lv_label>
+            </lv_obj>
+            <lv_obj width="content" height="content" flex_flow="row" style_flex_cross_place="center" style_pad_column="8" clickable="false" scrollable="false">
+              <style name="style_clean"/>
+              <lv_label text="ON" hidden="{subject_theme_dark == 0}">
+                <style name="style_txt_emerald"/>
+              </lv_label>
+              <lv_label text="OFF" hidden="{subject_theme_dark != 0}">
+                <style name="style_txt_muted"/>
+              </lv_label>
+              <lv_switch width="48" height="26" bind_checked="{subject_theme_dark}">
+                <style name="style_switch_track"/>
+                <style name="style_switch_track_on" selector="checked"/>
+                <style name="style_switch_track_on" selector="checked|indicator"/>
+                <style name="style_switch_knob" selector="knob"/>
+              </lv_switch>
+            </lv_obj>
+          </lv_obj>
+
+          <lv_obj width="100%" height="72" flex_flow="column" style_pad_row="8" style_pad_all="10" scrollable="false">
+            <style name="style_subtle"/>
+            <style name="style_subtle_dark" enabled="{subject_theme_dark == 1}"/>
+            <lv_obj width="100%" height="content" flex_flow="row" style_flex_main_place="space_between" scrollable="false">
+              <style name="style_clean"/>
+              <lv_label text="LOCK CLOCK FACE">
+                <style name="style_txt_cobalt"/>
+              </lv_label>
+              <lv_label text="{'FACE ' . (subject_lock_clock_style + 1) . ' / 8'}">
+                <style name="style_txt_muted"/>
+              </lv_label>
+            </lv_obj>
+            <lv_obj width="100%" height="content" flex_flow="row" style_flex_main_place="space_between" scrollable="false">
+              <style name="style_clean"/>
+              <pill_button label="Editorial" tone="{subject_lock_clock_style == 0 ? 'jet' : 'ghost'}" size="sm">
+                <set_subject_event subject="subject_lock_clock_style" value="0" trigger="clicked"/>
+              </pill_button>
+              <pill_button label="Stacked" tone="{subject_lock_clock_style == 3 ? 'jet' : 'ghost'}" size="sm">
+                <set_subject_event subject="subject_lock_clock_style" value="3" trigger="clicked"/>
+              </pill_button>
+              <pill_button label="Dial" tone="{subject_lock_clock_style == 6 ? 'jet' : 'ghost'}" size="sm">
+                <set_subject_event subject="subject_lock_clock_style" value="6" trigger="clicked"/>
+              </pill_button>
+              <pill_button label="Bauhaus" tone="{subject_lock_clock_style == 7 ? 'jet' : 'ghost'}" size="sm">
+                <set_subject_event subject="subject_lock_clock_style" value="7" trigger="clicked"/>
+              </pill_button>
+            </lv_obj>
+          </lv_obj>
+
+          <lv_obj width="100%" height="52" flex_flow="row" style_flex_main_place="space_between" style_flex_cross_place="center" style_pad_left="12" style_pad_right="8" scrollable="false">
+            <style name="style_subtle"/>
+            <style name="style_subtle_dark" enabled="{subject_theme_dark == 1}"/>
+            <lv_obj width="content" height="content" flex_flow="column" style_pad_row="2" clickable="false" scrollable="false">
+              <style name="style_clean"/>
+              <lv_label text="24-Hour Clock">
+                <style name="style_txt_body"/>
+                <style name="style_txt_dark" enabled="{subject_theme_dark == 1}"/>
+              </lv_label>
+              <lv_label text="AM/PM vs 24h">
+                <style name="style_txt_muted"/>
+              </lv_label>
+            </lv_obj>
+            <lv_obj width="content" height="content" flex_flow="row" style_flex_cross_place="center" style_pad_column="8" clickable="false" scrollable="false">
+              <style name="style_clean"/>
+              <lv_label text="ON" hidden="{subject_time_24h == 0}">
+                <style name="style_txt_emerald"/>
+              </lv_label>
+              <lv_label text="OFF" hidden="{subject_time_24h != 0}">
+                <style name="style_txt_muted"/>
+              </lv_label>
+              <lv_switch width="48" height="26" bind_checked="{subject_time_24h}">
+                <style name="style_switch_track"/>
+                <style name="style_switch_track_on" selector="checked"/>
+                <style name="style_switch_track_on" selector="checked|indicator"/>
+                <style name="style_switch_knob" selector="knob"/>
+              </lv_switch>
+            </lv_obj>
+          </lv_obj>
         </lv_obj>
-        <lv_bar width="100%" height="8" min_value="0" max_value="100" value="14" style_bg_color="0xE5E5DF" style_bg_color-indicator="{col_cobalt}"/>
-      </lv_obj>
-    </lv_obj>
+      </lv_tabview-tab>
+
+      <lv_tabview-tab text="Sound">
+        <lv_obj width="100%" height="100%" flex_flow="column" style_pad_row="10" style_pad_all="2" scrollable="false">
+          <style name="style_clean"/>
+          <setting_slider_row title="Speaker Volume" target="subject_volume" min_val="0" max_val="100"/>
+          <setting_slider_row title="LCD Backlight" target="subject_backlight" min_val="10" max_val="100"/>
+
+          <lv_obj width="100%" height="52" flex_flow="row" style_flex_main_place="space_between" style_flex_cross_place="center" style_pad_left="12" style_pad_right="8" scrollable="false">
+            <style name="style_subtle"/>
+            <style name="style_subtle_dark" enabled="{subject_theme_dark == 1}"/>
+            <lv_obj width="content" height="content" flex_flow="column" style_pad_row="2" clickable="false" scrollable="false">
+              <style name="style_clean"/>
+              <lv_label text="Mute All">
+                <style name="style_txt_body"/>
+                <style name="style_txt_dark" enabled="{subject_theme_dark == 1}"/>
+              </lv_label>
+              <lv_label text="Chimes + TTS">
+                <style name="style_txt_muted"/>
+              </lv_label>
+            </lv_obj>
+            <lv_obj width="content" height="content" flex_flow="row" style_flex_cross_place="center" style_pad_column="8" clickable="false" scrollable="false">
+              <style name="style_clean"/>
+              <lv_label text="ON" hidden="{subject_muted == 0}">
+                <style name="style_txt_emerald"/>
+              </lv_label>
+              <lv_label text="OFF" hidden="{subject_muted != 0}">
+                <style name="style_txt_muted"/>
+              </lv_label>
+              <lv_switch width="48" height="26" bind_checked="{subject_muted}">
+                <style name="style_switch_track"/>
+                <style name="style_switch_track_on" selector="checked"/>
+                <style name="style_switch_track_on" selector="checked|indicator"/>
+                <style name="style_switch_knob" selector="knob"/>
+              </lv_switch>
+            </lv_obj>
+          </lv_obj>
+
+          <lv_obj width="100%" height="52" flex_flow="row" style_flex_main_place="space_between" style_flex_cross_place="center" style_pad_left="12" style_pad_right="8" scrollable="false">
+            <style name="style_subtle"/>
+            <style name="style_subtle_dark" enabled="{subject_theme_dark == 1}"/>
+            <lv_obj width="content" height="content" flex_flow="column" style_pad_row="2" clickable="false" scrollable="false">
+              <style name="style_clean"/>
+              <lv_label text="Haptics">
+                <style name="style_txt_body"/>
+                <style name="style_txt_dark" enabled="{subject_theme_dark == 1}"/>
+              </lv_label>
+              <lv_label text="Touch feedback">
+                <style name="style_txt_muted"/>
+              </lv_label>
+            </lv_obj>
+            <lv_obj width="content" height="content" flex_flow="row" style_flex_cross_place="center" style_pad_column="8" clickable="false" scrollable="false">
+              <style name="style_clean"/>
+              <lv_label text="ON" hidden="{subject_haptics_on == 0}">
+                <style name="style_txt_emerald"/>
+              </lv_label>
+              <lv_label text="OFF" hidden="{subject_haptics_on != 0}">
+                <style name="style_txt_muted"/>
+              </lv_label>
+              <lv_switch width="48" height="26" bind_checked="{subject_haptics_on}">
+                <style name="style_switch_track"/>
+                <style name="style_switch_track_on" selector="checked"/>
+                <style name="style_switch_track_on" selector="checked|indicator"/>
+                <style name="style_switch_knob" selector="knob"/>
+              </lv_switch>
+            </lv_obj>
+          </lv_obj>
+        </lv_obj>
+      </lv_tabview-tab>
+
+      <lv_tabview-tab text="System">
+        <lv_obj width="100%" height="100%" flex_flow="column" style_pad_row="8" style_pad_all="2" scrollable="false">
+          <style name="style_clean"/>
+          <lv_obj width="100%" height="52" flex_flow="row" style_flex_main_place="space_between" style_flex_cross_place="center" style_pad_left="12" style_pad_right="8" scrollable="false">
+            <style name="style_subtle"/>
+            <style name="style_subtle_dark" enabled="{subject_theme_dark == 1}"/>
+            <lv_label text="Wi-Fi 6">
+              <style name="style_txt_body"/>
+              <style name="style_txt_dark" enabled="{subject_theme_dark == 1}"/>
+            </lv_label>
+            <lv_obj width="content" height="content" flex_flow="row" style_flex_cross_place="center" style_pad_column="8" clickable="false" scrollable="false">
+              <style name="style_clean"/>
+              <lv_label text="ON" hidden="{subject_wifi_on == 0}">
+                <style name="style_txt_emerald"/>
+              </lv_label>
+              <lv_label text="OFF" hidden="{subject_wifi_on != 0}">
+                <style name="style_txt_muted"/>
+              </lv_label>
+              <lv_switch width="48" height="26" bind_checked="{subject_wifi_on}">
+                <style name="style_switch_track"/>
+                <style name="style_switch_track_on" selector="checked"/>
+                <style name="style_switch_track_on" selector="checked|indicator"/>
+                <style name="style_switch_knob" selector="knob"/>
+              </lv_switch>
+            </lv_obj>
+          </lv_obj>
+
+          <lv_obj width="100%" height="52" flex_flow="row" style_flex_main_place="space_between" style_flex_cross_place="center" style_pad_left="12" style_pad_right="8" scrollable="false">
+            <style name="style_subtle"/>
+            <style name="style_subtle_dark" enabled="{subject_theme_dark == 1}"/>
+            <lv_label text="Bluetooth LE">
+              <style name="style_txt_body"/>
+              <style name="style_txt_dark" enabled="{subject_theme_dark == 1}"/>
+            </lv_label>
+            <lv_obj width="content" height="content" flex_flow="row" style_flex_cross_place="center" style_pad_column="8" clickable="false" scrollable="false">
+              <style name="style_clean"/>
+              <lv_label text="ON" hidden="{subject_ble_on == 0}">
+                <style name="style_txt_emerald"/>
+              </lv_label>
+              <lv_label text="OFF" hidden="{subject_ble_on != 0}">
+                <style name="style_txt_muted"/>
+              </lv_label>
+              <lv_switch width="48" height="26" bind_checked="{subject_ble_on}">
+                <style name="style_switch_track"/>
+                <style name="style_switch_track_on" selector="checked"/>
+                <style name="style_switch_track_on" selector="checked|indicator"/>
+                <style name="style_switch_knob" selector="knob"/>
+              </lv_switch>
+            </lv_obj>
+          </lv_obj>
+
+          <lv_obj width="100%" height="52" flex_flow="row" style_flex_main_place="space_between" style_flex_cross_place="center" style_pad_left="12" style_pad_right="12" scrollable="false">
+            <style name="style_subtle"/>
+            <style name="style_subtle_dark" enabled="{subject_theme_dark == 1}"/>
+            <lv_label text="Session">
+              <style name="style_txt_body"/>
+              <style name="style_txt_dark" enabled="{subject_theme_dark == 1}"/>
+            </lv_label>
+            <pill_button label="Lock Screen" tone="jet" size="sm">
+              <screen_load_event screen="screen_lock" trigger="clicked" anim_type="over_bottom" duration="240"/>
+            </pill_button>
+          </lv_obj>
+
+          <lv_obj width="100%" height="66" flex_flow="column" style_pad_all="10" style_pad_row="4" scrollable="false">
+            <style name="style_subtle"/>
+            <style name="style_subtle_dark" enabled="{subject_theme_dark == 1}"/>
+            <lv_label text="TUYA HOME OS">
+              <style name="style_txt_cobalt"/>
+            </lv_label>
+            <lv_label text="LVGL Pro 9.6 XML UI • T5-AI 480MHz • 8MB PSRAM">
+              <style name="style_txt_muted"/>
+            </lv_label>
+          </lv_obj>
+        </lv_obj>
+      </lv_tabview-tab>
+    </lv_tabview>
+
     <nav_strip/>
   </view>
 </screen>

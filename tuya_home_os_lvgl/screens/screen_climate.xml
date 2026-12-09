@@ -34,11 +34,35 @@
       </lv_obj>
     </lv_obj>
 
-    <lv_obj width="100%" height="content" flex_flow="row" style_flex_main_place="space_between" scrollable="false">
-      <style name="style_clean"/>
-      <editorial_stat_card kicker="INDOOR" value_text="23.0C" footer="STABLE" accent="emerald"/>
-      <editorial_stat_card kicker="AIR AQI" value_text="28" footer="CLEAN" accent="cobalt"/>
+    <!-- 24h trend: LVGL chart + scale, bound later to real sensor history -->
+    <lv_obj width="100%" height="112" flex_flow="column" style_pad_all="8" style_pad_row="4" scrollable="false">
+      <style name="style_card"/>
+      <style name="style_card_dark" enabled="{subject_theme_dark == 1}"/>
+
+      <lv_obj width="100%" height="content" flex_flow="row" style_flex_main_place="space_between" scrollable="false">
+        <style name="style_clean"/>
+        <lv_label text="24H TREND">
+          <style name="style_txt_cobalt"/>
+        </lv_label>
+        <lv_label text="{'NOW ' . (subject_climate_temp10 / 10) . '.' . (subject_climate_temp10 % 10) . 'C'}">
+          <style name="style_txt_muted"/>
+        </lv_label>
+      </lv_obj>
+
+      <lv_chart width="100%" height="64" type="line" point_count="12"
+                hor_div_line_count="3" ver_div_line_count="0"
+                style_bg_opa="0" style_border_width="0" style_pad_all="0" style_pad_bottom="4">
+        <style name="style_clean"/>
+        <lv_chart-series color="0x6E82FF" axis="primary_y" values="20 21 19 22 23 24 23 22 23 24 25 24"/>
+        <lv_chart-axis axis="primary_y" min_value="16" max_value="30"/>
+      </lv_chart>
+
+      <lv_scale width="100%" height="16" mode="horizontal_bottom"
+                total_tick_count="5" major_tick_every="1" label_show="true"
+                text_src="'00' '06' '12' '18' '24'"
+                style_line_width="1" style_line_color="{col_border_light}" style_text_font-indicator="font_micro" style_text_color-indicator="{col_muted_light}"/>
     </lv_obj>
+
     <nav_strip/>
   </view>
 </screen>
