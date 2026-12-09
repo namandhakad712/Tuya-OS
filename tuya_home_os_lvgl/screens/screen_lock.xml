@@ -5,9 +5,9 @@
     <set_subject_event subject="subject_lock_clock_style" value="{subject_lock_clock_style == 0 ? 13 : subject_lock_clock_style - 1}" trigger="gesture_right"/>
 
     <!-- full-bleed face: the clock IS the screen -->
-    <bayer_wallpaper pattern="{subject_lock_wp == 1 ? thermal_obsidian : (subject_lock_wp == 2 ? tile_globe : (subject_lock_wp == 3 ? botanical_stem : (subject_lock_wp == 4 ? ochre_arch : (subject_lock_wp == 5 ? mono_grid : periwinkle_wave))))}"/>
+    <bayer_wallpaper pattern="{(subject_lock_wp == 1 ? thermal_obsidian : (subject_lock_wp == 2 ? tile_globe : (subject_lock_wp == 3 ? botanical_stem : (subject_lock_wp == 4 ? ochre_arch : (subject_lock_wp == 5 ? mono_grid : periwinkle_wave)))))}"/>
 
-    <lock_clock_face width="100%" height="100%" face="{subject_lock_clock_style == 1 ? mono : (subject_lock_clock_style == 2 ? compact : (subject_lock_clock_style == 3 ? stacked : (subject_lock_clock_style == 4 ? rail : (subject_lock_clock_style == 5 ? minimal : (subject_lock_clock_style == 6 ? dial : (subject_lock_clock_style == 7 ? bauhaus : (subject_lock_clock_style == 8 ? solar : (subject_lock_clock_style == 9 ? metal : (subject_lock_clock_style == 10 ? mascot : (subject_lock_clock_style == 11 ? flip : (subject_lock_clock_style == 12 ? pulse : (subject_lock_clock_style == 13 ? orrery : editorial)))))))))))))}"/>
+    <lock_clock_face width="100%" height="100%" face="{(subject_lock_clock_style == 1 ? mono : (subject_lock_clock_style == 2 ? compact : (subject_lock_clock_style == 3 ? stacked : (subject_lock_clock_style == 4 ? rail : (subject_lock_clock_style == 5 ? minimal : (subject_lock_clock_style == 6 ? dial : (subject_lock_clock_style == 7 ? bauhaus : (subject_lock_clock_style == 8 ? solar : (subject_lock_clock_style == 9 ? metal : (subject_lock_clock_style == 10 ? mascot : (subject_lock_clock_style == 11 ? flip : (subject_lock_clock_style == 12 ? pulse : (subject_lock_clock_style == 13 ? orrery : editorial)))))))))))))}"/>
 
     <!-- the only chrome: a tiny face switch and one quiet thought -->
     <pill_button label="Face" tone="ghost" size="sm" align="top_right" x="-12" y="12">
