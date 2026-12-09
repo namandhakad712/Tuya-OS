@@ -66,7 +66,6 @@ lv_obj_t * screen_pcb_led_create(void)
 
     #if TUYA_HOME_OS_CHECK_COMPILE_TARGET(TUYA_HOME_OS_TARGET_ALL)
     if (tuya_home_os_check_target(TUYA_HOME_OS_TARGET_ALL)) {
-        lv_obj_t * screen_pcb_led = screen_pcb_led;
         lv_obj_set_name_static(screen_pcb_led, "screen_pcb_led_#");
         lv_obj_set_name(screen_pcb_led, "screen_pcb_led");
         lv_obj_set_flex_flow(screen_pcb_led, LV_FLEX_FLOW_COLUMN);

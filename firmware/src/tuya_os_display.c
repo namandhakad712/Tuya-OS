@@ -617,7 +617,11 @@ OPERATE_RET tuya_os_display_init(const tuya_os_ui_cb_t *cb)
     tuya_home_os_init(NULL);
     if(screen_home != NULL) {
         lv_screen_load(screen_home);
-        PR_NOTICE("tuya_os_display: LVGL Pro UI loaded (screen_home)");
+        /* DIAG: prove LVGL can paint, and report how many children the screen has */
+        lv_obj_set_style_bg_color(screen_home, lv_color_hex(0x101020), 0);
+        lv_obj_set_style_bg_opa(screen_home, 255, 0);
+        PR_NOTICE("tuya_os_display: LVGL Pro UI loaded (screen_home), children=%d",
+                  (int)lv_obj_get_child_cnt(screen_home));
     }
     if (sg_stream_img) {
         lv_obj_move_foreground(sg_stream_img);
