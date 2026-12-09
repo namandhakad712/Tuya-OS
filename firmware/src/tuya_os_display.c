@@ -14,6 +14,7 @@
 #include "tdl_display_manage.h"
 
 #include "tuya_os_display.h"
+#include "tuya_home_os.h"
 #include "tuya_os_ws.h"
 
 #define STREAM_FB_BYTES     (TUYA_OS_DISP_WIDTH * TUYA_OS_DISP_HEIGHT * 2)
@@ -611,6 +612,13 @@ OPERATE_RET tuya_os_display_init(const tuya_os_ui_cb_t *cb)
         lv_obj_add_flag(sg_panel, LV_OBJ_FLAG_HIDDEN);
     }
     tuya_os_native_ui_init(lv_screen_active(), &sg_ui_cb.native);
+
+    /* LVGL Pro 9.6 UI: build the generated screens and show the clock home. */
+    tuya_home_os_init(NULL);
+    if(screen_home != NULL) {
+        lv_screen_load(screen_home);
+        PR_NOTICE("tuya_os_display: LVGL Pro UI loaded (screen_home)");
+    }
     if (sg_stream_img) {
         lv_obj_move_foreground(sg_stream_img);
     }

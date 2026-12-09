@@ -99,3 +99,16 @@ CI-worthy check: `audit_design.py` exits 1 on drift, 0 when clean.
 2. `<file>` image source + FS write path so online images replace bundled slides
 3. Settings: per-toggle subjects for Wi-Fi/BLE already exist; add a `subject_accent_idx` that recalors `style_pill_cobalt`
 4. Boot splash + app open/close shared-element transition
+
+## Export gotcha: nested ternaries
+
+The code exporter emits **invalid C** for nested ternaries inside colour/text
+properties, e.g. `{a == 'x' ? 0xFF6B35 : (b == 'y' ? 0x10B981 : 0x294BFF)}` becomes
+`lv_streq(a, "y" ? 0x10B981 : ...)`. Use **conditional styles** instead:
+
+```xml
+<style name="tint_coral" image_recolor="0xFF6B35" enabled="{accent == 'coral'}"/>
+```
+
+Applied in `app_rail`, `app_squircle`, `editorial_stat_card`, `pill_button`,
+`calc_key`, `status_island`, `split_curtain_dimmer`. Keep expressions to two levels.

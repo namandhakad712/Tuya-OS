@@ -6,6 +6,13 @@
     </variants>
   </api>
 
+  <styles>
+    <style name="key_label_num" text_color="0x111113"/>
+    <style name="key_label_num_dark" text_color="0xF5F5F7" enabled="{kind == num AND subject_theme_dark == 1}"/>
+    <style name="key_label_op" text_color="0xFFFFFF" enabled="{kind != num}"/>
+    <style name="key_label_eq_dark" text_color="0x09090B" enabled="{kind == eq AND subject_theme_dark == 1}"/>
+  </styles>
+
   <previews>
     <preview name="key" width="76" height="56" style_bg_color="0xF7F7F4" style_pad_all="4"/>
   </previews>
@@ -19,6 +26,11 @@
     <style name="style_pill_pressed" selector="pressed"/>
     <style name="style_press" selector="pressed"/>
 
-    <lv_label text="{label}" style_text_font="font_body_14" style_text_color="{kind == num ? (subject_theme_dark == 1 ? 0xF5F5F7 : 0x111113) : (kind == eq AND subject_theme_dark == 1 ? 0x09090B : 0xFFFFFF)}"/>
+    <lv_label text="{label}" style_text_font="font_body_14">
+      <style name="key_label_num"/>
+      <style name="key_label_num_dark"/>
+      <style name="key_label_op"/>
+      <style name="key_label_eq_dark"/>
+    </lv_label>
   </view>
 </component>

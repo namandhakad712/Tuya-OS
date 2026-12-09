@@ -22,6 +22,21 @@ target_include_directories(${EXAMPLE_LIB}
         ${APP_INC}
 )
 
+
+# ---- LVGL Pro generated UI (tuya_home_os_lvgl) ----
+set(UI_ROOT ${APP_PATH}/../tuya_home_os_lvgl)
+file(GLOB UI_SRC
+    ${UI_ROOT}/components/*_gen.c
+    ${UI_ROOT}/screens/*_gen.c
+    ${UI_ROOT}/tuya_home_os.c
+    ${UI_ROOT}/tuya_home_os_gen.c
+    ${UI_ROOT}/fonts/*.c
+    ${UI_ROOT}/images/*.c
+)
+target_sources(${EXAMPLE_LIB} PRIVATE ${UI_SRC})
+target_include_directories(${EXAMPLE_LIB} PRIVATE ${UI_ROOT})
+set_source_files_properties(${UI_SRC} PROPERTIES COMPILE_OPTIONS "-Wno-error;-Wno-deprecated-declarations")
+
 set_source_files_properties(${APP_PATH}/src/tuya_os_ble.c
     PROPERTIES
         INCLUDE_DIRECTORIES "${CMAKE_SOURCE_DIR}/src/tal_bluetooth/nimble/host;${CMAKE_SOURCE_DIR}/src/tal_bluetooth/nimble/include"

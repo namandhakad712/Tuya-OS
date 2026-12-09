@@ -6,6 +6,13 @@
     <prop name="accent" type="string" default="cobalt" help="cobalt | coral | emerald | ochre"/>
   </api>
 
+  <styles>
+    <style name="kicker_base" text_color="0x294BFF"/>
+    <style name="kicker_coral" text_color="0xFF6B35" enabled="{accent == 'coral'}"/>
+    <style name="kicker_emerald" text_color="0x10B981" enabled="{accent == 'emerald'}"/>
+    <style name="kicker_ochre" text_color="0xB47B2B" enabled="{accent == 'ochre'}"/>
+  </styles>
+
   <previews>
     <preview name="stat_half" width="144" height="106" style_bg_color="0xF7F7F4"/>
   </previews>
@@ -14,8 +21,12 @@
     <style name="style_card"/>
     <style name="style_card_dark" enabled="{subject_theme_dark == 1}"/>
 
-    <lv_label text="{kicker}" style_text_font="font_micro"
-              style_text_color="{accent == 'coral' ? 0xFF6B35 : (accent == 'emerald' ? 0x10B981 : (accent == 'ochre' ? 0xB47B2B : 0x294BFF))}"/>
+    <lv_label text="{kicker}" style_text_font="font_micro">
+      <style name="kicker_base"/>
+      <style name="kicker_coral"/>
+      <style name="kicker_emerald"/>
+      <style name="kicker_ochre"/>
+    </lv_label>
 
     <lv_label text="{value_text}">
       <style name="style_txt_h3"/>
