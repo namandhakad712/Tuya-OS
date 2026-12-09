@@ -30,9 +30,9 @@
 
     <lv_label text="{label}" style_text_font="font_micro">
       <style name="label_base"/>
-      <style name="label_ghost" enabled="{tone == \'ghost\'}"/>
-      <style name="label_ghost_dark" enabled="{tone == \'ghost\' AND subject_theme_dark == 1}"/>
-      <style name="label_jet_dark" enabled="{tone == \'jet\' AND subject_theme_dark == 1}"/>
+      <style name="label_ghost" enabled="{tone == 'ghost'}"/>
+      <style name="label_ghost_dark" enabled="{tone == 'ghost' AND subject_theme_dark == 1}"/>
+      <style name="label_jet_dark" enabled="{tone == 'jet' AND subject_theme_dark == 1}"/>
     </lv_label>
   </view>
 </component>

@@ -26,10 +26,10 @@
 
       <lv_image src="{icon}" width="20" height="20">
         <style name="tint_base"/>
-        <style name="tint_coral" enabled="{accent == \'coral\'}"/>
-        <style name="tint_emerald" enabled="{accent == \'emerald\'}"/>
-        <style name="tint_ochre" enabled="{accent == \'ochre\'}"/>
-        <style name="tint_ink" enabled="{accent == \'ink\'}"/>
+        <style name="tint_coral" enabled="{accent == 'coral'}"/>
+        <style name="tint_emerald" enabled="{accent == 'emerald'}"/>
+        <style name="tint_ochre" enabled="{accent == 'ochre'}"/>
+        <style name="tint_ink" enabled="{accent == 'ink'}"/>
       </lv_image>
     </lv_obj>
 

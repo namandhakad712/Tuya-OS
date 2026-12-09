@@ -23,9 +23,9 @@
 
     <lv_label text="{kicker}" style_text_font="font_micro">
       <style name="kicker_base"/>
-      <style name="kicker_coral" enabled="{accent == \'coral\'}"/>
-      <style name="kicker_emerald" enabled="{accent == \'emerald\'}"/>
-      <style name="kicker_ochre" enabled="{accent == \'ochre\'}"/>
+      <style name="kicker_coral" enabled="{accent == 'coral'}"/>
+      <style name="kicker_emerald" enabled="{accent == 'emerald'}"/>
+      <style name="kicker_ochre" enabled="{accent == 'ochre'}"/>
     </lv_label>
 
     <lv_label text="{value_text}">
