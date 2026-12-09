@@ -1,60 +1,55 @@
 <screen permanent="true">
-  <view name="screen_home" flex_flow="row" style_flex_main_place="space_between" style_flex_cross_place="center" scrollable="false">
+  <view name="screen_home" flex_flow="column" style_flex_main_place="space_between" scrollable="false">
     <style name="style_scr"/>
     <style name="style_scr_dark" enabled="{subject_theme_dark == 1}"/>
     <screen_load_event screen="screen_home_2" trigger="gesture_left" anim_type="move_left" duration="240"/>
     <screen_load_event screen="screen_quick" trigger="gesture_down" anim_type="over_top" duration="240"/>
 
-      <lv_obj width="100%" flex_grow="1" height="100%" flex_flow="column" style_flex_main_place="center" style_flex_cross_place="center" style_pad_all="0" scrollable="false">
-        <style name="style_clean"/>
-
-        <lv_label text="{subject_date_str}" style_text_letter_space="3">
-          <style name="style_txt_caption"/>
-          <style name="style_txt_caption_dark" enabled="{subject_theme_dark == 1}"/>
-        </lv_label>
-
-        <lv_label bind_text="{subject_hh}">
-          <style name="style_txt_display"/>
-          <style name="style_txt_dark" enabled="{subject_theme_dark == 1}"/>
-        </lv_label>
-
-        <lv_label text=":">
-          <style name="style_txt_h2"/>
-          <style name="style_txt_cobalt"/>
-        </lv_label>
-
-        <lv_label bind_text="{subject_mm}">
-          <style name="style_txt_display"/>
-          <style name="style_txt_dark" enabled="{subject_theme_dark == 1}"/>
-        </lv_label>
-
-        <lv_label text="{subject_ampm}" style_text_letter_space="4">
-          <style name="style_txt_caption"/>
-          <style name="style_txt_caption_dark" enabled="{subject_theme_dark == 1}"/>
-        </lv_label>
-      </lv_obj>
-
-    <!-- right rail: 4 icons only, clock owns the rest of the screen -->
-    <lv_obj width="64" height="100%" flex_flow="column" style_flex_main_place="center" style_flex_cross_place="center" style_pad_row="8" scrollable="false">
+    <!-- TOP: the clock owns the upper half, iOS style -->
+    <lv_obj width="100%" flex_grow="1" flex_flow="column" style_flex_main_place="center" style_flex_cross_place="center" style_pad_row="4" scrollable="false">
       <style name="style_clean"/>
-        <app_rail icon="icon_globe" label="Browser" accent="cobalt">
-          <screen_load_event screen="screen_browser" trigger="clicked" anim_type="move_left" duration="220"/>
-        </app_rail>
-        <app_rail icon="icon_timer" label="Timer" accent="coral">
-          <screen_load_event screen="screen_timer" trigger="clicked" anim_type="move_left" duration="220"/>
-        </app_rail>
-        <app_rail icon="icon_radar" label="Radar" accent="emerald">
-          <screen_load_event screen="screen_radar" trigger="clicked" anim_type="move_left" duration="220"/>
-        </app_rail>
-        <app_rail icon="icon_cpu" label="LED" accent="ochre">
-          <screen_load_event screen="screen_pcb_led" trigger="clicked" anim_type="move_left" duration="220"/>
-        </app_rail>
 
-        <lv_obj width="content" height="content" flex_flow="row" style_pad_column="5" clickable="false" scrollable="false">
-          <style name="style_clean"/>
-          <lv_obj width="14" height="4" style_radius="{radius_pill}" style_border_width="0" style_bg_color="{col_cobalt}" style_bg_opa="100%"/>
-          <lv_obj width="4" height="4" style_radius="{radius_pill}" style_border_width="0" style_bg_color="{col_border_light}" style_bg_opa="100%"/>
-        </lv_obj>
+      <lv_label text="{subject_date_str}" style_text_letter_space="3">
+        <style name="style_txt_caption"/>
+        <style name="style_txt_caption_dark" enabled="{subject_theme_dark == 1}"/>
+      </lv_label>
+
+      <lv_label bind_text="{subject_time_str}" style_text_letter_space="-3">
+        <style name="style_txt_h1"/>
+        <style name="style_txt_dark" enabled="{subject_theme_dark == 1}"/>
+      </lv_label>
+
+      <lv_label text="{subject_ampm}" style_text_letter_space="4">
+        <style name="style_txt_caption"/>
+        <style name="style_txt_caption_dark" enabled="{subject_theme_dark == 1}"/>
+      </lv_label>
+
+      <lv_obj width="content" height="content" flex_flow="row" style_pad_column="5" style_pad_top="10" clickable="false" scrollable="false">
+        <style name="style_clean"/>
+        <lv_obj width="14" height="4" style_radius="{radius_pill}" style_border_width="0" style_bg_color="{col_cobalt}" style_bg_opa="100%"/>
+        <lv_obj width="4" height="4" style_radius="{radius_pill}" style_border_width="0" style_bg_color="{col_border_light}" style_bg_opa="100%"/>
+        <lv_obj width="4" height="4" style_radius="{radius_pill}" style_border_width="0" style_bg_color="{col_border_light}" style_bg_opa="100%"/>
+      </lv_obj>
+    </lv_obj>
+
+    <!-- BOTTOM: iOS dock with the four essentials -->
+    <lv_obj width="304" height="84" flex_flow="row" style_flex_main_place="space_between" style_flex_cross_place="center" style_pad_left="8" style_pad_right="8" style_radius="26" style_border_width="0" scrollable="false">
+      <style name="style_card"/>
+      <style name="style_card_dark" enabled="{subject_theme_dark == 1}"/>
+      <style name="style_float"/>
+
+      <app_squircle icon="icon_globe" label="Browser" accent="cobalt">
+        <screen_load_event screen="screen_browser" trigger="clicked" anim_type="move_left" duration="220"/>
+      </app_squircle>
+      <app_squircle icon="icon_timer" label="Timer" accent="coral">
+        <screen_load_event screen="screen_timer" trigger="clicked" anim_type="move_left" duration="220"/>
+      </app_squircle>
+      <app_squircle icon="icon_radar" label="Radar" accent="emerald">
+        <screen_load_event screen="screen_radar" trigger="clicked" anim_type="move_left" duration="220"/>
+      </app_squircle>
+      <app_squircle icon="icon_cpu" label="LED" accent="ochre">
+        <screen_load_event screen="screen_pcb_led" trigger="clicked" anim_type="move_left" duration="220"/>
+      </app_squircle>
     </lv_obj>
   </view>
 </screen>

@@ -18,7 +18,7 @@
       </pill_button>
     </lv_obj>
 
-    <lv_obj width="100%" height="270" style_clip_corner="true" style_pad_all="0" scrollable="false">
+    <lv_obj width="100%" height="240" style_clip_corner="true" style_pad_all="0" scrollable="false">
       <style name="style_card"/>
       <style name="style_card_dark" enabled="{subject_theme_dark == 1}"/>
 
@@ -34,7 +34,7 @@
       </lv_label>
     </lv_obj>
 
-    <empty_state icon="icon_radar" title="No devices yet" hint="Wi-Fi and BLE scanning starts when the firmware link is up."/>
+    <empty_state height="118" icon="icon_radar" title="No devices yet" hint="Wi-Fi and BLE scanning starts when the firmware link is up."/>
 
     <lv_label text="Radio scan runs on the T5; this screen only shows what it reports.">
       <style name="style_txt_muted"/>
