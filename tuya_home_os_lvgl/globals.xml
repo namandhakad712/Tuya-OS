@@ -245,6 +245,12 @@
 		<string name="subject_mm" value="23" />
 		<string name="subject_ampm" value="PM" />
 		<string name="subject_time_str" value="10:23" />
+		<string name="subject_news_1" value="T5-AI ships 16MB PSRAM" />
+		<string name="subject_news_2" value="LVGL 9.6 blur lands on MCU" />
+		<string name="subject_news_3" value="Altare cloud browser goes live" />
+		<string name="subject_news_body" value="Dispatch pulled from Hacker News by the Altare bridge. Tap a story to read it here." />
+		<int name="subject_energy_w" value="184" min_value="0" max_value="5000" />
+		<int name="subject_energy_kwh10" value="1420" min_value="0" max_value="100000" />
 		<string name="subject_date_str" value="WED • 09 DEC" />
 	</subjects>
 

@@ -1,7 +1,7 @@
 <component>
   <api>
     <prop name="category" type="string" default="HARDWARE • 3 MIN" help="Category &amp; read time"/>
-    <prop name="headline" type="string" default="Edge AI Chips Shrink to 480MHz" help="Story headline"/>
+    <prop name="headline" type="string" bindable="true" default="Edge AI Chips Shrink to 480MHz" help="Story headline"/>
   </api>
 
   <previews>
