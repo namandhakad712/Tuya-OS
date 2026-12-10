@@ -250,7 +250,7 @@ static void pill_button_lv_button_0_height_binding_cb(lv_observer_t * observer, 
     LV_UNUSED(subject);
     pill_button_t * inst = lv_observer_get_user_data(observer);
     lv_obj_t * obj = lv_observer_get_target_obj(observer);
-    lv_obj_set_height(obj, lv_subject_get_int(inst->size) == PILL_BUTTON_SIZE_SM ? 26 : 34);
+    lv_obj_set_height(obj, lv_subject_get_int(inst->size) == PILL_BUTTON_SIZE_SM ? 36 : 44);
 }
 
 static void pill_button_lv_button_0_style_enabled_cb(lv_observer_t * observer, lv_subject_t * subject)

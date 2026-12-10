@@ -104,7 +104,6 @@ lv_obj_t * screen_settings_create(void)
 
     #if TUYA_HOME_OS_CHECK_COMPILE_TARGET(TUYA_HOME_OS_TARGET_ALL)
     if (tuya_home_os_check_target(TUYA_HOME_OS_TARGET_ALL)) {
-        lv_obj_t * screen_settings = screen_settings;
         lv_obj_set_name_static(screen_settings, "screen_settings_#");
         lv_obj_set_name(screen_settings, "screen_settings");
         lv_obj_set_flex_flow(screen_settings, LV_FLEX_FLOW_COLUMN);

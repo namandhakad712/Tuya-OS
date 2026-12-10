@@ -58,7 +58,6 @@ lv_obj_t * screen_timer_create(void)
 
     #if TUYA_HOME_OS_CHECK_COMPILE_TARGET(TUYA_HOME_OS_TARGET_ALL)
     if (tuya_home_os_check_target(TUYA_HOME_OS_TARGET_ALL)) {
-        lv_obj_t * screen_timer = screen_timer;
         lv_obj_set_name_static(screen_timer, "screen_timer_#");
         lv_obj_set_name(screen_timer, "screen_timer");
         lv_obj_set_flex_flow(screen_timer, LV_FLEX_FLOW_COLUMN);
@@ -74,7 +73,7 @@ lv_obj_t * screen_timer_create(void)
 
         lv_obj_t * lv_obj_0 = lv_obj_create(screen_timer);
         lv_obj_set_width(lv_obj_0, lv_pct(100));
-        lv_obj_set_height(lv_obj_0, 258);
+        lv_obj_set_height(lv_obj_0, 248);
         lv_obj_set_flex_flow(lv_obj_0, LV_FLEX_FLOW_COLUMN);
         lv_obj_set_style_flex_main_place(lv_obj_0, LV_FLEX_ALIGN_SPACE_BETWEEN, 0);
         lv_obj_set_style_flex_cross_place(lv_obj_0, LV_FLEX_ALIGN_CENTER, 0);

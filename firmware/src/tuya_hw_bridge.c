@@ -1,12 +1,148 @@
 #include "tuya_hw_bridge.h"
 #include "tuya_home_os.h"
 #include "tal_log.h"
+#include "lv_port_disp.h"
 
 #include <stdio.h>
 #include <string.h>
 #include <stdlib.h>
 
 static TDL_LED_HANDLE_T sg_led = NULL;
+
+static void __calc_observer_cb(lv_observer_t * observer, lv_subject_t * subject);
+static void __timer_tick_cb(lv_timer_t * timer);
+
+static void __format_timer(int seconds)
+{
+    if (subject_timer_label == NULL) {
+        return;
+    }
+    if (seconds < 0) {
+        seconds = 0;
+    }
+    char buf[16];
+    snprintf(buf, sizeof(buf), "%d:%02d", seconds / 60, seconds % 60);
+    lv_subject_set_string(subject_timer_label, buf);
+}
+
+static void __timer_sync_from_total(void)
+{
+    if (subject_timer_total == NULL || subject_timer_remain == NULL) {
+        return;
+    }
+    int total = lv_subject_get_int(subject_timer_total);
+    lv_subject_set_int(subject_timer_remain, total);
+    __format_timer(total);
+}
+
+static void __timer_tick_cb(lv_timer_t * timer)
+{
+    LV_UNUSED(timer);
+    if (subject_pomo_running == NULL || subject_timer_remain == NULL) {
+        return;
+    }
+    if (lv_subject_get_int(subject_pomo_running) == 0) {
+        return;
+    }
+    int remain = lv_subject_get_int(subject_timer_remain);
+    if (remain <= 0) {
+        lv_subject_set_int(subject_pomo_running, 0);
+        return;
+    }
+    remain--;
+    lv_subject_set_int(subject_timer_remain, remain);
+    __format_timer(remain);
+    if (remain == 0) {
+        lv_subject_set_int(subject_pomo_running, 0);
+    }
+}
+
+static void __timer_total_observer_cb(lv_observer_t * observer, lv_subject_t * subject)
+{
+    LV_UNUSED(observer);
+    LV_UNUSED(subject);
+    __timer_sync_from_total();
+}
+
+static void __timer_min_observer_cb(lv_observer_t * observer, lv_subject_t * subject)
+{
+    LV_UNUSED(observer);
+    if (subject_pomo_running != NULL && lv_subject_get_int(subject_pomo_running) == 1) {
+        return;
+    }
+    if (subject_timer_total == NULL) {
+        return;
+    }
+    int minutes = lv_subject_get_int(subject);
+    lv_subject_set_int(subject_timer_total, minutes * 60);
+}
+
+/* ---------------- LED: real tdl_led modes ---------------- */
+
+static void __led_apply(void)
+{
+    if (sg_led == NULL) {
+        return;
+    }
+    int on = subject_led_on ? lv_subject_get_int(subject_led_on) : 0;
+    if (!on) {
+        tdl_led_set_status(sg_led, TDL_LED_OFF);
+        return;
+    }
+
+    int mode = subject_led_mode ? lv_subject_get_int(subject_led_mode) : 0;
+    int level = subject_led_level ? lv_subject_get_int(subject_led_level) : 70;
+
+    if (mode == 1) {
+        TDL_LED_BREATH_CFG_T cfg = {
+            .period_ms = 3000,
+            .min_level = 5,
+            .max_level = (uint8_t)level,
+            .cnt = TDL_BLINK_FOREVER,
+        };
+        tdl_led_breath(sg_led, &cfg);
+    } else if (mode == 2) {
+        TDL_LED_BLINK_CFG_T cfg = {
+            .cnt = TDL_BLINK_FOREVER,
+            .start_stat = TDL_LED_ON,
+            .end_stat = TDL_LED_ON,
+            .first_half_cycle_time = 400,
+            .latter_half_cycle_time = 400,
+        };
+        tdl_led_blink(sg_led, &cfg);
+    } else if (mode == 3) {
+        TDL_LED_BLINK_CFG_T cfg = {
+            .cnt = TDL_BLINK_FOREVER,
+            .start_stat = TDL_LED_ON,
+            .end_stat = TDL_LED_ON,
+            .first_half_cycle_time = 120,
+            .latter_half_cycle_time = 880,
+        };
+        tdl_led_blink(sg_led, &cfg);
+    } else {
+        tdl_led_set_status(sg_led, TDL_LED_ON);
+    }
+}
+
+static void __led_mode_observer_cb(lv_observer_t * observer, lv_subject_t * subject)
+{
+    LV_UNUSED(observer);
+    LV_UNUSED(subject);
+    __led_apply();
+}
+
+/* ---------------- backlight ---------------- */
+
+static void __backlight_observer_cb(lv_observer_t * observer, lv_subject_t * subject)
+{
+    LV_UNUSED(observer);
+    lv_display_t * disp = lv_display_get_default();
+    if (disp == NULL) {
+        return;
+    }
+    int level = lv_subject_get_int(subject);
+    disp_set_backlight(disp, (uint8_t)level);
+}
 
 static void __led_observer_cb(lv_observer_t * observer, lv_subject_t * subject)
 {
@@ -27,10 +163,31 @@ void tuya_hw_bridge_init(TDL_LED_HANDLE_T led)
         return;
     }
 
-    lv_subject_add_observer(subject_led_on, __led_observer_cb, NULL);
-    __led_observer_cb(NULL, subject_led_on);
+    lv_subject_add_observer(subject_led_on, __led_mode_observer_cb, NULL);
+    if (subject_led_mode != NULL) {
+        lv_subject_add_observer(subject_led_mode, __led_mode_observer_cb, NULL);
+    }
+    if (subject_led_level != NULL) {
+        lv_subject_add_observer(subject_led_level, __led_mode_observer_cb, NULL);
+    }
+    __led_apply();
 
-    PR_NOTICE("tuya_hw_bridge: LED subject bound");
+    PR_NOTICE("tuya_hw_bridge: LED subjects bound");
+
+    if (subject_backlight != NULL) {
+        lv_subject_add_observer(subject_backlight, __backlight_observer_cb, NULL);
+        __backlight_observer_cb(NULL, subject_backlight);
+    }
+
+    if (subject_pomo_running != NULL && subject_timer_remain != NULL && subject_timer_label != NULL) {
+        if (subject_timer_total != NULL) {
+            lv_subject_add_observer(subject_timer_total, __timer_total_observer_cb, NULL);
+            lv_subject_add_observer(subject_pomo_min, __timer_min_observer_cb, NULL);
+        }
+        lv_timer_create(__timer_tick_cb, 1000, NULL);
+        __format_timer(lv_subject_get_int(subject_timer_remain));
+        PR_NOTICE("tuya_hw_bridge: timer engine bound");
+    }
 
     if (subject_calc_expr != NULL && subject_calc_display != NULL) {
         lv_subject_add_observer(subject_calc_expr, __calc_observer_cb, NULL);

@@ -1,22 +1,22 @@
 <screen permanent="true">
-  <view name="screen_home_2" flex_flow="column" style_flex_main_place="space_between" scrollable="false">
+  <view name="screen_home_2" flex_flow="column" style_flex_main_place="center" style_pad_row="10" scrollable="false">
     <style name="style_scr"/>
     <style name="style_scr_dark" enabled="{subject_theme_dark == 1}"/>
-    <screen_load_event screen="screen_home_3" trigger="gesture_left" anim_type="move_left" duration="240"/>
     <screen_load_event screen="screen_home" trigger="gesture_right" anim_type="move_right" duration="240"/>
+    <screen_load_event screen="screen_home" trigger="gesture_left" anim_type="move_right" duration="240"/>
 
     <lv_obj width="100%" height="content" flex_flow="row" style_flex_main_place="space_between" style_flex_cross_place="center" scrollable="false">
       <style name="style_clean"/>
-      <lv_label text="APPS">
+      <lv_label text="ALL APPS">
         <style name="style_txt_caption"/>
         <style name="style_txt_caption_dark" enabled="{subject_theme_dark == 1}"/>
       </lv_label>
-      <lv_label text="PAGE 2 / 3">
+      <lv_label text="16 APPS">
         <style name="style_txt_muted"/>
       </lv_label>
     </lv_obj>
 
-    <lv_obj width="100%" height="content" flex_flow="row_wrap" flex_grow="1" style_flex_main_place="space_between" style_flex_track_place="space_between" scrollable="false">
+    <lv_obj width="100%" height="content" flex_flow="row_wrap" style_flex_main_place="space_between" style_flex_track_place="space_evenly" style_pad_row="14" scrollable="false">
       <style name="style_clean"/>
       <app_squircle icon="icon_calendar" label="Calendar" accent="coral">
         <screen_load_event screen="screen_calendar" trigger="clicked" anim_type="move_left" duration="220"/>
@@ -42,13 +42,36 @@
       <app_squircle icon="icon_lock" label="Lock" accent="emerald">
         <screen_load_event screen="screen_lock" trigger="clicked" anim_type="move_left" duration="220"/>
       </app_squircle>
+      <app_squircle icon="icon_timer" label="Timer" accent="coral">
+        <screen_load_event screen="screen_timer" trigger="clicked" anim_type="move_left" duration="220"/>
+      </app_squircle>
+      <app_squircle icon="icon_radar" label="Radar" accent="emerald">
+        <screen_load_event screen="screen_radar" trigger="clicked" anim_type="move_left" duration="220"/>
+      </app_squircle>
+      <app_squircle icon="icon_globe" label="Browser" accent="cobalt">
+        <screen_load_event screen="screen_browser" trigger="clicked" anim_type="move_left" duration="220"/>
+      </app_squircle>
+      <app_squircle icon="icon_cpu" label="LED" accent="ochre">
+        <screen_load_event screen="screen_pcb_led" trigger="clicked" anim_type="move_left" duration="220"/>
+      </app_squircle>
+      <app_squircle icon="icon_brush" label="Wallpaper" accent="coral">
+        <screen_load_event screen="screen_paint" trigger="clicked" anim_type="move_left" duration="220"/>
+      </app_squircle>
+      <app_squircle icon="icon_newspaper" label="News" accent="ochre">
+        <screen_load_event screen="screen_news" trigger="clicked" anim_type="move_left" duration="220"/>
+      </app_squircle>
+      <app_squircle icon="icon_zap" label="Energy" accent="emerald">
+        <screen_load_event screen="screen_energy" trigger="clicked" anim_type="move_left" duration="220"/>
+      </app_squircle>
+      <app_squircle icon="icon_sun" label="Stand" accent="cobalt">
+        <screen_load_event screen="screen_stand" trigger="clicked" anim_type="move_left" duration="220"/>
+      </app_squircle>
     </lv_obj>
 
     <lv_obj width="content" height="content" flex_flow="row" style_pad_column="5" clickable="false" scrollable="false">
       <style name="style_clean"/>
       <lv_obj width="4" height="4" style_radius="{radius_pill}" style_border_width="0" style_bg_color="{col_border_light}" style_bg_opa="100%"/>
       <lv_obj width="14" height="4" style_radius="{radius_pill}" style_border_width="0" style_bg_color="{col_cobalt}" style_bg_opa="100%"/>
-      <lv_obj width="4" height="4" style_radius="{radius_pill}" style_border_width="0" style_bg_color="{col_border_light}" style_bg_opa="100%"/>
     </lv_obj>
   </view>
 </screen>

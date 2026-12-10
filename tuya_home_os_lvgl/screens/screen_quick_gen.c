@@ -52,12 +52,11 @@ lv_obj_t * screen_quick_create(void)
 
     #if TUYA_HOME_OS_CHECK_COMPILE_TARGET(TUYA_HOME_OS_TARGET_ALL)
     if (tuya_home_os_check_target(TUYA_HOME_OS_TARGET_ALL)) {
-        lv_obj_t * screen_quick = screen_quick;
         lv_obj_set_name_static(screen_quick, "screen_quick_#");
         lv_obj_set_name(screen_quick, "screen_quick");
         lv_obj_set_style_bg_color(screen_quick, COL_BG_DARK, 0);
         lv_obj_set_style_bg_opa(screen_quick, (255 * 100 / 100), 0);
-        lv_obj_set_style_pad_all(screen_quick, 14, 0);
+        lv_obj_set_style_pad_all(screen_quick, 0, 0);
         lv_obj_set_scrollable(screen_quick, false);
 
         lv_obj_add_screen_load_event(screen_quick, LV_EVENT_GESTURE_UP, screen_home, LV_SCREEN_LOAD_ANIM_OVER_BOTTOM, 260, 0);

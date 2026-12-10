@@ -57,7 +57,6 @@ lv_obj_t * screen_climate_create(void)
 
     #if TUYA_HOME_OS_CHECK_COMPILE_TARGET(TUYA_HOME_OS_TARGET_ALL)
     if (tuya_home_os_check_target(TUYA_HOME_OS_TARGET_ALL)) {
-        lv_obj_t * screen_climate = screen_climate;
         lv_obj_set_name_static(screen_climate, "screen_climate_#");
         lv_obj_set_name(screen_climate, "screen_climate");
         lv_obj_set_flex_flow(screen_climate, LV_FLEX_FLOW_COLUMN);
@@ -72,7 +71,7 @@ lv_obj_t * screen_climate_create(void)
 
         lv_obj_t * lv_obj_0 = lv_obj_create(screen_climate);
         lv_obj_set_width(lv_obj_0, lv_pct(100));
-        lv_obj_set_height(lv_obj_0, 276);
+        lv_obj_set_height(lv_obj_0, 232);
         lv_obj_set_style_clip_corner(lv_obj_0, true, 0);
         lv_obj_set_style_pad_all(lv_obj_0, 0, 0);
         lv_obj_set_scrollable(lv_obj_0, false);
@@ -120,7 +119,7 @@ lv_obj_t * screen_climate_create(void)
 
         lv_obj_t * lv_obj_3 = lv_obj_create(screen_climate);
         lv_obj_set_width(lv_obj_3, lv_pct(100));
-        lv_obj_set_height(lv_obj_3, 112);
+        lv_obj_set_height(lv_obj_3, 124);
         lv_obj_set_flex_flow(lv_obj_3, LV_FLEX_FLOW_COLUMN);
         lv_obj_set_style_pad_all(lv_obj_3, 8, 0);
         lv_obj_set_style_pad_row(lv_obj_3, 4, 0);

@@ -211,7 +211,7 @@
 			max_value="13"
 		/>
 
-		<int name="subject_pomo_min" value="25" min_value="5" max_value="60" />
+		<int name="subject_pomo_min" value="25" min_value="1" max_value="180" />
 		<int
 			name="subject_pomo_running"
 			value="0"
@@ -232,7 +232,7 @@
 		<int name="subject_led_pwm" value="85" min_value="10" max_value="100" />
 		<int name="subject_led_on" value="1" min_value="0" max_value="1" />
 		<int name="subject_led_level" value="70" min_value="5" max_value="100" />
-		<int name="subject_led_mode" value="0" min_value="0" max_value="2" />
+		<int name="subject_led_mode" value="0" min_value="0" max_value="3" />
 
 		<int name="subject_rf_filter" value="0" min_value="0" max_value="2" />
 		<string name="subject_rf_name" value="AirPods Pro 2" />
@@ -285,7 +285,14 @@
 		<string name="subject_quote" value="Simplicity is the soul of efficiency." />
 		<string name="subject_quote_author" value="AUSTIN FREEMAN" />
 		<int name="subject_lock_photo_idx" value="0" min_value="0" max_value="3" />
-		<string name="subject_date_str" value="WED • 09 DEC" />
+		<int name="subject_timer_remain" value="1500" min_value="0" max_value="10800" />
+  <int name="subject_timer_total" value="1500" min_value="0" max_value="10800" />
+  <int name="subject_timer_custom_open" value="0" min_value="0" max_value="1" />
+  <int name="subject_timer_h" value="0" min_value="0" max_value="3" />
+  <int name="subject_timer_m" value="25" min_value="0" max_value="59" />
+  <int name="subject_timer_s" value="0" min_value="0" max_value="59" />
+  <string name="subject_timer_label" value="25:00" />
+  <string name="subject_date_str" value="WED • 09 DEC" />
 	</subjects>
 
 	<!-- ==================================================================

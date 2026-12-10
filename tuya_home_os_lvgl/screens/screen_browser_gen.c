@@ -59,7 +59,6 @@ lv_obj_t * screen_browser_create(void)
     if (tuya_home_os_check_target(TUYA_HOME_OS_TARGET_ALL)) {
         char eval_buf_1[LV_XML_EVAL_STRING_BUF_SIZE];
 
-        lv_obj_t * screen_browser = screen_browser;
         lv_obj_set_name_static(screen_browser, "screen_browser_#");
         lv_obj_set_name(screen_browser, "screen_browser");
         lv_obj_set_flex_flow(screen_browser, LV_FLEX_FLOW_COLUMN);

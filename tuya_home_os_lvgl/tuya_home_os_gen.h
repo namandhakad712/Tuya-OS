@@ -152,7 +152,6 @@ extern lv_obj_t * screen_energy;
 extern lv_obj_t * screen_home;
 extern lv_obj_t * screen_home_2;
 extern lv_obj_t * screen_home_3;
-extern lv_obj_t * screen_home_4;
 extern lv_obj_t * screen_lock;
 extern lv_obj_t * screen_news;
 extern lv_obj_t * screen_notes;
@@ -390,7 +389,6 @@ void tuya_home_os_init_gen(const char * asset_path);
 #include "screens/screen_energy_gen.h"
 #include "screens/screen_home_2_gen.h"
 #include "screens/screen_home_3_gen.h"
-#include "screens/screen_home_4_gen.h"
 #include "screens/screen_home_gen.h"
 #include "screens/screen_lock_gen.h"
 #include "screens/screen_news_gen.h"

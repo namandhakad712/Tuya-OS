@@ -98,7 +98,7 @@ lv_obj_t * calc_key_create(lv_obj_t * parent, const char * label)
         lv_obj_set_name_static(lv_button_0, "calc_key_#");
         lv_obj_add_event_cb(lv_button_0, calc_key_get_instance_cb, calc_key_get_instance_event, inst);
         lv_obj_set_width(lv_button_0, 68);
-        lv_obj_set_height(lv_button_0, 46);
+        lv_obj_set_height(lv_button_0, 52);
         lv_obj_set_flex_flow(lv_button_0, LV_FLEX_FLOW_ROW);
         lv_obj_set_style_flex_main_place(lv_button_0, LV_FLEX_ALIGN_CENTER, 0);
         lv_obj_set_style_flex_cross_place(lv_button_0, LV_FLEX_ALIGN_CENTER, 0);

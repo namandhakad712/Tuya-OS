@@ -56,7 +56,6 @@ lv_obj_t * screen_radar_create(void)
 
     #if TUYA_HOME_OS_CHECK_COMPILE_TARGET(TUYA_HOME_OS_TARGET_ALL)
     if (tuya_home_os_check_target(TUYA_HOME_OS_TARGET_ALL)) {
-        lv_obj_t * screen_radar = screen_radar;
         lv_obj_set_name_static(screen_radar, "screen_radar_#");
         lv_obj_set_name(screen_radar, "screen_radar");
         lv_obj_set_flex_flow(screen_radar, LV_FLEX_FLOW_COLUMN);
@@ -93,7 +92,7 @@ lv_obj_t * screen_radar_create(void)
 
         lv_obj_t * lv_obj_1 = lv_obj_create(screen_radar);
         lv_obj_set_width(lv_obj_1, lv_pct(100));
-        lv_obj_set_height(lv_obj_1, 270);
+        lv_obj_set_height(lv_obj_1, 240);
         lv_obj_set_style_clip_corner(lv_obj_1, true, 0);
         lv_obj_set_style_pad_all(lv_obj_1, 0, 0);
         lv_obj_set_scrollable(lv_obj_1, false);
@@ -151,7 +150,8 @@ lv_obj_t * screen_radar_create(void)
         lv_obj_set_y(lv_label_0, -10);
         lv_obj_add_style(lv_label_0, &style_txt_muted, 0);
 
-        empty_state_create(screen_radar, icon_radar, "No devices yet", "Wi-Fi and BLE scanning starts when the firmware link is up.");
+        lv_obj_t * empty_state_0 = empty_state_create(screen_radar, icon_radar, "No devices yet", "Wi-Fi and BLE scanning starts when the firmware link is up.");
+        lv_obj_set_height(empty_state_0, 118);
 
         lv_obj_t * lv_label_1 = lv_label_create(screen_radar);
         lv_label_set_text(lv_label_1, "Radio scan runs on the T5; this screen only shows what it reports.");

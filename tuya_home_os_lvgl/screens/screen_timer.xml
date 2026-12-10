@@ -3,39 +3,82 @@
     <style name="style_scr"/>
     <style name="style_scr_dark" enabled="{subject_theme_dark == 1}"/>
 
-    <top_bar title="Timer Suite" right_tag="{subject_pomo_running == 1 ? 'RUNNING' : 'READY'}"/>
+    <top_bar title="Timer" right_tag="{subject_pomo_running == 1 ? 'RUNNING' : 'READY'}"/>
 
-    <lv_obj width="100%" height="248" flex_flow="column" style_flex_main_place="space_between" style_flex_cross_place="center" scrollable="false">
+    <lv_obj width="100%" height="250" flex_flow="column" style_flex_main_place="space_between" style_flex_cross_place="center" scrollable="false">
       <style name="style_card"/>
       <style name="style_card_dark" enabled="{subject_theme_dark == 1}"/>
 
-      <pomo_dial_arc caption="POMODORO FOCUS" unit_suffix=":00" value_subj="subject_pomo_min" min_val="5" max_val="60"/>
+      <pomo_dial_arc caption="FOCUS DIAL" unit_suffix=" min" value_subj="subject_pomo_min" min_val="1" max_val="180"/>
+
+      <lv_label bind_text="{subject_timer_label}" style_text_letter_space="-1">
+        <style name="style_txt_h3"/>
+        <style name="style_txt_dark" enabled="{subject_theme_dark == 1}"/>
+      </lv_label>
 
       <lv_obj width="100%" height="content" flex_flow="row" style_flex_main_place="space_between" scrollable="false">
         <style name="style_clean"/>
-        <pill_button label="25m Focus" tone="ghost" size="sm">
+        <pill_button label="25m" tone="ghost" size="sm">
           <set_subject_event subject="subject_pomo_min" value="25" trigger="clicked"/>
         </pill_button>
-        <pill_button label="5m Break" tone="ghost" size="sm">
-          <set_subject_event subject="subject_pomo_min" value="5" trigger="clicked"/>
+        <pill_button label="50m" tone="ghost" size="sm">
+          <set_subject_event subject="subject_pomo_min" value="50" trigger="clicked"/>
         </pill_button>
-        <pill_button label="15m Rest" tone="ghost" size="sm">
-          <set_subject_event subject="subject_pomo_min" value="15" trigger="clicked"/>
+        <pill_button label="Custom" tone="ghost" size="sm">
+          <set_subject_event subject="subject_timer_custom_open" value="1" trigger="clicked"/>
         </pill_button>
       </lv_obj>
     </lv_obj>
 
     <lv_obj width="100%" height="content" flex_flow="row" style_flex_main_place="space_between" style_pad_column="8" scrollable="false">
       <style name="style_clean"/>
-      <pill_button label="{subject_pomo_running == 1 ? 'Pause Focus' : 'Start Focus'}" tone="jet" size="md">
+      <pill_button label="{subject_pomo_running == 1 ? 'Pause' : 'Start'}" tone="jet" size="md">
         <set_subject_event subject="subject_pomo_running" value="{!subject_pomo_running}" trigger="clicked"/>
       </pill_button>
-      <pill_button label="Reset 25m" tone="ghost" size="md">
-        <set_subject_event subject="subject_pomo_min" value="25" trigger="clicked"/>
+      <pill_button label="Reset" tone="ghost" size="md">
         <set_subject_event subject="subject_pomo_running" value="0" trigger="clicked"/>
+        <set_subject_event subject="subject_timer_remain" value="{subject_timer_total}" trigger="clicked"/>
       </pill_button>
     </lv_obj>
 
-    <matrix_equalizer title="Focus Intensity" level_subj="subject_pomo_min"/>
+    <matrix_equalizer title="Session length" level_subj="subject_pomo_min"/>
+
+    <!-- custom duration sheet -->
+    <lv_obj width="100%" height="100%" style_bg_color="0x050507" style_bg_opa="70%" style_pad_all="14"
+            style_border_width="0" hidden="{subject_timer_custom_open == 0}" scrollable="false">
+      <style name="style_clean"/>
+
+      <lv_obj width="100%" height="content" style_radius="22" style_border_width="1" style_border_color="{col_border_light}"
+              style_pad_all="12" flex_flow="column" style_pad_row="10" scrollable="false">
+        <style name="style_card"/>
+        <style name="style_card_dark" enabled="{subject_theme_dark == 1}"/>
+
+        <lv_label text="CUSTOM DURATION">
+          <style name="style_txt_caption"/>
+          <style name="style_txt_caption_dark" enabled="{subject_theme_dark == 1}"/>
+        </lv_label>
+
+        <lv_obj width="100%" height="126" flex_flow="row" style_flex_main_place="space_between" scrollable="false">
+          <style name="style_clean"/>
+          <lv_roller name="roll_h" width="76" height="120" options="0&#10;1&#10;2&#10;3" visible_row_count="3" bind_value="subject_timer_h" style_text_align="center"/>
+          <lv_roller width="76" height="120" options="0&#10;1&#10;2&#10;3&#10;4&#10;5&#10;6&#10;7&#10;8&#10;9&#10;10&#10;11&#10;12&#10;13&#10;14&#10;15&#10;16&#10;17&#10;18&#10;19&#10;20&#10;21&#10;22&#10;23&#10;24&#10;25&#10;26&#10;27&#10;28&#10;29&#10;30&#10;31&#10;32&#10;33&#10;34&#10;35&#10;36&#10;37&#10;38&#10;39&#10;40&#10;41&#10;42&#10;43&#10;44&#10;45&#10;46&#10;47&#10;48&#10;49&#10;50&#10;51&#10;52&#10;53&#10;54&#10;55&#10;56&#10;57&#10;58&#10;59" visible_row_count="3" bind_value="subject_timer_m" style_text_align="center"/>
+          <lv_roller width="76" height="120" options="0&#10;1&#10;2&#10;3&#10;4&#10;5&#10;6&#10;7&#10;8&#10;9&#10;10&#10;11&#10;12&#10;13&#10;14&#10;15&#10;16&#10;17&#10;18&#10;19&#10;20&#10;21&#10;22&#10;23&#10;24&#10;25&#10;26&#10;27&#10;28&#10;29&#10;30&#10;31&#10;32&#10;33&#10;34&#10;35&#10;36&#10;37&#10;38&#10;39&#10;40&#10;41&#10;42&#10;43&#10;44&#10;45&#10;46&#10;47&#10;48&#10;49&#10;50&#10;51&#10;52&#10;53&#10;54&#10;55&#10;56&#10;57&#10;58&#10;59" visible_row_count="3" bind_value="subject_timer_s" style_text_align="center"/>
+        </lv_obj>
+
+        <lv_obj width="100%" height="content" flex_flow="row" style_flex_main_place="space_between" scrollable="false">
+          <style name="style_clean"/>
+          <pill_button label="Cancel" tone="ghost" size="sm">
+            <set_subject_event subject="subject_timer_custom_open" value="0" trigger="clicked"/>
+          </pill_button>
+          <pill_button label="Set" tone="jet" size="sm">
+            <set_subject_event subject="subject_timer_total" value="{subject_timer_h * 3600 + subject_timer_m * 60 + subject_timer_s}" trigger="clicked"/>
+            <set_subject_event subject="subject_timer_remain" value="{subject_timer_h * 3600 + subject_timer_m * 60 + subject_timer_s}" trigger="clicked"/>
+            <set_subject_event subject="subject_pomo_min" value="{subject_timer_h * 60 + subject_timer_m}" trigger="clicked"/>
+            <set_subject_event subject="subject_pomo_running" value="0" trigger="clicked"/>
+            <set_subject_event subject="subject_timer_custom_open" value="0" trigger="clicked"/>
+          </pill_button>
+        </lv_obj>
+      </lv_obj>
+    </lv_obj>
   </view>
 </screen>

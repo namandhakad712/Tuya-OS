@@ -76,8 +76,8 @@ lv_obj_t * face_metal_create(lv_obj_t * parent)
         lv_obj_set_name_static(lv_obj_0, "face_metal_#");
         lv_obj_add_event_cb(lv_obj_0, face_metal_get_instance_cb, face_metal_get_instance_event, inst);
         lv_obj_set_width(lv_obj_0, lv_pct(100));
-        lv_obj_set_height(lv_obj_0, 216);
-        lv_obj_set_style_radius(lv_obj_0, RADIUS_CARD, 0);
+        lv_obj_set_height(lv_obj_0, lv_pct(100));
+        lv_obj_set_style_radius(lv_obj_0, 0, 0);
         lv_obj_set_style_clip_corner(lv_obj_0, true, 0);
         lv_obj_set_style_border_width(lv_obj_0, 1, 0);
         lv_obj_set_style_border_color(lv_obj_0, COL_BORDER_LIGHT, 0);

@@ -49,12 +49,14 @@ static lv_style_t * app_squircle_tint_coral_ref; /* set in create(), read by a b
 static lv_style_t * app_squircle_tint_emerald_ref; /* set in create(), read by a binding callback */
 static lv_style_t * app_squircle_tint_ochre_ref; /* set in create(), read by a binding callback */
 static lv_style_t * app_squircle_tint_ink_ref; /* set in create(), read by a binding callback */
+static lv_style_t * app_squircle_tint_ink_dark_ref; /* set in create(), read by a binding callback */
 static lv_style_t * app_squircle_style_txt_sub_dark_ref; /* set in create(), read by a binding callback */
 static void app_squircle_lv_obj_0_style_enabled_cb(lv_observer_t * observer, lv_subject_t * subject);
 static void app_squircle_lv_image_0_style_enabled_cb(lv_observer_t * observer, lv_subject_t * subject);
 static void app_squircle_lv_image_0_style_enabled_cb_2(lv_observer_t * observer, lv_subject_t * subject);
 static void app_squircle_lv_image_0_style_enabled_cb_3(lv_observer_t * observer, lv_subject_t * subject);
 static void app_squircle_lv_image_0_style_enabled_cb_4(lv_observer_t * observer, lv_subject_t * subject);
+static void app_squircle_lv_image_0_style_enabled_cb_5(lv_observer_t * observer, lv_subject_t * subject);
 static void app_squircle_lv_label_0_style_enabled_cb(lv_observer_t * observer, lv_subject_t * subject);
 
 /**********************
@@ -70,6 +72,7 @@ lv_obj_t * app_squircle_create(lv_obj_t * parent, const void * icon, const char 
     static lv_style_t tint_emerald;
     static lv_style_t tint_ochre;
     static lv_style_t tint_ink;
+    static lv_style_t tint_ink_dark;
 
     static bool style_inited = false;
 
@@ -80,6 +83,7 @@ lv_obj_t * app_squircle_create(lv_obj_t * parent, const void * icon, const char 
         lv_style_init(&tint_emerald);
         lv_style_init(&tint_ochre);
         lv_style_init(&tint_ink);
+        lv_style_init(&tint_ink_dark);
 
         lv_style_set_image_recolor(&tint_base, lv_color_hex(0x294BFF));
         lv_style_set_image_recolor_opa(&tint_base, (255 * 100 / 100));
@@ -91,6 +95,8 @@ lv_obj_t * app_squircle_create(lv_obj_t * parent, const void * icon, const char 
         lv_style_set_image_recolor_opa(&tint_ochre, (255 * 100 / 100));
         lv_style_set_image_recolor(&tint_ink, lv_color_hex(0x111113));
         lv_style_set_image_recolor_opa(&tint_ink, (255 * 100 / 100));
+        lv_style_set_image_recolor(&tint_ink_dark, lv_color_hex(0xF5F5F7));
+        lv_style_set_image_recolor_opa(&tint_ink_dark, (255 * 100 / 100));
 
         style_inited = true;
     }
@@ -110,8 +116,8 @@ lv_obj_t * app_squircle_create(lv_obj_t * parent, const void * icon, const char 
         lv_obj_t * lv_button_0 = lv_button_create(parent);
         lv_obj_set_name_static(lv_button_0, "app_squircle_#");
         lv_obj_add_event_cb(lv_button_0, app_squircle_get_instance_cb, app_squircle_get_instance_event, inst);
-        lv_obj_set_width(lv_button_0, 68);
-        lv_obj_set_height(lv_button_0, 72);
+        lv_obj_set_width(lv_button_0, 72);
+        lv_obj_set_height(lv_button_0, 84);
         lv_obj_set_flex_flow(lv_button_0, LV_FLEX_FLOW_COLUMN);
         lv_obj_set_style_flex_main_place(lv_button_0, LV_FLEX_ALIGN_CENTER, 0);
         lv_obj_set_style_flex_cross_place(lv_button_0, LV_FLEX_ALIGN_CENTER, 0);
@@ -150,6 +156,10 @@ lv_obj_t * app_squircle_create(lv_obj_t * parent, const void * icon, const char 
         lv_obj_add_style(lv_image_0, &tint_ink, 0);
         app_squircle_tint_ink_ref = &tint_ink;
         lv_subject_add_observer_obj(inst->accent, app_squircle_lv_image_0_style_enabled_cb_4, lv_image_0, inst);
+        lv_obj_add_style(lv_image_0, &tint_ink_dark, 0);
+        app_squircle_tint_ink_dark_ref = &tint_ink_dark;
+        lv_subject_add_observer_obj(inst->accent, app_squircle_lv_image_0_style_enabled_cb_5, lv_image_0, inst);
+        lv_subject_add_observer_obj(subject_theme_dark, app_squircle_lv_image_0_style_enabled_cb_5, lv_image_0, inst);
 
         lv_obj_t * lv_label_0 = lv_label_create(lv_button_0);
         lv_label_set_text(lv_label_0, label);
@@ -249,6 +259,14 @@ static void app_squircle_lv_image_0_style_enabled_cb_4(lv_observer_t * observer,
     app_squircle_t * inst = lv_observer_get_user_data(observer);
     lv_obj_t * obj = lv_observer_get_target_obj(observer);
     lv_obj_set_style_enabled(obj, app_squircle_tint_ink_ref, 0, lv_streq(lv_subject_get_string(inst->accent), "ink"));
+}
+
+static void app_squircle_lv_image_0_style_enabled_cb_5(lv_observer_t * observer, lv_subject_t * subject)
+{
+    LV_UNUSED(subject);
+    app_squircle_t * inst = lv_observer_get_user_data(observer);
+    lv_obj_t * obj = lv_observer_get_target_obj(observer);
+    lv_obj_set_style_enabled(obj, app_squircle_tint_ink_dark_ref, 0, lv_streq(lv_subject_get_string(inst->accent), "ink") && lv_subject_get_int(subject_theme_dark) == 1);
 }
 
 static void app_squircle_lv_label_0_style_enabled_cb(lv_observer_t * observer, lv_subject_t * subject)

@@ -45,8 +45,8 @@ lv_obj_t * face_orrery_create(lv_obj_t * parent)
         lv_obj_t * lv_obj_0 = lv_obj_create(parent);
         lv_obj_set_name_static(lv_obj_0, "face_orrery_#");
         lv_obj_set_width(lv_obj_0, lv_pct(100));
-        lv_obj_set_height(lv_obj_0, 216);
-        lv_obj_set_style_radius(lv_obj_0, RADIUS_CARD, 0);
+        lv_obj_set_height(lv_obj_0, lv_pct(100));
+        lv_obj_set_style_radius(lv_obj_0, 0, 0);
         lv_obj_set_style_clip_corner(lv_obj_0, true, 0);
         lv_obj_set_style_bg_color(lv_obj_0, lv_color_hex(0x070913), 0);
         lv_obj_set_style_bg_opa(lv_obj_0, (255 * 100 / 100), 0);

@@ -66,8 +66,8 @@ lv_obj_t * face_thermal_create(lv_obj_t * parent)
         lv_obj_set_name_static(lv_obj_0, "face_thermal_#");
         lv_obj_add_event_cb(lv_obj_0, face_thermal_get_instance_cb, face_thermal_get_instance_event, inst);
         lv_obj_set_width(lv_obj_0, lv_pct(100));
-        lv_obj_set_height(lv_obj_0, 216);
-        lv_obj_set_style_radius(lv_obj_0, RADIUS_CARD, 0);
+        lv_obj_set_height(lv_obj_0, lv_pct(100));
+        lv_obj_set_style_radius(lv_obj_0, 0, 0);
         lv_obj_set_style_clip_corner(lv_obj_0, true, 0);
         lv_obj_set_style_bg_color(lv_obj_0, lv_color_hex(0x050507), 0);
         lv_obj_set_style_bg_opa(lv_obj_0, (255 * 100 / 100), 0);

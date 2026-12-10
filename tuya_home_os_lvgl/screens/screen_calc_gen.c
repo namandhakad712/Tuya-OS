@@ -72,7 +72,6 @@ lv_obj_t * screen_calc_create(void)
 
     #if TUYA_HOME_OS_CHECK_COMPILE_TARGET(TUYA_HOME_OS_TARGET_ALL)
     if (tuya_home_os_check_target(TUYA_HOME_OS_TARGET_ALL)) {
-        lv_obj_t * screen_calc = screen_calc;
         lv_obj_set_name_static(screen_calc, "screen_calc_#");
         lv_obj_set_name(screen_calc, "screen_calc");
         lv_obj_set_flex_flow(screen_calc, LV_FLEX_FLOW_COLUMN);
@@ -87,7 +86,7 @@ lv_obj_t * screen_calc_create(void)
 
         lv_obj_t * lv_obj_0 = lv_obj_create(screen_calc);
         lv_obj_set_width(lv_obj_0, lv_pct(100));
-        lv_obj_set_height(lv_obj_0, 96);
+        lv_obj_set_height(lv_obj_0, 84);
         lv_obj_set_flex_flow(lv_obj_0, LV_FLEX_FLOW_COLUMN);
         lv_obj_set_style_flex_main_place(lv_obj_0, LV_FLEX_ALIGN_CENTER, 0);
         lv_obj_set_style_flex_cross_place(lv_obj_0, LV_FLEX_ALIGN_END, 0);
@@ -110,7 +109,7 @@ lv_obj_t * screen_calc_create(void)
 
         lv_obj_t * lv_obj_1 = lv_obj_create(screen_calc);
         lv_obj_set_width(lv_obj_1, lv_pct(100));
-        lv_obj_set_height(lv_obj_1, 258);
+        lv_obj_set_height(lv_obj_1, 288);
         lv_obj_set_flex_flow(lv_obj_1, LV_FLEX_FLOW_ROW_WRAP);
         lv_obj_set_style_flex_main_place(lv_obj_1, LV_FLEX_ALIGN_SPACE_BETWEEN, 0);
         lv_obj_set_style_flex_track_place(lv_obj_1, LV_FLEX_ALIGN_SPACE_BETWEEN, 0);
