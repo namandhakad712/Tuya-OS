@@ -3,6 +3,7 @@
 #include "tal_log.h"
 #include "lv_port_disp.h"
 #include "tal_time_service.h"
+#include "tuya_os_ble.h"
 
 void os_get_local_tm(POSIX_TM_S * out);
 
@@ -14,6 +15,8 @@ static TDL_LED_HANDLE_T sg_led = NULL;
 
 static void __calc_observer_cb(lv_observer_t * observer, lv_subject_t * subject);
 static void __timer_tick_cb(lv_timer_t * timer);
+static void __clock_tick_cb(lv_timer_t * timer);
+static void __radar_tick_cb(lv_timer_t * timer);
 
 static void __format_timer(int seconds)
 {
@@ -180,6 +183,12 @@ void tuya_hw_bridge_init(TDL_LED_HANDLE_T led)
     if (subject_backlight != NULL) {
         lv_subject_add_observer(subject_backlight, __backlight_observer_cb, NULL);
         __backlight_observer_cb(NULL, subject_backlight);
+    }
+
+    if (subject_rf_count != NULL) {
+        lv_timer_create(__radar_tick_cb, 2000, NULL);
+        __radar_tick_cb(NULL);
+        PR_NOTICE("tuya_hw_bridge: radar bound");
     }
 
     if (subject_time_str != NULL) {
@@ -364,4 +373,66 @@ void tuya_calc_del(lv_event_t * event)
         strcpy(buf, "0");
     }
     lv_subject_set_string(subject_calc_expr, buf);
+}
+
+/* ---------------- radar: real BLE results into subjects ---------------- */
+
+static void __set_rf_row(int row, const char * name, int8_t rssi)
+{
+    lv_subject_t * n = (row == 1) ? subject_rf_1_name : (row == 2) ? subject_rf_2_name : subject_rf_3_name;
+    lv_subject_t * r = (row == 1) ? subject_rf_1_rssi : (row == 2) ? subject_rf_2_rssi : subject_rf_3_rssi;
+    if (n == NULL || r == NULL) {
+        return;
+    }
+    char buf[48];
+    if (name == NULL || name[0] == '\0') {
+        snprintf(buf, sizeof(buf), "Unnamed device");
+    } else {
+        snprintf(buf, sizeof(buf), "%s", name);
+    }
+    lv_subject_set_string(n, buf);
+    snprintf(buf, sizeof(buf), "%d dBm", rssi);
+    lv_subject_set_string(r, buf);
+}
+
+static void __radar_tick_cb(lv_timer_t * timer)
+{
+    LV_UNUSED(timer);
+    if (subject_rf_count == NULL) {
+        return;
+    }
+
+    int filter = subject_rf_filter ? lv_subject_get_int(subject_rf_filter) : 0;
+    if (filter == 2) {
+        /* The SDK exposes BLE advertising capture only; Wi-Fi AP scan is not surfaced. */
+        lv_subject_set_int(subject_rf_count, 0);
+        return;
+    }
+
+    tuya_os_ble_dev_t devs[24];
+    uint32_t n = tuya_os_ble_get_results(devs, 24);
+
+    /* keep the three strongest */
+    int best_idx[3] = {-1, -1, -1};
+    for (uint32_t i = 0; i < n; i++) {
+        for (int slot = 0; slot < 3; slot++) {
+            if (best_idx[slot] < 0 || devs[i].rssi > devs[best_idx[slot]].rssi) {
+                for (int move = 2; move > slot; move--) {
+                    best_idx[move] = best_idx[move - 1];
+                }
+                best_idx[slot] = (int)i;
+                break;
+            }
+        }
+    }
+
+    int shown = (n > 3) ? 3 : (int)n;
+    lv_subject_set_int(subject_rf_count, shown);
+    for (int slot = 0; slot < 3; slot++) {
+        if (slot < shown && best_idx[slot] >= 0) {
+            __set_rf_row(slot + 1, devs[best_idx[slot]].name, devs[best_idx[slot]].rssi);
+        } else {
+            __set_rf_row(slot + 1, "", 0);
+        }
+    }
 }

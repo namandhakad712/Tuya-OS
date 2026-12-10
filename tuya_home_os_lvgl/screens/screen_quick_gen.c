@@ -52,7 +52,6 @@ lv_obj_t * screen_quick_create(void)
 
     #if TUYA_HOME_OS_CHECK_COMPILE_TARGET(TUYA_HOME_OS_TARGET_ALL)
     if (tuya_home_os_check_target(TUYA_HOME_OS_TARGET_ALL)) {
-        lv_obj_t * screen_quick = screen_quick;
         lv_obj_set_name_static(screen_quick, "screen_quick_#");
         lv_obj_set_name(screen_quick, "screen_quick");
         lv_obj_set_style_bg_color(screen_quick, COL_BG_DARK, 0);

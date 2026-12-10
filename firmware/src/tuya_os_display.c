@@ -620,8 +620,13 @@ OPERATE_RET tuya_os_display_init(const tuya_os_ui_cb_t *cb)
         PR_NOTICE("tuya_os_display: LVGL Pro UI loaded (screen_home), children=%d",
                   (int)lv_obj_get_child_cnt(screen_home));
     }
-    if (sg_stream_img) {
+    if (sg_stream_img != NULL && screen_browser != NULL) {
+        /* The cloud-browser surface belongs to screen_browser, not the default screen. */
+        lv_obj_set_parent(sg_stream_img, screen_browser);
+        lv_obj_set_size(sg_stream_img, TUYA_OS_DISP_WIDTH, TUYA_OS_DISP_HEIGHT);
+        lv_obj_set_pos(sg_stream_img, 0, 0);
         lv_obj_move_foreground(sg_stream_img);
+        lv_obj_add_flag(sg_stream_img, LV_OBJ_FLAG_HIDDEN);
     }
     lv_vendor_disp_unlock();
     lv_vendor_start(5, 1024 * 8);

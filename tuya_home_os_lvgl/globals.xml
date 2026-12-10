@@ -235,7 +235,14 @@
 		<int name="subject_led_mode" value="0" min_value="0" max_value="3" />
 
 		<int name="subject_rf_filter" value="0" min_value="0" max_value="2" />
-		<string name="subject_rf_name" value="AirPods Pro 2" />
+		<int name="subject_rf_count" value="0" min_value="0" max_value="64" />
+  <string name="subject_rf_1_name" value="" />
+  <string name="subject_rf_1_rssi" value="" />
+  <string name="subject_rf_2_name" value="" />
+  <string name="subject_rf_2_rssi" value="" />
+  <string name="subject_rf_3_name" value="" />
+  <string name="subject_rf_3_rssi" value="" />
+  <string name="subject_rf_name" value="AirPods Pro 2" />
 		<string name="subject_rf_rssi" value="-44 dBm • CH 37" />
 		<string name="subject_rf_mac" value="AC:DE:48:90:12" />
 

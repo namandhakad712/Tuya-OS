@@ -53,7 +53,6 @@ lv_obj_t * screen_lock_create(void)
 
     #if TUYA_HOME_OS_CHECK_COMPILE_TARGET(TUYA_HOME_OS_TARGET_ALL)
     if (tuya_home_os_check_target(TUYA_HOME_OS_TARGET_ALL)) {
-        lv_obj_t * screen_lock = screen_lock;
         lv_obj_set_name_static(screen_lock, "screen_lock_#");
         lv_obj_set_name(screen_lock, "screen_lock");
         lv_obj_set_style_bg_color(screen_lock, lv_color_hex(0x050507), 0);
