@@ -15,6 +15,10 @@
 
 #include "tuya_os_display.h"
 #include "tuya_home_os.h"
+
+/* capture build: dump every screen over UART once at boot */
+#define UI_DUMP_SHOTS 1
+void tuya_shot_dump_all(void);
 #include "tuya_os_ws.h"
 
 #define STREAM_FB_BYTES     (TUYA_OS_DISP_WIDTH * TUYA_OS_DISP_HEIGHT * 2)
@@ -620,6 +624,10 @@ OPERATE_RET tuya_os_display_init(const tuya_os_ui_cb_t *cb)
         PR_NOTICE("tuya_os_display: LVGL Pro UI loaded (screen_home), children=%d",
                   (int)lv_obj_get_child_cnt(screen_home));
     }
+#ifdef UI_DUMP_SHOTS
+    tuya_shot_dump_all();
+#endif
+
     if (sg_stream_img != NULL && screen_browser != NULL) {
         /* The cloud-browser surface belongs to screen_browser, not the default screen. */
         lv_obj_set_parent(sg_stream_img, screen_browser);
