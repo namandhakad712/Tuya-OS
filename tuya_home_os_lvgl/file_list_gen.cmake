@@ -63,7 +63,6 @@ list(
   ${CMAKE_CURRENT_LIST_DIR}/screens/screen_dimmer_gen.c
   ${CMAKE_CURRENT_LIST_DIR}/screens/screen_energy_gen.c
   ${CMAKE_CURRENT_LIST_DIR}/screens/screen_home_2_gen.c
-  ${CMAKE_CURRENT_LIST_DIR}/screens/screen_home_3_gen.c
   ${CMAKE_CURRENT_LIST_DIR}/screens/screen_home_gen.c
   ${CMAKE_CURRENT_LIST_DIR}/screens/screen_lock_gen.c
   ${CMAKE_CURRENT_LIST_DIR}/screens/screen_news_gen.c
