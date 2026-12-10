@@ -44,7 +44,9 @@
       <calc_key label="0" kind="num"><set_subject_event subject="subject_calc_expr" value="{subject_calc_expr . '0'}" trigger="clicked"/></calc_key>
       <calc_key label="." kind="num"><set_subject_event subject="subject_calc_expr" value="{subject_calc_expr . '.'}" trigger="clicked"/></calc_key>
       <calc_key label="DEL" kind="op"><set_subject_event subject="subject_calc_expr" value="0" trigger="clicked"/></calc_key>
-      <calc_key label="=" kind="eq"/>
+      <calc_key label="=" kind="eq">
+        <set_subject_event subject="subject_calc_expr" value="{subject_calc_display}" trigger="clicked"/>
+      </calc_key>
     </lv_obj>
 
   </view>

@@ -2,6 +2,9 @@
 #include "tuya_home_os.h"
 #include "tal_log.h"
 #include "lv_port_disp.h"
+#include "tal_time_service.h"
+
+void os_get_local_tm(POSIX_TM_S * out);
 
 #include <stdio.h>
 #include <string.h>
@@ -179,6 +182,12 @@ void tuya_hw_bridge_init(TDL_LED_HANDLE_T led)
         __backlight_observer_cb(NULL, subject_backlight);
     }
 
+    if (subject_time_str != NULL) {
+        lv_timer_create(__clock_tick_cb, 1000, NULL);
+        __clock_tick_cb(NULL);
+        PR_NOTICE("tuya_hw_bridge: clock bound");
+    }
+
     if (subject_pomo_running != NULL && subject_timer_remain != NULL && subject_timer_label != NULL) {
         if (subject_timer_total != NULL) {
             lv_subject_add_observer(subject_timer_total, __timer_total_observer_cb, NULL);
@@ -299,4 +308,60 @@ static void __calc_observer_cb(lv_observer_t *observer, lv_subject_t *subject)
         snprintf(buf, sizeof(buf), "%.2f", rounded);
     }
     lv_subject_set_string(subject_calc_display, buf);
+}
+
+/* ---------------- wall clock ---------------- */
+
+static const char *const k_wday[] = {"SUN","MON","TUE","WED","THU","FRI","SAT"};
+static const char *const k_mon[]  = {"JAN","FEB","MAR","APR","MAY","JUN","JUL","AUG","SEP","OCT","NOV","DEC"};
+
+static void __clock_tick_cb(lv_timer_t * timer)
+{
+    LV_UNUSED(timer);
+    POSIX_TM_S tm;
+    os_get_local_tm(&tm);
+
+    char hh[4], mm[4], ampm[4], time_str[8], date_str[24];
+    int hour = tm.tm_hour;
+    int use24 = subject_time_24h ? lv_subject_get_int(subject_time_24h) : 1;
+    if (use24) {
+        snprintf(hh, sizeof(hh), "%02d", hour);
+        snprintf(ampm, sizeof(ampm), "HRS");
+    } else {
+        int h12 = hour % 12;
+        if (h12 == 0) h12 = 12;
+        snprintf(hh, sizeof(hh), "%d", h12);
+        snprintf(ampm, sizeof(ampm), "%s", hour < 12 ? "AM" : "PM");
+    }
+    snprintf(mm, sizeof(mm), "%02d", tm.tm_min);
+    snprintf(time_str, sizeof(time_str), "%s:%s", hh, mm);
+    snprintf(date_str, sizeof(date_str), "%s • %02d %s", k_wday[tm.tm_wday % 7], tm.tm_mday, k_mon[tm.tm_mon % 12]);
+
+    if (subject_hh) lv_subject_set_string(subject_hh, hh);
+    if (subject_mm) lv_subject_set_string(subject_mm, mm);
+    if (subject_ampm) lv_subject_set_string(subject_ampm, ampm);
+    if (subject_time_str) lv_subject_set_string(subject_time_str, time_str);
+    if (subject_date_str) lv_subject_set_string(subject_date_str, date_str);
+}
+
+/* ---------------- calculator keys ---------------- */
+
+void tuya_calc_del(lv_event_t * event)
+{
+    LV_UNUSED(event);
+    const char * expr = lv_subject_get_string(subject_calc_expr);
+    if (expr == NULL) {
+        return;
+    }
+    char buf[256];
+    strncpy(buf, expr, sizeof(buf) - 1);
+    buf[sizeof(buf) - 1] = '\0';
+    size_t len = strlen(buf);
+    if (len > 0) {
+        buf[len - 1] = '\0';
+    }
+    if (buf[0] == '\0') {
+        strcpy(buf, "0");
+    }
+    lv_subject_set_string(subject_calc_expr, buf);
 }
