@@ -17,6 +17,16 @@ static void __calc_observer_cb(lv_observer_t * observer, lv_subject_t * subject)
 static void __timer_tick_cb(lv_timer_t * timer);
 static void __clock_tick_cb(lv_timer_t * timer);
 static void __radar_tick_cb(lv_timer_t * timer);
+static lv_timer_t * heartbeat_timer = NULL;
+static void __heartbeat_cb(lv_timer_t * t)
+{
+    LV_UNUSED(t);
+    static uint32_t ms = 0;
+    ms += 20;
+    if (ms >= 1000) ms = 0;
+    bool on = (ms < 90) || (ms >= 210 && ms < 300);
+    tdl_led_set_status(sg_led, on ? TDL_LED_ON : TDL_LED_OFF);
+}
 
 static void __format_timer(int seconds)
 {
@@ -117,16 +127,17 @@ static void __led_apply(void)
         };
         tdl_led_blink(sg_led, &cfg);
     } else if (mode == 3) {
-        TDL_LED_BLINK_CFG_T cfg = {
-            .cnt = TDL_BLINK_FOREVER,
-            .start_stat = TDL_LED_ON,
-            .end_stat = TDL_LED_ON,
-            .first_half_cycle_time = 120,
-            .latter_half_cycle_time = 880,
-        };
-        tdl_led_blink(sg_led, &cfg);
+        tdl_led_set_status(sg_led, TDL_LED_OFF);
+        if (heartbeat_timer == NULL) {
+            heartbeat_timer = lv_timer_create(__heartbeat_cb, 20, NULL);
+        }
+        return;
     } else {
         tdl_led_set_status(sg_led, TDL_LED_ON);
+    }
+    if (heartbeat_timer != NULL) {
+        lv_timer_delete(heartbeat_timer);
+        heartbeat_timer = NULL;
     }
 }
 
